@@ -1,0 +1,83 @@
+/*
+ * Colors and sizes of the whole interface. The names say what a color is for, so that both
+ * themes only differ here. The application hands --stage, --ground and --text on to Windows,
+ * which needs them as #rrggbb.
+ */
+:root {
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --size-text: 13px;
+  --size-small: 12px;
+  --size-title: 16px;
+
+  --control: 28px;
+  --radius: 4px;
+  --radius-window: 6px;
+  --stage-margin: 14px;
+
+  --fast: 90ms ease-out;
+}
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #171a1f;
+  --panel: #1d2127;
+  --raised: #2a2f37;
+  --raised-hover: #353b45;
+  --sunken: #13161a;
+  --line: #2f353e;
+  --line-strong: #4a525e;
+  --text: #e6e9ed;
+  --text-2: #a7b0bb;
+  --text-3: #87919e;
+  --accent: #5fb3c8;
+  --accent-ink: #0d2a33;
+  --accent-soft: #22404a;
+  --tally: #d63d42;
+  --tally-hover: #e04f54;
+  --tally-ink: #ffffff;
+  --ok: #55b07c;
+  --warn: #e0a63f;
+  --bad: #f07f7f;
+  --bad-soft: #3b2226;
+  --warn-soft: #37301f;
+  --stage: #0f1114;
+  --meter-low: #3f9e6b;
+  --meter-mid: #cda53c;
+  --meter-high: #dd5550;
+  --meter-track: #2a2f37;
+  --shadow: 0 10px 34px rgb(0 0 0 / 0.5);
+  --cover: rgb(8 10 12 / 0.55);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ground: #cfd5dc;
+  --panel: #eef1f4;
+  --raised: #ffffff;
+  --raised-hover: #dfe5eb;
+  --sunken: #ffffff;
+  --line: #c5ccd4;
+  --line-strong: #96a1ad;
+  --text: #1a1f26;
+  --text-2: #46505b;
+  --text-3: #5d6874;
+  --accent: #1d7489;
+  --accent-ink: #ffffff;
+  --accent-soft: #c8e1e8;
+  --tally: #cf3036;
+  --tally-hover: #b9262c;
+  --tally-ink: #ffffff;
+  --ok: #24794a;
+  --warn: #9a6400;
+  --bad: #b3262c;
+  --bad-soft: #f6dcdd;
+  --warn-soft: #f5e8cc;
+  --stage: #aab2bc;
+  --meter-low: #2f9560;
+  --meter-mid: #c28f1f;
+  --meter-high: #cf3036;
+  --meter-track: #d3d9e0;
+  --shadow: 0 10px 34px rgb(30 40 55 / 0.3);
+  --cover: rgb(40 50 62 / 0.4);
+}

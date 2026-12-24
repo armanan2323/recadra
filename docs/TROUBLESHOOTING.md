@@ -1,0 +1,82 @@
+# Troubleshooting
+
+Most problems are explained in the program: next to the source, in the Session tab or in
+Settings > Encoders. Tools > Log shows details. Tools > Diagnostics report creates a text for
+a bug report, without stream keys and without the name of your user folder.
+
+## Picture
+
+**A display stays black or shows an error.** Open the settings of the source and set "Method"
+to "Windows Graphics Capture". The other method, Desktop Duplication, does not work on
+notebooks when Windows assigns the display to another graphics card.
+
+**A window delivers no picture.** Restore it if it is minimized. Windows of programs that run
+as administrator may not be capturable. Protected content, such as some video services,
+always stays black.
+
+**A game is not found.** Set it to borderless or windowed fullscreen, or capture the display.
+
+**The camera does not start.** Many cameras work with only one program at a time, so close the
+others. Also check Windows Settings > Privacy & security > Camera, "Let desktop apps access
+your camera".
+
+**Other programs show the Rift Studio window as black or not at all.** While a display is
+captured, the window is hidden from captures to avoid an endless picture. Switch this off in
+Settings > General.
+
+## Sound
+
+**The microphone is silent.** Check the mute button in the mixer, the device in the source,
+and Windows Settings > Privacy & security > Microphone, "Let desktop apps access your
+microphone".
+
+**Desktop audio is silent.** The source records the device that is chosen in it. If you
+listen through another one, choose that or the default device.
+
+**Sound and picture do not match.** Cameras are often a little late. Delay the microphone with
+the sync offset in its sound settings.
+
+**I hear an echo.** Use headphones for monitoring, or switch the headphone button off.
+
+## Recording and encoders
+
+**No hardware encoder is offered.** Settings > Encoders says why for each one. Often the
+graphics driver is too old. After an update, test the encoders again on that page.
+
+**Frames are dropped or late.** Tools > Performance shows where. "Late" means that composing
+the picture takes too long, "dropped" that an encoder, the disk or the network does. Use an
+encoder of the graphics card, a faster preset, a smaller output size or a lower frame rate.
+
+**A player shows no picture.** Older players know neither HEVC nor AV1. Choose H.264 in
+Settings > Recording.
+
+**A recording was interrupted.** Open File > Recordings and choose Repair. This creates a
+complete copy next to the original, which stays unchanged.
+
+**FFmpeg could not be loaded.** The folder `ffmpeg` next to the program is missing or
+incomplete. Install Rift Studio again, or unpack the portable package completely.
+
+## Streaming
+
+**The server refuses the stream.** Enter the key again. Many services accept only one stream
+per key, so end the stream in other programs first.
+
+**The server cannot be reached.** Compare the address with the one of your service. Company
+and school networks often block RTMP (port 1935). Try the address of your service that starts
+with `rtmps`, which usually uses port 443.
+
+**The certificate is not valid.** Check the date of your computer. Rift Studio does not
+connect to servers with an invalid certificate.
+
+**The stream breaks again and again.** Lower the bit rate, and use a cable instead of Wi-Fi.
+
+## The program
+
+**Nothing happens when I start it.** It is already running, and its window should have come to
+the front. If not, end `rift-studio.exe` in the Task Manager and look at the newest file in
+the log folder (see the [user guide](USER_GUIDE.md#where-things-are)).
+
+**It does not start any more.** Rename `settings.json` in the settings folder. Rift Studio then
+starts with standard settings and keeps scenes and profiles.
+
+**I want to start from the beginning.** Close Rift Studio and rename the settings folder.

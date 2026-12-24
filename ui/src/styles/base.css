@@ -1,0 +1,186 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* The preview lies behind the page, so nothing above it may have a background. */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: transparent;
+}
+
+body {
+  overflow: hidden;
+  color: var(--text);
+  font: 400 var(--size-text) / 1.4 var(--font);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  cursor: default;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+dl,
+dd,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font: inherit;
+  font-weight: 600;
+}
+
+ul {
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: inherit;
+}
+
+button {
+  padding: 0;
+  border: 1px solid transparent;
+  background: none;
+  text-align: inherit;
+}
+
+svg {
+  flex: none;
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+::placeholder {
+  color: var(--text-3);
+  opacity: 1;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Scroll bars take up little room and stay out of the way. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 5px;
+  background: var(--line-strong) content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-3);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.clip {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wrap {
+  overflow-wrap: anywhere;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.is-bad {
+  color: var(--bad);
+}
+
+.is-warn {
+  color: var(--warn);
+}
+
+.logo-near {
+  fill: var(--text);
+}
+
+.logo-far {
+  fill: var(--accent);
+}
+
+/* Something that keeps a source or an output from working, with a way out. */
+.problem {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--bad);
+  background: var(--bad-soft);
+  user-select: text;
+}
+
+/* A panel without content says what belongs there. */
+.empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px;
+  color: var(--text-2);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.empty > p {
+  max-width: 34em;
+}
+
+.fatal {
+  height: 100%;
+  padding: 48px;
+  background: var(--panel);
+  user-select: text;
+}
+
+.fatal h1 {
+  margin-bottom: 8px;
+  font-size: var(--size-title);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

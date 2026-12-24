@@ -1,0 +1,290 @@
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { App } from "./App";
+import type { AppSettings } from "./bindings/AppSettings";
+import type { Edit } from "./bindings/Edit";
+import type { Profile } from "./bindings/Profile";
+import type { Snapshot } from "./bindings/Snapshot";
+import { load } from "./state/app";
+import { useNotices } from "./state/notices";
+import { setStatus } from "./state/status";
+import { DEFAULT_SIZES, openDialog, useView } from "./state/view";
+import { backend } from "./test/backend";
+import { sampleSnapshot, sampleStatus, session } from "./test/sample";
+
+/** Shows the whole page. The stand-in for the application keeps what is saved. */
+function start(change: (snapshot: Snapshot) => void = () => undefined): Snapshot {
+  const snapshot = sampleSnapshot();
+  change(snapshot);
+  const update = () => act(() => load(snapshot));
+  backend.on("set_settings", ({ settings }) => {
+    snapshot.settings = settings as AppSettings;
+    update();
+  });
+  backend.on("set_profile", ({ profile }) => {
+    snapshot.profile = { ...snapshot.profile, profile: profile as Profile };
+    update();
+  });
+  backend.on("displays", () => [
+    { id: "d1", name: "Left", x: 0, y: 0, width: 1920, height: 1080, primary: false },
+    { id: "d2", name: "Right", x: 1920, y: 0, width: 2560, height: 1440, primary: true },
+  ]);
+  backend.on("audio_devices", () => [{ id: "m1", name: "Headset", default: true }]);
+  backend.on("check_hotkeys", () => []);
+  backend.on("edit", () => ({ scene: null, source: "new", item: "new-item", filter: null }));
+  load(snapshot);
+  setStatus(sampleStatus());
+  render(<App />);
+  return snapshot;
+}
+
+const edits = () => backend.sent("edit").map((args) => args["edit"] as Edit);
+const button = (name: string | RegExp) => screen.getByRole("button", { name });
+/** Presses a key by its Windows key code, which `userEvent` does not send. */
+const press = (keyCode: number, modifiers: object = {}) =>
+  fireEvent.keyDown(document.activeElement ?? document.body, { keyCode, ...modifiers });
+
+beforeEach(() => {
+  useView.setState({
+    selection: null,
+    side: "session",
+    inspector: "settings",
+    dialogs: [],
+    sizes: DEFAULT_SIZES,
+    renaming: null,
+  });
+  useNotices.setState({ list: [] });
+});
+
+describe("the window", () => {
+  it("shows scenes, sources, sound and the session", () => {
+    start();
+    for (const name of ["Scenes", "Sources", "Audio mixer"]) {
+      expect(screen.getByRole("region", { name })).toBeTruthy();
+    }
+    expect(screen.getByRole("gridcell", { name: "Title, Text" })).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Audio mixer" })).getByText("Microphone")).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("asks before it removes a source", async () => {
+    start();
+    await userEvent.click(screen.getByRole("gridcell", { name: "Title, Text" }));
+    await userEvent.keyboard("{Delete}");
+    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Cancel" }));
+    expect(edits()).toEqual([]);
+    await userEvent.keyboard("{Delete}");
+    await userEvent.click(button("Remove source"));
+    expect(edits()).toEqual([{ type: "remove_item", scene: "s1", item: "i1" }]);
+  });
+
+  it("performs hotkeys, but not while somebody is typing", () => {
+    start(({ settings }) => {
+      settings.hotkeys = [
+        { action: { type: "next_scene" }, keys: "N", scope: "application" },
+        { action: { type: "toggle_recording" }, keys: "F9", scope: "global" },
+      ];
+    });
+    press(0x4e);
+    expect(backend.sent("perform")).toEqual([{ action: { type: "next_scene" } }]);
+    // Windows reports global hotkeys to the application, so the page must not act on them.
+    press(0x78);
+    act(() => openDialog({ type: "settings", page: "general" }));
+    screen.getByRole("searchbox").focus();
+    press(0x4e);
+    expect(backend.sent("perform")).toHaveLength(1);
+  });
+
+  it("explains how to go live without a server", async () => {
+    start();
+    await userEvent.click(button("Go live"));
+    expect(screen.getByText("Enter the server and the stream key first.")).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Settings" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Streaming" })).toBeTruthy();
+    expect(backend.sent("start_streaming")).toEqual([]);
+  });
+
+  it("asks before it goes live", async () => {
+    start(({ profile }) => {
+      profile.stream_key_saved = true;
+      profile.profile.streaming.server = "rtmps://live.example/app";
+    });
+    await userEvent.click(button("Go live"));
+    const question = screen.getByRole("alertdialog", { name: "Go live?" });
+    expect(question.textContent).toContain("rtmps://live.example/app");
+    expect(backend.sent("start_streaming")).toEqual([]);
+    await userEvent.click(within(question).getByRole("button", { name: "Go live" }));
+    expect(backend.sent("start_streaming")).toHaveLength(1);
+  });
+
+  it("completes the recording before it closes", async () => {
+    start();
+    const status = sampleStatus();
+    status.recorder = {
+      phase: "recording",
+      recording: { path: "D:\\Videos\\a.mkv", output: session(65_000) },
+    } as typeof status.recorder;
+    act(() => setStatus(status));
+    act(() => openDialog({ type: "close" }));
+    expect(screen.getByRole("alertdialog").textContent).toContain("A recording is running");
+    await userEvent.click(button("Keep it open"));
+    expect(backend.sent("quit")).toEqual([]);
+    act(() => openDialog({ type: "close" }));
+    await userEvent.click(button("Save and close"));
+    expect(backend.sent("quit")).toHaveLength(1);
+    expect(screen.getByText(/Completing your recording/)).toBeTruthy();
+  });
+});
+
+describe("the settings", () => {
+  const open = () => press(0xbc, { ctrlKey: true });
+  const distance = () => screen.getByRole<HTMLInputElement>("textbox", { name: "Snap distance" });
+  const change = async (value: string) => {
+    await userEvent.clear(distance());
+    await userEvent.type(distance(), value);
+    await userEvent.tab();
+  };
+
+  it("change nothing before they are saved", async () => {
+    start();
+    open();
+    await change("25");
+    expect(backend.sent("set_settings")).toEqual([]);
+    await userEvent.click(button("Save"));
+    expect(backend.sent("set_settings")).toHaveLength(1);
+    expect(backend.sent("set_settings")[0]).toMatchObject({ settings: { snap_distance: 25 } });
+    // The profile was not changed, so it was not saved.
+    expect(backend.sent("set_profile")).toEqual([]);
+    expect(button("Save")).toHaveProperty("disabled", true);
+    await change("30");
+    await userEvent.click(button("Discard"));
+    expect(distance().value).toBe("25");
+  });
+
+  it("ask before changes are thrown away", async () => {
+    start();
+    open();
+    await change("25");
+    await userEvent.keyboard("{Escape}");
+    const question = screen.getByRole("alertdialog", { name: "Discard your changes?" });
+    await userEvent.click(within(question).getByRole("button", { name: "Cancel" }));
+    expect(distance().value).toBe("25");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(button("Discard changes"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(backend.sent("set_settings")).toEqual([]);
+  });
+
+  it("stay open with an explanation if they cannot be saved", async () => {
+    start();
+    backend.fail("set_settings", {
+      kind: "invalid_input",
+      message: "The snap distance is too large.",
+    });
+    open();
+    await change("25");
+    await userEvent.click(button("Save and close"));
+    expect(screen.getByRole("alert").textContent).toBe("The snap distance is too large.");
+    expect(distance().value).toBe("25");
+  });
+
+  it("are found on all pages by any of their words", async () => {
+    start();
+    open();
+    const search = screen.getByRole("searchbox");
+    const found = () =>
+      within(screen.getByRole("dialog"))
+        .queryAllByRole("textbox")
+        .map((field) => field.closest(".setting")?.querySelector("label")?.textContent);
+    await userEvent.type(search, "crf quality");
+    expect(found()).toEqual(["Quality level"]);
+    // Escape leaves the search first, not the settings.
+    await userEvent.type(search, "{Escape}");
+    expect(distance()).toBeTruthy();
+    await userEvent.type(search, "nothing like this");
+    expect(found()).toEqual([]);
+  });
+
+  it("take new hotkeys and show what is wrong with them", async () => {
+    start();
+    backend.on("check_hotkeys", ({ hotkeys }) =>
+      (hotkeys as AppSettings["hotkeys"]).map((_, index) => ({
+        index,
+        message: `Problem ${index + 1}`,
+      })),
+    );
+    act(() => openDialog({ type: "settings", page: "hotkeys" }));
+    await userEvent.click(button("Set keys for: Next scene"));
+    expect(backend.sent("suspend_hotkeys")).toEqual([{ suspended: true }]);
+    press(0x11, { ctrlKey: true });
+    expect(screen.getByText("Ctrl+…")).toBeTruthy();
+    press(0x76, { ctrlKey: true, shiftKey: true });
+    expect(backend.sent("suspend_hotkeys").at(-1)).toEqual({ suspended: false });
+    expect(button(/^Next scene: Ctrl\+Shift\+F7/)).toBeTruthy();
+    expect(await screen.findByText("Problem 1")).toBeTruthy();
+    await userEvent.click(button("Save"));
+    expect(backend.sent("set_settings")[0]).toMatchObject({
+      settings: {
+        hotkeys: [{ action: { type: "next_scene" }, keys: "Ctrl+Shift+F7", scope: "global" }],
+      },
+    });
+  });
+});
+
+describe("the first start", () => {
+  const first = () => start(({ settings, scenes }) => {
+    settings.setup_finished = false;
+    scenes.collection.scenes = [{ id: "s1", name: "Scene", items: [] }];
+  });
+
+  it("captures nothing without a choice", async () => {
+    first();
+    expect(screen.getByRole("dialog", { name: "Welcome to Rift Studio" })).toBeTruthy();
+    await userEvent.click(button("Start with an empty scene"));
+    expect(edits()).toEqual([]);
+    expect(backend.sent("set_settings")[0]).toMatchObject({ settings: { setup_finished: true } });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("sets up display, sound and microphone", async () => {
+    first();
+    await vi.waitFor(() => expect(button("Set up")).toHaveProperty("disabled", false));
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Microphone" }), "Headset");
+    await userEvent.click(button("Set up"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(edits()).toMatchObject([
+      { type: "add_source", kind: { type: "display", settings: { display_id: "d2" } } },
+      { type: "add_global_audio", kind: { type: "audio_output" } },
+      { type: "add_global_audio", kind: { type: "audio_input", settings: { device_id: "m1" } } },
+    ]);
+    // The empty canvas takes the size of the chosen display.
+    expect(backend.sent("set_profile")[0]).toMatchObject({
+      profile: { video: { base: { width: 2560, height: 1440 } } },
+    });
+  });
+});
+
+describe("adding a source", () => {
+  it("needs what the source cannot do without", async () => {
+    start();
+    await userEvent.click(button("Add source"));
+    const dialog = screen.getByRole("dialog", { name: "Add source" });
+    await userEvent.click(within(dialog).getByRole("radio", { name: "Image" }));
+    expect(within(dialog).getByText("Choose a file.")).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: "Add source" })).toHaveProperty("disabled", true);
+    backend.on("choose_file", () => "D:\\Pictures\\Logo large.png");
+    await userEvent.click(within(dialog).getByRole("button", { name: /^Choose/ }));
+    expect(within(dialog).getByRole<HTMLInputElement>("textbox", { name: "Name" }).value).toBe("Logo large");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Add source" }));
+    expect(edits()).toMatchObject([
+      {
+        type: "add_source",
+        scene: "s1",
+        name: "Logo large",
+        kind: { type: "image", settings: { path: "D:\\Pictures\\Logo large.png" } },
+      },
+    ]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});

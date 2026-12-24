@@ -1,0 +1,18 @@
+[package]
+name = "tremolo"
+description = "Example plugin for Rift Studio: changes the volume periodically"
+version = "1.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+panic = "abort"
+strip = true
+
+# Independent of the workspace of Rift Studio, so it can be copied as a starting point.
+[workspace]

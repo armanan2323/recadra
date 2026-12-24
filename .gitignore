@@ -1,0 +1,22 @@
+# Build output
+/target/
+examples/**/target/
+/dist/
+node_modules/
+/ui/dist/
+/src-tauri/gen/schemas/
+
+# Project-local tools and fetched dependencies (see scripts/)
+/.tools/
+/third_party/ffmpeg/
+
+# Local data, logs and test recordings
+/portable-data/
+*.log
+/test-output/
+
+# Editors and OS
+.vs/
+.idea/
+Thumbs.db
+desktop.ini

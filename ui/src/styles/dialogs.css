@@ -1,0 +1,614 @@
+.backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  /* A fixed track. One that grows with its content would push tall windows off the screen. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding: 24px;
+  background: var(--cover);
+}
+
+.dialog {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(100%, var(--dialog-width, 560px));
+  max-height: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-window);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.dialog:focus-visible {
+  outline: none;
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 8px 0 16px;
+}
+
+.dialog-head > h2 {
+  font-size: var(--size-title);
+}
+
+.dialog-body {
+  min-height: 0;
+  padding: 4px 16px 16px;
+  overflow-y: auto;
+}
+
+.dialog-body > p {
+  max-width: 70ch;
+  user-select: text;
+}
+
+.dialog-body > p + p {
+  margin-top: 8px;
+}
+
+.dialog-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 12px 12px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.dialog-status {
+  flex: 1;
+  color: var(--text-2);
+}
+
+.dialog-small {
+  --dialog-width: 440px;
+}
+
+/* Settings */
+
+.dialog-settings {
+  --dialog-width: 940px;
+  height: min(100%, 720px);
+}
+
+.dialog-settings > .dialog-body {
+  display: grid;
+  grid-template-columns: 188px minmax(0, 1fr);
+  padding: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+}
+
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 10px 8px;
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+}
+
+.settings-nav > button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--radius);
+  color: var(--text-2);
+}
+
+.settings-nav > button:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.settings-nav > button[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.search {
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.search > svg {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  color: var(--text-3);
+  pointer-events: none;
+}
+
+.search > .input {
+  padding-left: 28px;
+}
+
+.settings-page {
+  --label-width: 178px;
+  padding: 14px 20px 28px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.settings-section > h3 {
+  margin-bottom: 10px;
+  font-size: var(--size-title);
+}
+
+.settings-section + .settings-section {
+  margin-top: 24px;
+}
+
+.settings-group {
+  max-width: 640px;
+}
+
+.settings-group + .settings-group,
+.setting + .settings-group,
+.problem + .settings-group {
+  margin-top: 18px;
+}
+
+.settings-group > h4 {
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: var(--size-small);
+}
+
+.setting + .setting {
+  margin-top: 10px;
+}
+
+.setting > .form-note + * {
+  margin-top: 8px;
+}
+
+/* A search leaves out everything without a match. */
+.settings-group:not(:has(.setting)),
+.settings-section:not(:has(.setting, .offer, .form-note)),
+.settings-page:has(.settings-nothing) .settings-section:not(:has(.setting)),
+.settings-page:has(.setting) .settings-nothing {
+  display: none;
+}
+
+.settings-nothing {
+  color: var(--text-2);
+}
+
+.saved-key {
+  flex: 1;
+  color: var(--text-2);
+}
+
+.encoder {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 2px 0;
+}
+
+.encoder > svg {
+  margin-top: 2px;
+  color: var(--text-3);
+}
+
+.encoder-available > svg {
+  color: var(--ok);
+}
+
+.encoder-failed > svg {
+  color: var(--bad);
+}
+
+.encoder-kind {
+  color: var(--text-3);
+  font-size: var(--size-small);
+}
+
+.hotkey {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 350px);
+  gap: 10px;
+}
+
+.hotkey-label {
+  padding-top: 5px;
+}
+
+.hotkey-keys {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.binding {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  width: 100%;
+}
+
+.binding > .select {
+  flex: 0 0 150px;
+}
+
+/* Keeps its width without a button, so that several rows line up. */
+.binding-more {
+  flex: 0 0 var(--control);
+}
+
+.binding > .field-note {
+  width: 100%;
+  text-align: right;
+}
+
+.keys {
+  min-width: 90px;
+  height: var(--control);
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--sunken);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.keys:hover {
+  border-color: var(--text-3);
+}
+
+.keys-wrong {
+  border-color: var(--bad);
+}
+
+.capture {
+  display: flex;
+  align-items: center;
+  height: var(--control);
+  padding: 0 10px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+.plugin {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  max-width: 640px;
+  margin-top: 10px;
+}
+
+.plugin > input {
+  margin-top: 1px;
+}
+
+.permissions {
+  margin: 4px 0 10px;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.offer {
+  max-width: 640px;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.offer > p + p {
+  margin-top: 6px;
+}
+
+/* New sources */
+
+.dialog-add {
+  --dialog-width: 700px;
+  height: min(100%, 580px);
+}
+
+.dialog-add > .dialog-body {
+  display: grid;
+  grid-template-columns: 178px minmax(0, 1fr);
+  padding: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+}
+
+.source-types {
+  display: grid;
+  align-content: start;
+  gap: 1px;
+  padding: 8px;
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+}
+
+.source-types > label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius);
+  color: var(--text-2);
+}
+
+.source-types input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.source-types > label:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.source-types > label:has(:checked) {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.source-types > label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.dialog-add .form {
+  --label-width: 104px;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  overflow-y: auto;
+}
+
+.reuse {
+  display: grid;
+  justify-items: start;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.reuse > h3 {
+  margin-bottom: 4px;
+  color: var(--text-2);
+  font-size: var(--size-small);
+}
+
+.reuse > .button {
+  max-width: 100%;
+  margin-left: -10px;
+}
+
+/* First steps */
+
+.dialog-welcome {
+  --dialog-width: 580px;
+}
+
+.dialog-welcome .form {
+  --label-width: 128px;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.dialog-welcome .toggle {
+  margin-left: calc(var(--label-width) + 10px);
+}
+
+/* Recordings */
+
+.dialog-recordings {
+  --dialog-width: 760px;
+  height: min(100%, 580px);
+}
+
+.dialog-recordings > .dialog-body {
+  padding: 0 8px 12px;
+}
+
+.dialog-recordings .empty {
+  height: 100%;
+}
+
+.recordings > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 4px 7px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.recordings > li:last-child {
+  border-bottom: 0;
+}
+
+.recording-lost .recording-name {
+  color: var(--text-3);
+}
+
+.job {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: var(--size-small);
+}
+
+progress {
+  width: 180px;
+  height: 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 3px;
+  background: var(--meter-track);
+  appearance: none;
+}
+
+progress::-webkit-progress-bar {
+  background: var(--meter-track);
+}
+
+progress::-webkit-progress-value {
+  background: var(--accent);
+}
+
+/* Diagnostics */
+
+.dialog-diagnostics {
+  --dialog-width: 900px;
+  height: min(100%, 660px);
+}
+
+.dialog-diagnostics > .dialog-body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 0;
+  overflow: hidden;
+}
+
+.dialog-diagnostics .tabs {
+  padding: 0 10px;
+}
+
+.diagnostics-panel {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.performance {
+  --label-width: 138px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 22px 32px;
+  padding: 16px 18px;
+}
+
+.performance-group > h3 {
+  margin-bottom: 6px;
+}
+
+.log {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  height: 100%;
+  padding: 10px 12px;
+}
+
+.log-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.log-bar > .select {
+  flex: 0 0 180px;
+}
+
+.log-bar > .input {
+  flex: 0 1 220px;
+}
+
+.log-lines,
+.report {
+  margin: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--sunken);
+  font-size: var(--size-small);
+  line-height: 1.45;
+  user-select: text;
+  cursor: text;
+}
+
+.log-lines {
+  padding: 4px 0;
+}
+
+.log-line {
+  display: grid;
+  grid-template-columns: auto 38px minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 1px 10px;
+}
+
+.log-line:hover {
+  background: var(--raised);
+}
+
+.log-line > time,
+.log-level,
+.log-target {
+  color: var(--text-3);
+}
+
+.log-message {
+  overflow-wrap: anywhere;
+}
+
+.log-error > :is(.log-level, .log-message) {
+  color: var(--bad);
+}
+
+.log-warn > :is(.log-level, .log-message) {
+  color: var(--warn);
+}
+
+.report {
+  padding: 10px 12px;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  white-space: pre-wrap;
+}
+
+/* Lists of keys, and facts about the program */
+
+.dialog-shortcuts {
+  --dialog-width: 620px;
+}
+
+.dialog-shortcuts section + section {
+  margin-top: 16px;
+}
+
+.shortcuts > div {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 12px;
+  padding: 2px 0;
+}
+
+.shortcuts dt > kbd {
+  color: var(--text-2);
+  font-size: inherit;
+}
+
+.about {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.about + .form-note + .form-note {
+  margin-top: 8px;
+}

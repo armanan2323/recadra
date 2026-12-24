@@ -1,0 +1,946 @@
+/*
+ * The window is painted by its parts, because the preview is behind the page: only the
+ * inside of .stage stays transparent. Lines between panels are borders for that reason.
+ */
+.app {
+  display: grid;
+  grid-template-rows: 36px minmax(0, 1fr) 24px;
+  height: 100%;
+}
+
+.workspace {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Splitters share cells with the panels, so every part needs a fixed place. */
+.column > *,
+.side > * {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.column > :nth-child(2),
+.side > :nth-child(2) {
+  grid-row: 2;
+}
+
+.side > :nth-child(3) {
+  grid-row: 3;
+}
+
+.panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  background: var(--panel);
+}
+
+.panel + .panel,
+.stage + .panel {
+  border-top: 1px solid var(--ground);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 4px 0 12px;
+}
+
+.panel-head > h2 {
+  flex: 1;
+  font-size: var(--size-small);
+}
+
+/* Borders that can be moved lie above the line between two panels. */
+.splitter {
+  z-index: 3;
+  touch-action: none;
+}
+
+.column > .splitter-y {
+  grid-row: 2;
+  align-self: start;
+  height: 7px;
+  margin-top: -3px;
+  cursor: ns-resize;
+}
+
+:is(.column, .side) > .splitter-x {
+  grid-row: 1 / -1;
+  justify-self: start;
+  width: 7px;
+  margin-left: -4px;
+  cursor: ew-resize;
+}
+
+.splitter::after {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0 solid var(--accent);
+  opacity: 0;
+  content: "";
+  transition: opacity var(--fast) 120ms;
+}
+
+.splitter-y::after {
+  height: 3px;
+  border-bottom-width: 2px;
+  translate: 0 2px;
+}
+
+.splitter-x::after {
+  width: 3px;
+  border-right-width: 2px;
+  translate: 2px;
+}
+
+.splitter:is(:hover, :active, :focus-visible)::after {
+  opacity: 1;
+}
+
+.splitter:focus-visible {
+  outline: none;
+}
+
+/* Upper edge */
+
+.topbar {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 12px;
+  border-bottom: 1px solid var(--ground);
+  background: var(--panel);
+}
+
+.menubar {
+  display: flex;
+}
+
+.menubar-item {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: var(--radius);
+}
+
+.menubar-item:hover,
+.menubar-item[aria-expanded="true"] {
+  background: var(--raised-hover);
+}
+
+.tallies {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tally {
+  display: flex;
+  gap: 8px;
+  padding: 2px 10px;
+  border-radius: 3px;
+  background: var(--tally);
+  color: var(--tally-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tally-hold {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.tally-rate {
+  font-weight: 400;
+}
+
+.switchers {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+}
+
+.switchers > .button {
+  max-width: 190px;
+  padding: 0 8px;
+  color: var(--text-2);
+}
+
+.switchers > .button:hover {
+  color: var(--text);
+}
+
+/* Lists of scenes and sources */
+
+.list {
+  padding: 0 6px 6px;
+  overflow-y: auto;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  border-radius: var(--radius);
+}
+
+.row:hover {
+  background: var(--raised);
+}
+
+.row-selected,
+.row-selected:hover {
+  background: var(--accent-soft);
+}
+
+.row-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: var(--radius);
+}
+
+.row-main > svg {
+  color: var(--text-2);
+}
+
+.row-main:focus-visible {
+  outline-offset: -2px;
+}
+
+.row-hidden {
+  color: var(--text-3);
+}
+
+.row-problem {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  color: var(--warn);
+}
+
+.row-action {
+  width: 24px;
+  height: 24px;
+}
+
+.row-action:last-child {
+  margin-right: 2px;
+}
+
+/* Only appears when it is useful. */
+.row-action-idle {
+  opacity: 0;
+}
+
+.row:hover .row-action-idle,
+.row:focus-within .row-action-idle {
+  opacity: 1;
+}
+
+.row-dragged {
+  opacity: 0.45;
+}
+
+.row-gap-before::before,
+.row-gap-after::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  content: "";
+}
+
+.row-gap-before::before {
+  top: -1px;
+}
+
+.row-gap-after::after {
+  bottom: -1px;
+}
+
+/* Preview */
+
+.stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border: var(--stage-margin) solid var(--stage);
+}
+
+.stage:focus-visible {
+  outline-offset: -2px;
+}
+
+.stage-covered {
+  display: grid;
+  background: var(--stage);
+}
+
+.stage-message {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 16px;
+  text-align: center;
+}
+
+.stage-overlay {
+  position: absolute;
+  inset: calc(-1 * var(--stage-margin));
+  width: calc(100% + 2 * var(--stage-margin));
+  height: calc(100% + 2 * var(--stage-margin));
+}
+
+.stage-frame {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+/* Red like the lamp on a camera: this picture is being recorded or watched. */
+.stage-frame-on-air {
+  stroke: var(--tally);
+  stroke-width: 3;
+}
+
+.outline,
+.outline-hover {
+  fill: none;
+  stroke: #5fb3c8;
+  stroke-width: 1.5;
+}
+
+.outline-hover {
+  opacity: 0.6;
+}
+
+.outline-locked {
+  stroke-dasharray: 5 4;
+}
+
+.guide {
+  stroke: #f0c14b;
+  stroke-width: 1;
+}
+
+.handle {
+  fill: #ffffff;
+  stroke: #1d7489;
+  stroke-width: 1.5;
+}
+
+.stage-hint {
+  position: absolute;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  margin: calc(-1 * var(--stage-margin)) 0 0 calc(-1 * var(--stage-margin));
+  /* The canvas is black in both themes. */
+  color: #c3cad2;
+}
+
+/* Audio mixer */
+
+.strips {
+  display: flex;
+  min-height: 0;
+  overflow: auto hidden;
+}
+
+.strip {
+  display: grid;
+  flex: none;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 5px;
+  width: 104px;
+  padding: 0 9px 8px;
+  border-right: 1px solid var(--line);
+}
+
+.strip-head {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 24px;
+}
+
+.strip-name {
+  flex: 1;
+  height: 22px;
+  border-radius: 2px;
+}
+
+.strip-selected .strip-name {
+  color: var(--accent);
+}
+
+.strip-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.strip-body {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 8px;
+  min-height: 0;
+}
+
+.fader {
+  width: 26px;
+  height: 100%;
+  background: transparent;
+  appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+}
+
+.fader::-webkit-slider-runnable-track {
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to top, var(--text-3) var(--filled), var(--line) var(--filled));
+}
+
+.fader::-webkit-slider-thumb {
+  width: 24px;
+  height: 11px;
+  margin-left: -10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: linear-gradient(var(--ground), var(--ground)) center / 100% 1px no-repeat var(--text-2);
+  appearance: none;
+}
+
+.fader:hover::-webkit-slider-thumb {
+  background-color: var(--text);
+}
+
+.fader:focus-visible {
+  outline: none;
+}
+
+.fader:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.meter {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.strip-muted .meter {
+  opacity: 0.4;
+}
+
+.strip-volume .input {
+  height: 22px;
+  padding-left: 6px;
+  border-color: transparent;
+  background: transparent;
+  text-align: right;
+}
+
+.strip-volume .input:hover {
+  border-color: var(--line);
+}
+
+.strip-volume .input:focus-visible {
+  border-color: var(--accent);
+  background: var(--sunken);
+}
+
+.strip-volume .unit {
+  line-height: 22px;
+}
+
+.strip-buttons {
+  display: flex;
+  justify-content: space-between;
+}
+
+.strip-buttons > .icon-button {
+  width: 26px;
+  height: 24px;
+}
+
+/* Right side */
+
+.side {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--ground);
+  background: var(--panel);
+}
+
+.workspace > .column:first-child {
+  border-right: 1px solid var(--ground);
+}
+
+.side-body {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.transport {
+  display: grid;
+  gap: 8px;
+  padding: 12px 12px 10px;
+}
+
+/*
+ * Record and Go live are the two plates of the logo. The fault line between them has the
+ * same slope: 18 pixels to the side for 52 pixels down.
+ */
+.plates {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  height: 52px;
+}
+
+.plate {
+  --plate: var(--raised);
+  --edge: var(--plate);
+  --slant: 18px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  font-weight: 600;
+  isolation: isolate;
+}
+
+:root[data-theme="light"] .plate {
+  --edge: var(--line-strong);
+}
+
+.plate::before,
+.plate::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--edge);
+  content: "";
+  transition: background var(--fast);
+}
+
+.plate::after {
+  background: var(--plate);
+}
+
+.plate:hover:not(:disabled) {
+  --plate: var(--raised-hover);
+}
+
+.plate:focus-visible {
+  --edge: var(--accent);
+  outline: none;
+}
+
+/* The outer shape has a border of its own, so that the focus follows the slope. */
+.plate-record {
+  margin-right: -7px;
+  padding-left: 16px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+}
+
+.plate-record::after {
+  clip-path: polygon(
+    2px 2px,
+    calc(100% - 3px) 2px,
+    calc(100% - var(--slant) - 1px) calc(100% - 2px),
+    2px calc(100% - 2px)
+  );
+}
+
+.plate-stream {
+  margin-left: -7px;
+  padding-left: 30px;
+  clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.plate-stream::after {
+  clip-path: polygon(
+    calc(var(--slant) + 1px) 2px,
+    calc(100% - 2px) 2px,
+    calc(100% - 2px) calc(100% - 2px),
+    3px calc(100% - 2px)
+  );
+}
+
+:root[data-theme="light"] .plate:not(:focus-visible)::after {
+  inset: -1px;
+}
+
+.plate-mark {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--tally);
+}
+
+.plate-on {
+  --plate: var(--tally);
+  --edge: var(--tally);
+  color: var(--tally-ink);
+}
+
+.plate-on:hover:not(:disabled) {
+  --plate: var(--tally-hover);
+}
+
+.plate-hold,
+.plate-hold:hover:not(:disabled) {
+  --plate: var(--warn-soft);
+  --edge: var(--warn-soft);
+  color: var(--warn);
+}
+
+.plate-stop {
+  border-radius: 1px;
+  background: currentcolor;
+}
+
+.plate-text {
+  display: grid;
+  line-height: 1.3;
+}
+
+.plate-text > time {
+  font-size: var(--size-small);
+  font-weight: 400;
+}
+
+.transport-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Facts about the session */
+
+.session > section {
+  padding: 10px 6px 12px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.session > section:last-child {
+  border-bottom: 0;
+}
+
+.session h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  margin-bottom: 2px;
+}
+
+.session .icon-button {
+  width: 24px;
+  height: 24px;
+}
+
+.session .problem {
+  margin-bottom: 8px;
+}
+
+.session .field + .field {
+  margin-top: 6px;
+}
+
+.session-text {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  color: var(--text-2);
+}
+
+.facts {
+  display: grid;
+  gap: 3px;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: var(--label-width, 92px) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.fact > dt {
+  color: var(--text-2);
+}
+
+.fact > dd {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.fact meter {
+  align-self: center;
+  width: 100%;
+  height: 8px;
+}
+
+.recent {
+  margin: 0 0 4px -6px;
+}
+
+.recent > li {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius);
+}
+
+.recent > li:hover {
+  background: var(--raised);
+}
+
+.recent-main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  border-radius: var(--radius);
+}
+
+.recent-info {
+  color: var(--text-3);
+  font-size: var(--size-small);
+}
+
+.recent-all {
+  margin-left: -6px;
+  padding: 0 6px;
+}
+
+/* Properties of a source */
+
+.inspector {
+  min-height: 100%;
+}
+
+.inspector-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 6px 0 12px;
+}
+
+.inspector-head > svg {
+  color: var(--text-2);
+}
+
+.inspector-type {
+  flex: 1 0 auto;
+  color: var(--text-3);
+  font-size: var(--size-small);
+}
+
+.form {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.inspector > .form {
+  padding: 10px 6px 16px 12px;
+}
+
+.plain-fieldset {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.plain-fieldset:disabled {
+  opacity: 0.55;
+}
+
+.inspector .plain-fieldset > .button-row > .button {
+  flex: 1;
+  padding: 0 6px;
+}
+
+.anchor {
+  display: grid;
+  grid-template-columns: repeat(3, 18px);
+  justify-self: start;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
+
+.anchor > button {
+  display: grid;
+  place-items: center;
+  height: 18px;
+  border-radius: 2px;
+}
+
+.anchor > button::before {
+  width: 6px;
+  height: 6px;
+  background: var(--line-strong);
+  content: "";
+}
+
+.anchor > button:hover::before {
+  background: var(--text-2);
+}
+
+.anchor > button[aria-checked="true"]::before {
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+}
+
+.crop {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.crop > span {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  color: var(--text-3);
+  font-size: var(--size-small);
+}
+
+.crop .number {
+  color: var(--text);
+  font-size: var(--size-text);
+}
+
+.media {
+  padding: 8px 0 4px;
+  border-top: 1px solid var(--line);
+}
+
+.media-time {
+  flex: 1;
+  color: var(--text-2);
+  text-align: right;
+}
+
+.filters {
+  display: grid;
+  gap: 6px;
+}
+
+.filter {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.filter-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 2px 0 8px;
+}
+
+.filter-name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 28px;
+  border-radius: 2px;
+}
+
+.filter-name > .clip {
+  flex: 1;
+}
+
+.filter-name > svg {
+  color: var(--text-3);
+}
+
+.filter-body {
+  display: grid;
+  gap: 6px;
+  padding: 2px 8px 10px;
+}
+
+.filter-off .filter-name,
+.filter-off .filter-body {
+  color: var(--text-3);
+}
+
+/* Lower edge */
+
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 12px;
+  overflow: hidden;
+  border-top: 1px solid var(--ground);
+  background: var(--panel);
+  color: var(--text-2);
+  font-size: var(--size-small);
+  white-space: nowrap;
+}
+
+.statusbar > button {
+  display: flex;
+  gap: 16px;
+  min-width: 0;
+  height: 20px;
+  margin-left: -6px;
+  padding: 0 6px;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.statusbar > button:hover {
+  background: var(--raised);
+}
+
+.statusbar > button:focus-visible {
+  outline-offset: -2px;
+}

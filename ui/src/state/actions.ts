@@ -1,0 +1,200 @@
+/** What the user can do from several places, such as buttons, menus and keys. */
+import type { Edit } from "../bindings/Edit";
+import type { Edited } from "../bindings/Edited";
+import type { NoticeAction } from "../bindings/NoticeAction";
+import type { Scene } from "../bindings/Scene";
+import type { SceneItem } from "../bindings/SceneItem";
+import type { Source } from "../bindings/Source";
+import * as commands from "../bindings/commands";
+import { count } from "../lib/format";
+import { app } from "./app";
+import { attempt, showError, showNotice } from "./notices";
+import { currentStatus, refreshStatus } from "./status";
+import { confirm, openDialog, select, selected, useView } from "./view";
+
+/** Changes scenes or sources. Problems are shown to the user. */
+export async function edit(change: Edit): Promise<Edited | null> {
+  try {
+    return await commands.edit(change);
+  } catch (error) {
+    showError(error);
+    return null;
+  }
+}
+
+export const currentScene = (): Scene | undefined => {
+  const { collection } = app().scenes;
+  return collection.scenes.find((s) => s.id === collection.current_scene);
+};
+
+// Recording and streaming
+
+export async function toggleRecording(): Promise<void> {
+  const phase = currentStatus()?.recorder.phase ?? "idle";
+  if (phase === "idle") {
+    await attempt(commands.startRecording());
+  } else if (phase === "recording" || phase === "paused") {
+    const sure =
+      !app().settings.confirm_stop_recording ||
+      (await confirm({
+        title: "Stop recording?",
+        message: "The file is completed and added to your recordings.",
+        action: "Stop recording",
+      }));
+    if (sure) await attempt(commands.stopRecording());
+  }
+  await refreshStatus();
+}
+
+export async function togglePause(): Promise<void> {
+  const phase = currentStatus()?.recorder.phase;
+  if (phase === "recording" || phase === "paused") {
+    await attempt(commands.pauseRecording(phase === "recording"));
+    await refreshStatus();
+  }
+}
+
+export async function toggleStreaming(): Promise<void> {
+  const phase = currentStatus()?.streamer.phase ?? "idle";
+  if (phase === "stopping") return;
+  const { settings, profile } = app();
+  if (phase === "idle") {
+    if (!profile.profile.streaming.server.trim() || !profile.stream_key_saved) {
+      showNotice({
+        level: "info",
+        message: "Enter the server and the stream key first.",
+        detail: null,
+        action: null,
+      });
+      openDialog({ type: "settings", page: "streaming" });
+      return;
+    }
+    const sure =
+      !settings.confirm_streaming ||
+      (await confirm({
+        title: "Go live?",
+        message: `Your picture and sound will be sent to ${profile.profile.streaming.server}.`,
+        action: "Go live",
+      }));
+    if (!sure) return;
+    // Connecting takes a while. The status shows its progress.
+    const started = attempt(commands.startStreaming());
+    setTimeout(() => void refreshStatus(), 50);
+    await started;
+  } else {
+    const sure =
+      phase === "connecting" ||
+      !settings.confirm_streaming ||
+      (await confirm({
+        title: "End the stream?",
+        message: "Viewers will be disconnected.",
+        action: "End stream",
+        danger: true,
+      }));
+    if (sure) await attempt(commands.stopStreaming());
+  }
+  await refreshStatus();
+}
+
+/** Whether changes that restart the picture or sound are possible. */
+export const isBusy = (): boolean => {
+  const status = currentStatus();
+  return !!status && (status.recorder.phase !== "idle" || status.streamer.phase !== "idle");
+};
+
+// Scenes
+
+export async function addScene(): Promise<void> {
+  const added = await edit({ type: "add_scene", name: "Scene" });
+  if (!added?.scene) return;
+  await attempt(commands.switchScene(added.scene));
+  // The number that it got is rarely the name that it should have.
+  useView.setState({ renaming: added.scene });
+}
+
+export async function removeScene(scene: Scene): Promise<void> {
+  const what = scene.items.length > 0 ? ` and its ${count(scene.items.length, "source")}` : "";
+  const sure = await confirm({
+    title: `Delete "${scene.name}"?`,
+    message: `The scene${what} will be removed. You can undo this until you close Rift Studio.`,
+    action: "Delete scene",
+    danger: true,
+  });
+  if (sure) await edit({ type: "remove_scene", scene: scene.id });
+}
+
+// Sources
+
+export async function removeItem(item: SceneItem, source: Source): Promise<void> {
+  const { collection } = app().scenes;
+  const uses = collection.scenes.flatMap((s) => s.items).filter((i) => i.source_id === source.id);
+  const shared = uses.length > 1 ? " It stays in the other scenes that use it." : "";
+  const sure = await confirm({
+    title: `Remove "${source.name}"?`,
+    message: `The source is removed from this scene.${shared} You can undo this until you close Rift Studio.`,
+    action: "Remove source",
+    danger: true,
+  });
+  if (!sure) return;
+  await edit({ type: "remove_item", scene: collection.current_scene, item: item.id });
+  if (selected()?.item?.id === item.id || !selected()) select(null);
+}
+
+export async function removeGlobalAudio(source: Source): Promise<void> {
+  const sure = await confirm({
+    title: `Remove "${source.name}"?`,
+    message:
+      "The sound is removed from all scenes. You can undo this until you close Rift Studio.",
+    action: "Remove source",
+    danger: true,
+  });
+  if (!sure) return;
+  await edit({ type: "remove_global_audio", source: source.id });
+  select(null);
+}
+
+/** Removes what is selected. */
+export async function removeSelected(): Promise<void> {
+  const target = selected();
+  if (!target) return;
+  if (target.item) await removeItem(target.item, target.source);
+  else await removeGlobalAudio(target.source);
+}
+
+export async function duplicateItem(item: SceneItem, mode: "reference" | "copy"): Promise<void> {
+  const scene = app().scenes.collection.current_scene;
+  const added = await edit({ type: "duplicate_item", scene, item: item.id, mode });
+  if (added?.item && added.source) select({ source: added.source, item: added.item });
+}
+
+export async function updateSettings(
+  change: Partial<ReturnType<typeof app>["settings"]>,
+): Promise<boolean> {
+  return attempt(commands.setSettings({ ...app().settings, ...change }));
+}
+
+// Notices
+
+export const noticeActionLabel = (action: NoticeAction): string => {
+  switch (action.type) {
+    case "reveal_recording":
+    case "reveal_file":
+      return "Show in folder";
+    case "repair_recording":
+      return "Repair";
+  }
+};
+
+export async function runNoticeAction(action: NoticeAction): Promise<void> {
+  switch (action.type) {
+    case "reveal_recording":
+      await attempt(commands.revealRecording(action.recording));
+      break;
+    case "repair_recording":
+      await attempt(commands.repairRecording(action.recording));
+      break;
+    case "reveal_file":
+      await attempt(commands.revealFile(action.file));
+      break;
+  }
+}

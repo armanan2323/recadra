@@ -1,0 +1,43 @@
+Rift Studio uses FFmpeg to encode, decode, store and send video and sound.
+
+FFmpeg is free software under the GNU Lesser General Public License, version 3
+(LGPL-3.0.txt), which adds permissions to the GNU General Public License, version 3
+(GPL-3.0.txt). It comes without any warranty. Copyright (c) 2000-2026 the FFmpeg
+developers, https://ffmpeg.org.
+
+The files
+
+The folder "ffmpeg" next to the program contains five unchanged libraries from this build:
+
+  Version   n9.1-7-gb19b76de55
+  Archive   ffmpeg-n9.1-7-gb19b76de55-win64-lgpl-shared-9.1.zip
+  From      https://github.com/BtbN/FFmpeg-Builds/releases/tag/autobuild-2026-11-30-12-45
+
+Source code
+
+  FFmpeg    https://github.com/FFmpeg/FFmpeg/commit/b19b76de55
+  Scripts that build this version, with the exact versions of all libraries inside:
+            https://github.com/BtbN/FFmpeg-Builds/tree/autobuild-2026-11-30-12-45
+
+Replacing FFmpeg
+
+Rift Studio loads these libraries when it starts and contains no part of them. You may
+replace them with your own build of FFmpeg 9 with shared libraries: put its files in the
+folder "ffmpeg", or choose another folder in Settings > Advanced.
+
+Libraries inside
+
+The build contains further libraries under their own licenses, listed in the configuration
+below. Rift Studio uses these three itself:
+
+  OpenH264  H.264 encoder       https://github.com/cisco/openh264 (BSD-2-Clause)
+  SVT-AV1   AV1 encoder         https://gitlab.com/AOMediaCodec/SVT-AV1 (BSD-3-Clause-Clear
+                                and Alliance for Open Media Patent License 1.0)
+  libopus   Opus encoder        https://opus-codec.org/license (BSD-3-Clause)
+
+The build contains no components under the GPL alone, such as x264 and x265.
+
+Patents
+
+H.264, H.265 and AAC are covered by patents in some countries. The licenses above are
+licenses for the software. They do not include licenses for these patents.

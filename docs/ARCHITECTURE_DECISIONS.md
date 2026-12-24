@@ -1,0 +1,184 @@
+# Architecture decisions
+
+Each entry states the decision, why it was made, and what was rejected.
+
+## ADR-001: Rust workspace, Tauri 2, React
+
+Tauri 2.13 with WebView2 is the shell, React 19 with TypeScript and Vite the user
+interface, and Zustand holds typed view state. The Rust side owns devices, timing,
+encoding and files. The UI sends typed commands and renders snapshots. TypeScript
+types are generated from the Rust types with `ts-rs`, so both sides cannot drift.
+
+Tauri 3 exists only as a pre-release and was not used. TypeScript stays at 6.0
+because `typescript-eslint` does not support 7 yet.
+
+## ADR-002: Direct3D 11 compositor on one thread
+
+A single thread owns the immediate context, renders each frame at the profile's
+frame rate and hands results to encoders and the preview. Direct3D 11 is what
+Windows Graphics Capture, Desktop Duplication, Media Foundation and the hardware
+encoders share, and it runs on every Windows 11 machine, including the WARP
+software device used in tests.
+
+Rejected: Direct3D 12 (more code for no gain at this scale) and wgpu (sharing
+capture textures needs its unsafe HAL layer).
+
+The compositor runs on the adapter that drives the primary monitor, so captured
+frames do not cross between GPUs. On the hybrid laptop used for development that is
+the integrated GPU. All encoders receive frames through system memory, about 190 MB/s
+for 1080p60. That works with every combination of graphics cards. Passing textures
+directly to an encoder on the same GPU would save this copy and can be added later.
+
+## ADR-003: Preview behind a transparent web view
+
+The preview must update at the full frame rate without passing frames through the
+web view, and menus, dialogs and transform handles must still appear on top of it.
+
+The main window is created without a redirection surface
+(`WS_EX_NOREDIRECTIONBITMAP`). A DirectComposition visual with its own swap chain is
+attached *behind* the child windows, and WebView2 uses a transparent background. The
+UI leaves a hole where the preview belongs.
+
+This was verified with an experiment before anything depended on it: an animated
+layer was visible through the hole, an opaque menu covered it completely, and a
+half-transparent overlay blended to exactly half of the color below.
+
+Rejected: a child window above the web view (hides menus and handles), and copying
+frames into a `<canvas>` (costs CPU time and adds latency).
+
+## ADR-004: FFmpeg libraries, LGPL build, loaded at run time
+
+FFmpeg provides encoding, muxing, decoding and RTMP. Rift Studio uses a pinned
+**LGPL** shared build (FFmpeg 9.1, from the BtbN builds linked by ffmpeg.org). It is
+verified by SHA-256 in `scripts/fetch-ffmpeg.ps1`. The DLLs are loaded at run time:
+
+- the application starts without them and can explain what is missing,
+- users can replace them, as the LGPL requires,
+- building Rift Studio needs no FFmpeg development files.
+
+Bindings are generated with bindgen for this major version and committed. A
+different major version is refused at load time, because structure layouts differ.
+
+GPL encoders such as x264 and x265 are not available in this build. Software
+encoding uses the Microsoft H.264 encoder included in Windows, OpenH264 and
+SVT-AV1. A user may point Rift Studio to their own FFmpeg build instead.
+
+Rejected: running `ffmpeg.exe` as a child process (no access to per-packet timing,
+fragile error handling, raw video through pipes).
+
+## ADR-005: One clock
+
+All timestamps are nanoseconds on the performance counter (QPC). Windows Graphics
+Capture, WASAPI and Media Foundation stamp their data with the same counter.
+
+- Video frame `n` belongs to `t0 + n / fps`. When the compositor is late, the
+  previous picture is repeated, so files have a constant frame rate.
+- The audio mixer produces 10 ms blocks on the same timeline and reads a little in
+  the past, so that packets from all devices have arrived.
+- Each capture device has its own oscillator. The difference to the system clock is
+  measured continuously and removed by resampling.
+- A recording or stream starts at a video frame. Audio before that instant is cut
+  to the sample.
+
+## ADR-006: Bounded queues everywhere
+
+Every queue between threads has a fixed length and a defined reaction to being full:
+
+| Queue | When full |
+|---|---|
+| Compositor to video encoder | The frame is skipped and counted |
+| Mixer to audio encoder | Holds several seconds. A full queue means the output has failed |
+| Encoder to file | The encoder waits, which fills the queue above |
+| Encoder to network | Frames are dropped up to the next keyframe and counted |
+| Preview | The queued picture is replaced |
+
+## ADR-007: Versioned JSON instead of a database
+
+Settings, profiles, scene collections and the recordings list are small documents
+that are read and written as a whole. Each file carries a format name and version,
+is replaced atomically, and has up to ten backups. A database would only pay off for
+large indexed data, which does not exist here.
+
+## ADR-008: Encoders must prove themselves
+
+An encoder is offered only after it has encoded a short test sequence at run time.
+Results are cached per driver, adapter and FFmpeg version. Presence of a DLL or a
+GPU vendor name is not taken as evidence.
+
+## ADR-009: Game capture without injection
+
+"Game capture" finds the program that fills a monitor and captures its window with
+Windows Graphics Capture. No code is injected into other processes, which avoids
+conflicts with anti-cheat systems. Exclusive fullscreen games that bypass the
+desktop compositor can only be captured as a display.
+
+## ADR-010: Stream keys in the Windows Credential Manager
+
+Keys are stored per profile as generic credentials, protected by the user's Windows
+account. They never appear in profile files or exports. The key is registered with
+the log redactor as soon as it is read.
+
+## ADR-011: Plugins as WebAssembly modules
+
+Plugins run in the `wasmi` interpreter with limits for memory and executed
+instructions. They see only the functions their manifest asks for and the user has
+approved. A plugin that traps or exceeds its budget is switched off while the audio
+passes through unchanged. Native DLL plugins, including OBS plugins, are not
+supported.
+
+## ADR-012: The application without its window
+
+`rift-app` contains the whole application as one type, `Studio`. It knows nothing about Tauri.
+The window, dialogs and the credential store are given to it from outside. Tests use the
+application through the same commands as the interface, without a web view.
+
+`src-tauri` passes everything through one Tauri command. A table in `command.rs` defines all
+commands with their Rust types and generates the TypeScript functions, so a new command
+cannot be forgotten on one side. The list is also the list of everything that the web page can do.
+
+Changes go to the interface as events. Each one carries a revision number and the complete new
+state of one area, so an event that arrives before the first snapshot or twice does no harm.
+Levels and counters are not events. The interface asks for them 25 and 4 times per second and
+stops while it is hidden, so a busy window never builds up a backlog.
+
+Rejected: one Tauri command per function (types on both sides by hand) and sending levels as
+events (a backlog as soon as the interface is slower).
+
+## ADR-013: State of the interface
+
+The interface keeps a copy of the application state that only events may change, and a separate
+store for things like the open window or the selection. A control that is being moved shows its
+own value until the application has confirmed it, and the old one if it fails. Only the newest
+value of a movement is sent.
+
+Settings of the selected source are shown in a panel next to the preview instead of a window
+in front of it, because their effect is visible in the preview.
+
+## ADR-014: Files survive a crash
+
+Recordings are written so that a part is complete every second: clusters in MKV, fragments in
+MP4 and MOV. When an MP4 or MOV file is finished in the regular way, it gets a normal index
+and plays everywhere. The list of recordings is written before the recording starts. An entry
+that is still open at the next start shows that the program did not end properly.
+
+A test ends the program by force during a recording, repairs the file and decodes it.
+
+Rejected: a regular MP4 file (unusable without its index) and converting every recording
+afterwards (needs twice the space).
+
+## ADR-015: Times are numbered before the encoder
+
+Encoders disagree about the order and the distance of time stamps. Intel Quick Sync, for example,
+derives them from the frame rate and sends them in the wrong order when pictures are missing.
+Every encoder therefore gets consecutive numbers, and the real times are put back
+into the finished packets. This also works for encoders that are added later.
+
+## ADR-016: Packages
+
+One script builds an installer (NSIS, through Tauri) and a portable archive from the same program
+file. The installer works for the current user without administrator rights. FFmpeg is only added
+at this point, so a normal build does not depend on it. The data folders have the name of the
+Tauri identifier. The uninstaller can therefore delete them on request, and calls the
+program to remove the stream keys, which Windows keeps elsewhere.
+
+Rejected: MSI (needs WiX, and no advantage for one user) and MSIX (needs a signature).

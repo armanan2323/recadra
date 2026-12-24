@@ -1,0 +1,35 @@
+[package]
+name = "rift-streaming"
+description = "Live streaming over RTMP and RTMPS with reconnection, and storage of stream keys"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+rift-core.workspace = true
+rift-diagnostics.workspace = true
+rift-encoding.workspace = true
+rift-engine.workspace = true
+rift-ffmpeg.workspace = true
+rift-project.workspace = true
+parking_lot.workspace = true
+serde.workspace = true
+tracing.workspace = true
+ts-rs.workspace = true
+url.workspace = true
+windows.workspace = true
+
+[dev-dependencies]
+rift-audio.workspace = true
+rift-scenes.workspace = true
+crossbeam-channel.workspace = true
+rcgen = "0.14.12"
+rustls = { version = "0.23.41", default-features = false, features = ["ring", "std", "tls12"] }
+tempfile.workspace = true
+
+[lints]
+workspace = true

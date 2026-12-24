@@ -1,0 +1,150 @@
+# User guide
+
+## Installing
+
+**Installer.** Start `Rift Studio <version> setup.exe`. It installs for your Windows user and
+needs no administrator rights. Windows may warn about an unknown publisher, because the file
+is not signed. Choose "More info" and "Run anyway" if you trust where you got it.
+
+**Portable.** Unpack `Rift Studio <version> portable.zip` and start `rift-studio.exe`.
+Settings, scenes and logs stay in the folder `portable-data` next to it.
+
+Rift Studio needs Windows 11 (64 bit) and the WebView2 runtime, which is part of Windows 11.
+
+## The first start
+
+The setup assistant asks which display, sound and microphone to use and where recordings go.
+Nothing is captured before you finish it. "Start with an empty scene" skips all of this. You
+can open the assistant again with Help > Setup assistant.
+
+## The window
+
+| Place | Content |
+|---|---|
+| Top | Menus, profile, scene collection, and what is being recorded or streamed |
+| Left | Scenes, and the sources of the selected scene |
+| Middle | Preview. What you see here is recorded and streamed. |
+| Right | Record and Go live, and the tabs Session and Source |
+| Bottom | Audio mixer, and a line with frame rate, dropped frames, load and free disk space |
+
+Drag the lines between the panels to change their sizes. View > Reset panel sizes undoes
+that. View also has the light theme.
+
+## Scenes and sources
+
+A scene is an arrangement of sources. Only the selected scene is recorded and streamed.
+
+Add a source with the plus button above the source list, with File > Add source, or by
+dropping pictures and videos onto the window. Sources at the top of the list lie in front.
+
+| Source | Notes |
+|---|---|
+| Display | One monitor. While you capture a display, the window of Rift Studio is left out of the picture. You can change that in Settings > General. |
+| Window | Works while other windows cover it. A minimized window delivers no new pictures. |
+| Game | The program that fills the screen, or one that you choose. See [Games](#games). |
+| Camera | Webcams and capture cards. The camera is only on while the source is visible. |
+| Image, media file | Rift Studio tells you if the file is missing. "Change" chooses its new place. |
+| Text, color | For titles and backgrounds |
+| Microphone, desktop audio | Sound without a picture |
+
+In the preview:
+
+- Drag a source to move it. It snaps to edges and centers. Hold Ctrl to prevent that.
+- Pull the handles to resize it. Hold Shift to change the proportions, or Alt to crop.
+- The arrow keys move it by one pixel, with Shift by ten.
+- The right mouse button opens a menu with fit, fill, flip, order and more.
+
+The Source tab on the right has all settings, exact numbers for the position, and filters.
+Changes to scenes and sources can be undone with Ctrl+Z, up to 100 steps back.
+
+A source can appear in several scenes. "Show a second time" uses the same source again, so
+changing its settings changes it everywhere. "Duplicate" creates an independent copy.
+
+## Sound
+
+Every source with sound has a strip in the mixer with volume, mute and level. The mark at the
+top of the level turns red for a moment when the sound is too loud. Lower the volume then.
+
+- **Filters**: noise suppression, noise gate, compressor, expander, limiter, high-pass, gain
+  and plugins. They work from top to bottom. Noise suppression removes steady sounds such as
+  fans. It cannot restore a bad recording.
+- **Tracks**: a recording can have up to six tracks, for example to keep your voice apart
+  from the game. Choose the recorded tracks in Settings > Recording and the tracks of a source
+  in its sound settings.
+- **Monitoring**: the headphone button plays a source for you. Choose the playback device in
+  Settings > Audio. Rift Studio does not play sources that record the same device, because that
+  would cause an echo.
+- **Sync offset**: moves the sound of a source from 0.5 seconds earlier to 2 seconds later.
+
+## Recording
+
+Press Record. The frame around the preview and the text at the top turn red while recording.
+You can pause, and the pause is cut out of the file.
+
+- **MKV** is the default. It works with every kind of sound.
+- **MP4 and MOV** are completed every second while recording, so that they survive a crash.
+- "Also create an MP4 file afterwards" copies the MKV without encoding it again. You can do
+  the same later from the menu of a recording.
+
+If the computer fails while recording, Rift Studio finds the file at the next start and
+offers to repair it. Usually only the last one or two seconds are missing.
+
+Rift Studio warns when the disk is nearly full, and it completes the file before there is no
+space left. The limits are in Settings > Recording.
+
+## Streaming
+
+1. Open Settings > Streaming and enter the server and the stream key from your service.
+   The address looks like `rtmps://live.example.com/app`. Prefer `rtmps`, which is encrypted.
+2. Press Save.
+3. Press Go live.
+
+The Session tab shows the connection, bit rate and dropped frames. If the connection breaks,
+Rift Studio connects again after 2, 4, 8 and more seconds. "Connect now" does not wait.
+
+If frames are dropped, your connection is slower than the bit rate. Lower the bit rate in
+Settings > Streaming. It should be clearly below your upload speed.
+
+You can record and stream at the same time, with separate sizes, encoders and bit rates.
+
+## Games
+
+"Game" finds the program that fills a monitor and captures its window. Rift Studio puts
+nothing into other programs, so it does not disturb protection against cheating. Set the
+game to "borderless" or "windowed fullscreen". Some games in exclusive fullscreen can only be
+captured as a display.
+
+## Hotkeys
+
+Settings > Hotkeys assigns keys to recording, streaming, muting, scenes and screenshots. A
+hotkey works everywhere in Windows or only while Rift Studio is in front. Rift Studio says if
+a combination is used twice, taken by another program or reserved by Windows.
+
+Help > Keyboard shortcuts (F1) lists the fixed keys.
+
+## Profiles and scene collections
+
+A **profile** contains the settings for picture, sound, recording and streaming. A **scene
+collection** contains scenes and sources. You switch both at the top, for example between
+"Lessons" and "Games". The Export entries in the File menu write them to a file for another
+computer. Stream keys are never exported.
+
+## Plugins
+
+Settings > Plugins installs audio filters of other authors. They run in a sandbox without
+access to your files and the network. [PLUGINS.md](PLUGINS.md) describes how to write one.
+
+## Where things are
+
+| | Installed | Portable |
+|---|---|---|
+| Settings, scenes, plugins | `%APPDATA%\dev.riftstudio.desktop` | `portable-data\config` |
+| Logs and caches | `%LOCALAPPDATA%\dev.riftstudio.desktop` | `portable-data\local` |
+| Recordings | Your Videos folder, or the folder in Settings > Recording | the same |
+| Stream keys | Windows Credential Manager | the same |
+
+## Removing it
+
+Uninstall Rift Studio in the Windows settings. "Delete the application data" also removes
+settings, scenes, logs and stream keys. Recordings are never deleted. For the portable
+version, delete the stream key in Settings > Streaming and then the folder.

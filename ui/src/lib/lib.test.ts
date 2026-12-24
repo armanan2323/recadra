@@ -1,0 +1,77 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { load } from "../state/app";
+import { sampleSnapshot } from "../test/sample";
+import { exampleName } from "./filename";
+import { FADER_TOP_DB, SILENT_DB, faderPosition, faderVolume } from "./fader";
+import { bytes, count, dateTime, decibels, duration, fileName, fps, kbps, roughTime } from "./format";
+import { hotkeyActions, sameAction } from "./hotkeys";
+
+describe("texts", () => {
+  it("shows durations and sizes", () => {
+    expect(duration(0)).toBe("00:00");
+    expect(duration(65_900)).toBe("01:05");
+    expect(duration(3_723_000)).toBe("1:02:03");
+    expect(bytes(512)).toBe("512 bytes");
+    expect(bytes(1536)).toBe("1.50 KB");
+    expect(bytes(200 * 1024 ** 3)).toBe("200 GB");
+    expect(kbps(6000)).toBe("6,000 kbit/s");
+    expect(kbps(12_500)).toBe("12.5 Mbit/s");
+    expect(roughTime(30)).toBe("about 1 minute");
+    expect(roughTime(7200)).toBe("about 2 hours");
+    expect(count(1, "frame")).toBe("1 frame");
+    expect(count(2, "frame")).toBe("2 frames");
+    expect(fps({ num: 60_000, den: 1001 })).toBe("59.94");
+    expect(dateTime("2026-12-24T14:44:25")).toBe("2026-12-24 14:44");
+    expect(dateTime("never")).toBe("never");
+    expect(fileName("D:\\Videos\\a b.mkv")).toBe("a b.mkv");
+    expect(decibels(SILENT_DB)).toBe("Off");
+    expect(decibels(-6)).toBe("−6.0 dB");
+  });
+});
+
+describe("fader", () => {
+  it("covers silence to the loudest volume", () => {
+    expect(faderPosition(SILENT_DB)).toBe(0);
+    expect(faderPosition(FADER_TOP_DB)).toBe(1);
+    expect(faderVolume(0)).toBe(SILENT_DB);
+    expect(faderVolume(1)).toBe(FADER_TOP_DB);
+  });
+
+  it("returns to the same volume", () => {
+    for (const db of [-60, -40.5, -20, -6, -0.5, 0, 3]) {
+      expect(faderVolume(faderPosition(db))).toBeCloseTo(db, 1);
+    }
+  });
+});
+
+describe("file names", () => {
+  beforeEach(() => load(sampleSnapshot()));
+  const { profile } = sampleSnapshot().profile;
+
+  it("fills in the fields", () => {
+    expect(exampleName("{scene} {resolution} {fps}", profile)).toEqual({ name: "Desktop 1920x1080 60" });
+    expect(exampleName("a:b", profile)).toEqual({ name: "a_b" });
+  });
+
+  it("explains mistakes", () => {
+    expect(exampleName(" ", profile)).toEqual({ problem: "Enter a file name pattern." });
+    expect(exampleName("{nope}", profile)).toEqual({ problem: "There is no field {nope}." });
+    expect(exampleName("{date", profile)).toEqual({ problem: "A curly bracket has no counterpart." });
+  });
+});
+
+describe("hotkey actions", () => {
+  it("offers scenes and everything that can be heard", () => {
+    const labels = hotkeyActions(sampleSnapshot().scenes.collection).flatMap((g) =>
+      g.actions.map((a) => a.label),
+    );
+    expect(labels).toContain("Show Break");
+    expect(labels).toContain("Mute or unmute Microphone");
+    expect(labels).not.toContain("Mute Title");
+  });
+
+  it("compares actions by content", () => {
+    expect(sameAction({ type: "mute", source: "a" }, { source: "a", type: "mute" })).toBe(true);
+    expect(sameAction({ type: "mute", source: "a" }, { type: "mute", source: "b" })).toBe(false);
+  });
+});

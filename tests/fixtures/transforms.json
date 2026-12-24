@@ -1,0 +1,6554 @@
+[
+  {
+    "corners": [
+      [
+        -200.0,
+        0.0
+      ],
+      [
+        -120.0,
+        0.0
+      ],
+      [
+        -120.0,
+        120.0
+      ],
+      [
+        -200.0,
+        120.0
+      ]
+    ],
+    "native": {
+      "height": 240,
+      "width": 320
+    },
+    "transform": {
+      "align": "top_left",
+      "bounds": null,
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": -200.0,
+        "y": 0.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 0.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -287.5,
+        43.0
+      ],
+      [
+        29.5,
+        43.0
+      ],
+      [
+        29.5,
+        272.0
+      ],
+      [
+        -287.5,
+        272.0
+      ]
+    ],
+    "native": {
+      "height": 293,
+      "width": 357
+    },
+    "transform": {
+      "align": "top",
+      "bounds": {
+        "align": "top_left",
+        "mode": "stretch",
+        "size": {
+          "x": 317.0,
+          "y": 229.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": -129.0,
+        "y": 43.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 0.75,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -392.0,
+        86.0
+      ],
+      [
+        -83.66,
+        86.0
+      ],
+      [
+        -83.66,
+        344.0
+      ],
+      [
+        -392.0,
+        344.0
+      ]
+    ],
+    "native": {
+      "height": 346,
+      "width": 394
+    },
+    "transform": {
+      "align": "top_right",
+      "bounds": {
+        "align": "top_left",
+        "mode": "fit",
+        "size": {
+          "x": 334.0,
+          "y": 258.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": -58.0,
+        "y": 86.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        13.0,
+        -14.5
+      ],
+      [
+        364.0,
+        -14.5
+      ],
+      [
+        364.0,
+        272.5
+      ],
+      [
+        13.0,
+        272.5
+      ]
+    ],
+    "native": {
+      "height": 399,
+      "width": 431
+    },
+    "transform": {
+      "align": "left",
+      "bounds": {
+        "align": "top_left",
+        "mode": "fill",
+        "size": {
+          "x": 351.0,
+          "y": 287.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 13.0,
+        "y": 129.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.75,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -100.0,
+        14.0
+      ],
+      [
+        268.0,
+        14.0
+      ],
+      [
+        268.0,
+        369.42
+      ],
+      [
+        -100.0,
+        369.42
+      ]
+    ],
+    "native": {
+      "height": 452,
+      "width": 468
+    },
+    "transform": {
+      "align": "center",
+      "bounds": {
+        "align": "top_left",
+        "mode": "fit_width",
+        "size": {
+          "x": 368.0,
+          "y": 316.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": 84.0,
+        "y": 172.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 2.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -230.0,
+        42.5
+      ],
+      [
+        134.83,
+        42.5
+      ],
+      [
+        134.83,
+        387.5
+      ],
+      [
+        -230.0,
+        387.5
+      ]
+    ],
+    "native": {
+      "height": 505,
+      "width": 505
+    },
+    "transform": {
+      "align": "right",
+      "bounds": {
+        "align": "top_left",
+        "mode": "fit_height",
+        "size": {
+          "x": 385.0,
+          "y": 345.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 155.0,
+        "y": 215.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 0.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        226.0,
+        -116.0
+      ],
+      [
+        586.93,
+        -116.0
+      ],
+      [
+        586.93,
+        258.0
+      ],
+      [
+        226.0,
+        258.0
+      ]
+    ],
+    "native": {
+      "height": 558,
+      "width": 542
+    },
+    "transform": {
+      "align": "bottom_left",
+      "bounds": {
+        "align": "top_left",
+        "mode": "max_only",
+        "size": {
+          "x": 402.0,
+          "y": 374.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 226.0,
+        "y": 258.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 0.75,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        296.38,
+        -155.75
+      ],
+      [
+        297.63,
+        -155.75
+      ],
+      [
+        297.63,
+        301.0
+      ],
+      [
+        296.38,
+        301.0
+      ]
+    ],
+    "native": {
+      "height": 611,
+      "width": 579
+    },
+    "transform": {
+      "align": "bottom",
+      "bounds": null,
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": 297.0,
+        "y": 301.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -68.0,
+        -88.0
+      ],
+      [
+        368.0,
+        -88.0
+      ],
+      [
+        368.0,
+        344.0
+      ],
+      [
+        -68.0,
+        344.0
+      ]
+    ],
+    "native": {
+      "height": 664,
+      "width": 616
+    },
+    "transform": {
+      "align": "bottom_right",
+      "bounds": {
+        "align": "top",
+        "mode": "stretch",
+        "size": {
+          "x": 436.0,
+          "y": 432.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 368.0,
+        "y": 344.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.75,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        439.0,
+        396.89
+      ],
+      [
+        439.0,
+        830.11
+      ],
+      [
+        -22.0,
+        830.11
+      ],
+      [
+        -22.0,
+        396.89
+      ]
+    ],
+    "native": {
+      "height": 717,
+      "width": 653
+    },
+    "transform": {
+      "align": "top_left",
+      "bounds": {
+        "align": "top",
+        "mode": "fit",
+        "size": {
+          "x": 453.0,
+          "y": 461.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 439.0,
+        "y": 387.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 2.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        510.0,
+        195.0
+      ],
+      [
+        510.0,
+        665.0
+      ],
+      [
+        20.0,
+        665.0
+      ],
+      [
+        20.0,
+        195.0
+      ]
+    ],
+    "native": {
+      "height": 770,
+      "width": 690
+    },
+    "transform": {
+      "align": "top",
+      "bounds": {
+        "align": "top",
+        "mode": "fill",
+        "size": {
+          "x": 470.0,
+          "y": 490.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": 510.0,
+        "y": 430.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 0.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        581.0,
+        -14.0
+      ],
+      [
+        581.0,
+        473.0
+      ],
+      [
+        -399246.0,
+        472.98
+      ],
+      [
+        -399246.0,
+        -14.02
+      ]
+    ],
+    "native": {
+      "height": 823,
+      "width": 727
+    },
+    "transform": {
+      "align": "top_right",
+      "bounds": {
+        "align": "top",
+        "mode": "fit_width",
+        "size": {
+          "x": 487.0,
+          "y": 519.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 581.0,
+        "y": 473.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 0.75,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        926.0,
+        529.03
+      ],
+      [
+        926.0,
+        1006.97
+      ],
+      [
+        378.0,
+        1006.97
+      ],
+      [
+        378.0,
+        529.03
+      ]
+    ],
+    "native": {
+      "height": 876,
+      "width": 764
+    },
+    "transform": {
+      "align": "left",
+      "bounds": {
+        "align": "top",
+        "mode": "fit_height",
+        "size": {
+          "x": 504.0,
+          "y": 548.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 652.0,
+        "y": 516.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 1.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1011.5,
+        305.09
+      ],
+      [
+        1011.5,
+        812.91
+      ],
+      [
+        434.5,
+        812.91
+      ],
+      [
+        434.5,
+        305.09
+      ]
+    ],
+    "native": {
+      "height": 929,
+      "width": 801
+    },
+    "transform": {
+      "align": "center",
+      "bounds": {
+        "align": "top",
+        "mode": "max_only",
+        "size": {
+          "x": 521.0,
+          "y": 577.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": 723.0,
+        "y": 559.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 1.75,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1235.0,
+        -1058.5
+      ],
+      [
+        1235.0,
+        602.0
+      ],
+      [
+        353.0,
+        602.0
+      ],
+      [
+        353.0,
+        -1058.5
+      ]
+    ],
+    "native": {
+      "height": 982,
+      "width": 838
+    },
+    "transform": {
+      "align": "right",
+      "bounds": null,
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 794.0,
+        "y": 602.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 2.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1500.0,
+        645.0
+      ],
+      [
+        1500.0,
+        1200.0
+      ],
+      [
+        865.0,
+        1200.0
+      ],
+      [
+        865.0,
+        645.0
+      ]
+    ],
+    "native": {
+      "height": 1035,
+      "width": 875
+    },
+    "transform": {
+      "align": "bottom_left",
+      "bounds": {
+        "align": "top_right",
+        "mode": "stretch",
+        "size": {
+          "x": 555.0,
+          "y": 635.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 865.0,
+        "y": 645.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 0.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1600.0,
+        417.41
+      ],
+      [
+        1600.0,
+        974.0
+      ],
+      [
+        936.0,
+        974.0
+      ],
+      [
+        936.0,
+        417.41
+      ]
+    ],
+    "native": {
+      "height": 1088,
+      "width": 912
+    },
+    "transform": {
+      "align": "bottom",
+      "bounds": {
+        "align": "top_right",
+        "mode": "fit",
+        "size": {
+          "x": 572.0,
+          "y": 664.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": 936.0,
+        "y": 688.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 0.75,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1700.0,
+        142.0
+      ],
+      [
+        1700.0,
+        731.0
+      ],
+      [
+        1007.0,
+        731.0
+      ],
+      [
+        1007.0,
+        142.0
+      ]
+    ],
+    "native": {
+      "height": 241,
+      "width": 949
+    },
+    "transform": {
+      "align": "bottom_right",
+      "bounds": {
+        "align": "top_right",
+        "mode": "fill",
+        "size": {
+          "x": 589.0,
+          "y": 693.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 1007.0,
+        "y": 731.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 1.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1078.0,
+        774.0
+      ],
+      [
+        1583.33,
+        1108.47
+      ],
+      [
+        1510.1,
+        1219.12
+      ],
+      [
+        1004.76,
+        884.65
+      ]
+    ],
+    "native": {
+      "height": 294,
+      "width": 986
+    },
+    "transform": {
+      "align": "top_left",
+      "bounds": {
+        "align": "top_right",
+        "mode": "fit_width",
+        "size": {
+          "x": 606.0,
+          "y": 722.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 1078.0,
+        "y": 774.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 1.75,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1406.94,
+        987.73
+      ],
+      [
+        1408.76,
+        988.93
+      ],
+      [
+        994.25,
+        1615.18
+      ],
+      [
+        992.44,
+        1613.98
+      ]
+    ],
+    "native": {
+      "height": 347,
+      "width": 1023
+    },
+    "transform": {
+      "align": "top",
+      "bounds": {
+        "align": "top_right",
+        "mode": "fit_height",
+        "size": {
+          "x": 623.0,
+          "y": 751.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": 1149.0,
+        "y": 817.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 2.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        686.31,
+        506.76
+      ],
+      [
+        1220.0,
+        860.0
+      ],
+      [
+        1086.7,
+        1061.39
+      ],
+      [
+        553.02,
+        708.15
+      ]
+    ],
+    "native": {
+      "height": 400,
+      "width": 1060
+    },
+    "transform": {
+      "align": "top_right",
+      "bounds": {
+        "align": "top_right",
+        "mode": "max_only",
+        "size": {
+          "x": 640.0,
+          "y": 780.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 1220.0,
+        "y": 860.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 0.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1343.85,
+        823.16
+      ],
+      [
+        2001.78,
+        1258.63
+      ],
+      [
+        1896.09,
+        1418.32
+      ],
+      [
+        1238.15,
+        982.84
+      ]
+    ],
+    "native": {
+      "height": 453,
+      "width": 1097
+    },
+    "transform": {
+      "align": "left",
+      "bounds": null,
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 1291.0,
+        "y": 903.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 0.75,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1312.24,
+        410.6
+      ],
+      [
+        1874.28,
+        782.6
+      ],
+      [
+        1411.76,
+        1481.4
+      ],
+      [
+        849.72,
+        1109.4
+      ]
+    ],
+    "native": {
+      "height": 506,
+      "width": 1134
+    },
+    "transform": {
+      "align": "center",
+      "bounds": {
+        "align": "left",
+        "mode": "stretch",
+        "size": {
+          "x": 674.0,
+          "y": 838.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": 1362.0,
+        "y": 946.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 1.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1096.05,
+        246.12
+      ],
+      [
+        1097.35,
+        246.98
+      ],
+      [
+        618.82,
+        969.96
+      ],
+      [
+        617.52,
+        969.1
+      ]
+    ],
+    "native": {
+      "height": 559,
+      "width": 1171
+    },
+    "transform": {
+      "align": "right",
+      "bounds": {
+        "align": "left",
+        "mode": "fit",
+        "size": {
+          "x": 691.0,
+          "y": 867.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 1433.0,
+        "y": 989.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 1.75,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1998.54,
+        -715.16
+      ],
+      [
+        2588.93,
+        -324.39
+      ],
+      [
+        2094.39,
+        422.77
+      ],
+      [
+        1504.0,
+        32.0
+      ]
+    ],
+    "native": {
+      "height": 612,
+      "width": 1208
+    },
+    "transform": {
+      "align": "bottom_left",
+      "bounds": {
+        "align": "left",
+        "mode": "fill",
+        "size": {
+          "x": 708.0,
+          "y": 896.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 1504.0,
+        "y": 32.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 2.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1434.01,
+        -368.77
+      ],
+      [
+        2038.58,
+        31.38
+      ],
+      [
+        1840.17,
+        331.15
+      ],
+      [
+        1235.6,
+        -69.01
+      ]
+    ],
+    "native": {
+      "height": 665,
+      "width": 1245
+    },
+    "transform": {
+      "align": "bottom",
+      "bounds": {
+        "align": "left",
+        "mode": "fit_width",
+        "size": {
+          "x": 725.0,
+          "y": 225.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": 1575.0,
+        "y": 75.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 0.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1167.45,
+        -503.34
+      ],
+      [
+        1572.56,
+        -235.21
+      ],
+      [
+        1432.36,
+        -23.4
+      ],
+      [
+        1027.26,
+        -291.54
+      ]
+    ],
+    "native": {
+      "height": 718,
+      "width": 1282
+    },
+    "transform": {
+      "align": "bottom_right",
+      "bounds": {
+        "align": "left",
+        "mode": "fit_height",
+        "size": {
+          "x": 742.0,
+          "y": 254.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 1646.0,
+        "y": 118.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 0.75,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -183.0,
+        161.0
+      ],
+      [
+        -183.18,
+        160.68
+      ],
+      [
+        61.9,
+        19.18
+      ],
+      [
+        62.09,
+        19.5
+      ]
+    ],
+    "native": {
+      "height": 771,
+      "width": 1319
+    },
+    "transform": {
+      "align": "top_left",
+      "bounds": {
+        "align": "left",
+        "mode": "max_only",
+        "size": {
+          "x": 759.0,
+          "y": 283.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": -183.0,
+        "y": 161.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 1.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        481.25,
+        1231.54
+      ],
+      [
+        -705.25,
+        -823.54
+      ],
+      [
+        -170.05,
+        -1132.54
+      ],
+      [
+        1016.45,
+        922.54
+      ]
+    ],
+    "native": {
+      "height": 824,
+      "width": 1356
+    },
+    "transform": {
+      "align": "top",
+      "bounds": null,
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": -112.0,
+        "y": 204.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 1.75,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        355.5,
+        933.76
+      ],
+      [
+        -41.0,
+        247.0
+      ],
+      [
+        254.31,
+        76.5
+      ],
+      [
+        650.81,
+        763.26
+      ]
+    ],
+    "native": {
+      "height": 877,
+      "width": 1393
+    },
+    "transform": {
+      "align": "top_right",
+      "bounds": {
+        "align": "center",
+        "mode": "stretch",
+        "size": {
+          "x": 793.0,
+          "y": 341.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": -41.0,
+        "y": 247.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 2.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -184.49,
+        288.49
+      ],
+      [
+        -480.94,
+        -224.97
+      ],
+      [
+        -160.51,
+        -409.97
+      ],
+      [
+        135.94,
+        103.49
+      ]
+    ],
+    "native": {
+      "height": 930,
+      "width": 1430
+    },
+    "transform": {
+      "align": "left",
+      "bounds": {
+        "align": "center",
+        "mode": "fit",
+        "size": {
+          "x": 810.0,
+          "y": 370.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 30.0,
+        "y": 290.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 0.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        134.98,
+        790.85
+      ],
+      [
+        -278.52,
+        74.65
+      ],
+      [
+        67.02,
+        -124.85
+      ],
+      [
+        480.52,
+        591.35
+      ]
+    ],
+    "native": {
+      "height": 983,
+      "width": 1467
+    },
+    "transform": {
+      "align": "center",
+      "bounds": {
+        "align": "center",
+        "mode": "fill",
+        "size": {
+          "x": 827.0,
+          "y": 399.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": 101.0,
+        "y": 333.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 0.75,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        342.26,
+        1252.27
+      ],
+      [
+        -79.74,
+        521.34
+      ],
+      [
+        423.74,
+        230.66
+      ],
+      [
+        845.74,
+        961.58
+      ]
+    ],
+    "native": {
+      "height": 1036,
+      "width": 1504
+    },
+    "transform": {
+      "align": "right",
+      "bounds": {
+        "align": "center",
+        "mode": "fit_width",
+        "size": {
+          "x": 844.0,
+          "y": 428.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 172.0,
+        "y": 376.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 1.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -200.29,
+        565.19
+      ],
+      [
+        -535.75,
+        -15.84
+      ],
+      [
+        -139.98,
+        -244.34
+      ],
+      [
+        195.48,
+        336.69
+      ]
+    ],
+    "native": {
+      "height": 1089,
+      "width": 1541
+    },
+    "transform": {
+      "align": "bottom_left",
+      "bounds": {
+        "align": "center",
+        "mode": "fit_height",
+        "size": {
+          "x": 861.0,
+          "y": 457.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 243.0,
+        "y": 419.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 1.75,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        286.53,
+        984.77
+      ],
+      [
+        -152.47,
+        224.4
+      ],
+      [
+        -79.42,
+        182.23
+      ],
+      [
+        359.58,
+        942.6
+      ]
+    ],
+    "native": {
+      "height": 242,
+      "width": 1578
+    },
+    "transform": {
+      "align": "bottom",
+      "bounds": {
+        "align": "center",
+        "mode": "max_only",
+        "size": {
+          "x": 878.0,
+          "y": 486.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": 314.0,
+        "y": 462.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 2.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        131.38,
+        651.72
+      ],
+      [
+        131.25,
+        651.5
+      ],
+      [
+        385.0,
+        505.0
+      ],
+      [
+        385.13,
+        505.22
+      ]
+    ],
+    "native": {
+      "height": 295,
+      "width": 1615
+    },
+    "transform": {
+      "align": "bottom_right",
+      "bounds": null,
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 385.0,
+        "y": 505.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 0.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        456.0,
+        548.0
+      ],
+      [
+        1368.0,
+        548.0
+      ],
+      [
+        1368.0,
+        1092.0
+      ],
+      [
+        456.0,
+        1092.0
+      ]
+    ],
+    "native": {
+      "height": 348,
+      "width": 1652
+    },
+    "transform": {
+      "align": "top_left",
+      "bounds": {
+        "align": "right",
+        "mode": "stretch",
+        "size": {
+          "x": 912.0,
+          "y": 544.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 456.0,
+        "y": 548.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 0.75,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        62.5,
+        783.98
+      ],
+      [
+        991.5,
+        783.98
+      ],
+      [
+        991.5,
+        971.02
+      ],
+      [
+        62.5,
+        971.02
+      ]
+    ],
+    "native": {
+      "height": 401,
+      "width": 1689
+    },
+    "transform": {
+      "align": "top",
+      "bounds": {
+        "align": "right",
+        "mode": "fit",
+        "size": {
+          "x": 929.0,
+          "y": 573.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": 527.0,
+        "y": 591.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -348.0,
+        634.0
+      ],
+      [
+        598.0,
+        634.0
+      ],
+      [
+        598.0,
+        1236.0
+      ],
+      [
+        -348.0,
+        1236.0
+      ]
+    ],
+    "native": {
+      "height": 454,
+      "width": 1726
+    },
+    "transform": {
+      "align": "top_right",
+      "bounds": {
+        "align": "right",
+        "mode": "fill",
+        "size": {
+          "x": 946.0,
+          "y": 602.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 598.0,
+        "y": 634.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.75,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        669.0,
+        -242480.5
+      ],
+      [
+        1632.0,
+        -242480.5
+      ],
+      [
+        1632.0,
+        243834.5
+      ],
+      [
+        669.0,
+        243834.5
+      ]
+    ],
+    "native": {
+      "height": 507,
+      "width": 1763
+    },
+    "transform": {
+      "align": "left",
+      "bounds": {
+        "align": "right",
+        "mode": "fit_width",
+        "size": {
+          "x": 963.0,
+          "y": 631.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 669.0,
+        "y": 677.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 2.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -891.43,
+        390.0
+      ],
+      [
+        1230.0,
+        390.0
+      ],
+      [
+        1230.0,
+        1050.0
+      ],
+      [
+        -891.43,
+        1050.0
+      ]
+    ],
+    "native": {
+      "height": 560,
+      "width": 1800
+    },
+    "transform": {
+      "align": "center",
+      "bounds": {
+        "align": "right",
+        "mode": "fit_height",
+        "size": {
+          "x": 980.0,
+          "y": 660.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": 740.0,
+        "y": 720.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 0.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -186.0,
+        611.95
+      ],
+      [
+        811.0,
+        611.95
+      ],
+      [
+        811.0,
+        914.05
+      ],
+      [
+        -186.0,
+        914.05
+      ]
+    ],
+    "native": {
+      "height": 613,
+      "width": 1837
+    },
+    "transform": {
+      "align": "right",
+      "bounds": {
+        "align": "right",
+        "mode": "max_only",
+        "size": {
+          "x": 997.0,
+          "y": 689.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 811.0,
+        "y": 763.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 0.75,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        882.0,
+        523.0
+      ],
+      [
+        3099.5,
+        523.0
+      ],
+      [
+        3099.5,
+        806.0
+      ],
+      [
+        882.0,
+        806.0
+      ]
+    ],
+    "native": {
+      "height": 666,
+      "width": 1874
+    },
+    "transform": {
+      "align": "bottom_left",
+      "bounds": null,
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 882.0,
+        "y": 806.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        437.5,
+        102.0
+      ],
+      [
+        1468.5,
+        102.0
+      ],
+      [
+        1468.5,
+        849.0
+      ],
+      [
+        437.5,
+        849.0
+      ]
+    ],
+    "native": {
+      "height": 719,
+      "width": 1911
+    },
+    "transform": {
+      "align": "bottom",
+      "bounds": {
+        "align": "bottom_left",
+        "mode": "stretch",
+        "size": {
+          "x": 1031.0,
+          "y": 747.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": 953.0,
+        "y": 849.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.75,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -24.0,
+        476.67
+      ],
+      [
+        1024.0,
+        476.67
+      ],
+      [
+        1024.0,
+        892.0
+      ],
+      [
+        -24.0,
+        892.0
+      ]
+    ],
+    "native": {
+      "height": 772,
+      "width": 1948
+    },
+    "transform": {
+      "align": "bottom_right",
+      "bounds": {
+        "align": "bottom_left",
+        "mode": "fit",
+        "size": {
+          "x": 1048.0,
+          "y": 776.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 1024.0,
+        "y": 892.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 2.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1095.0,
+        935.0
+      ],
+      [
+        1095.0,
+        2000.0
+      ],
+      [
+        290.0,
+        2000.0
+      ],
+      [
+        290.0,
+        935.0
+      ]
+    ],
+    "native": {
+      "height": 825,
+      "width": 1985
+    },
+    "transform": {
+      "align": "top_left",
+      "bounds": {
+        "align": "bottom_left",
+        "mode": "fill",
+        "size": {
+          "x": 1065.0,
+          "y": 805.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 1095.0,
+        "y": 935.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 0.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        4123.87,
+        437.0
+      ],
+      [
+        4123.87,
+        1519.0
+      ],
+      [
+        332.0,
+        1519.0
+      ],
+      [
+        332.0,
+        437.0
+      ]
+    ],
+    "native": {
+      "height": 878,
+      "width": 322
+    },
+    "transform": {
+      "align": "top",
+      "bounds": {
+        "align": "bottom_left",
+        "mode": "fit_width",
+        "size": {
+          "x": 1082.0,
+          "y": 834.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": 1166.0,
+        "y": 978.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 0.75,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1237.0,
+        -1078.0
+      ],
+      [
+        1237.0,
+        -1077.07
+      ],
+      [
+        374.0,
+        -1077.07
+      ],
+      [
+        374.0,
+        -1078.0
+      ]
+    ],
+    "native": {
+      "height": 931,
+      "width": 359
+    },
+    "transform": {
+      "align": "top_right",
+      "bounds": {
+        "align": "bottom_left",
+        "mode": "fit_height",
+        "size": {
+          "x": 1099.0,
+          "y": 863.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 1237.0,
+        "y": 21.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 1.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1754.0,
+        64.0
+      ],
+      [
+        1754.0,
+        422.98
+      ],
+      [
+        862.0,
+        422.98
+      ],
+      [
+        862.0,
+        64.0
+      ]
+    ],
+    "native": {
+      "height": 984,
+      "width": 396
+    },
+    "transform": {
+      "align": "left",
+      "bounds": {
+        "align": "bottom_left",
+        "mode": "max_only",
+        "size": {
+          "x": 1116.0,
+          "y": 892.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 1308.0,
+        "y": 64.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 1.75,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1741.63,
+        -329.5
+      ],
+      [
+        1741.63,
+        543.5
+      ],
+      [
+        1016.37,
+        543.5
+      ],
+      [
+        1016.38,
+        -329.5
+      ]
+    ],
+    "native": {
+      "height": 1037,
+      "width": 433
+    },
+    "transform": {
+      "align": "center",
+      "bounds": null,
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": 1379.0,
+        "y": 107.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 2.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1575.0,
+        -1000.0
+      ],
+      [
+        1575.0,
+        150.0
+      ],
+      [
+        1325.0,
+        150.0
+      ],
+      [
+        1325.0,
+        -1000.0
+      ]
+    ],
+    "native": {
+      "height": 1090,
+      "width": 470
+    },
+    "transform": {
+      "align": "right",
+      "bounds": {
+        "align": "bottom",
+        "mode": "stretch",
+        "size": {
+          "x": 1150.0,
+          "y": 250.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 1450.0,
+        "y": 150.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 0.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1800.0,
+        775.92
+      ],
+      [
+        1800.0,
+        777.08
+      ],
+      [
+        1521.0,
+        777.08
+      ],
+      [
+        1521.0,
+        775.92
+      ]
+    ],
+    "native": {
+      "height": 243,
+      "width": 507
+    },
+    "transform": {
+      "align": "bottom_left",
+      "bounds": {
+        "align": "bottom",
+        "mode": "fit",
+        "size": {
+          "x": 1167.0,
+          "y": 279.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 1521.0,
+        "y": 193.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 0.75,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1900.0,
+        -356.0
+      ],
+      [
+        1900.0,
+        828.0
+      ],
+      [
+        1592.0,
+        828.0
+      ],
+      [
+        1592.0,
+        -356.0
+      ]
+    ],
+    "native": {
+      "height": 296,
+      "width": 544
+    },
+    "transform": {
+      "align": "bottom",
+      "bounds": {
+        "align": "bottom",
+        "mode": "fill",
+        "size": {
+          "x": 1184.0,
+          "y": 308.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": 1592.0,
+        "y": 236.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 1.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1819.68,
+        -22.0
+      ],
+      [
+        1819.68,
+        279.0
+      ],
+      [
+        1663.0,
+        279.0
+      ],
+      [
+        1663.0,
+        -22.0
+      ]
+    ],
+    "native": {
+      "height": 349,
+      "width": 581
+    },
+    "transform": {
+      "align": "bottom_right",
+      "bounds": {
+        "align": "bottom",
+        "mode": "fit_width",
+        "size": {
+          "x": 301.0,
+          "y": 337.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 1663.0,
+        "y": 279.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 1.75,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -295.16,
+        236.51
+      ],
+      [
+        228.33,
+        583.0
+      ],
+      [
+        26.33,
+        888.21
+      ],
+      [
+        -497.17,
+        541.71
+      ]
+    ],
+    "native": {
+      "height": 402,
+      "width": 618
+    },
+    "transform": {
+      "align": "top_left",
+      "bounds": {
+        "align": "bottom",
+        "mode": "fit_height",
+        "size": {
+          "x": 318.0,
+          "y": 366.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": -166.0,
+        "y": 322.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 2.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -95.36,
+        364.76
+      ],
+      [
+        -94.64,
+        365.24
+      ],
+      [
+        -312.65,
+        694.63
+      ],
+      [
+        -313.38,
+        694.14
+      ]
+    ],
+    "native": {
+      "height": 455,
+      "width": 655
+    },
+    "transform": {
+      "align": "top",
+      "bounds": {
+        "align": "bottom",
+        "mode": "max_only",
+        "size": {
+          "x": 335.0,
+          "y": 395.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": -95.0,
+        "y": 365.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 0.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -456.79,
+        121.54
+      ],
+      [
+        -24.0,
+        408.0
+      ],
+      [
+        -304.38,
+        831.61
+      ],
+      [
+        -737.17,
+        545.16
+      ]
+    ],
+    "native": {
+      "height": 508,
+      "width": 692
+    },
+    "transform": {
+      "align": "top_right",
+      "bounds": null,
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": -24.0,
+        "y": 408.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 0.75,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        172.01,
+        262.12
+      ],
+      [
+        479.72,
+        465.79
+      ],
+      [
+        229.69,
+        843.54
+      ],
+      [
+        -78.01,
+        639.88
+      ]
+    ],
+    "native": {
+      "height": 561,
+      "width": 729
+    },
+    "transform": {
+      "align": "left",
+      "bounds": {
+        "align": "bottom_right",
+        "mode": "stretch",
+        "size": {
+          "x": 369.0,
+          "y": 453.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 47.0,
+        "y": 451.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 1.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -11.53,
+        340.02
+      ],
+      [
+        310.35,
+        553.07
+      ],
+      [
+        145.92,
+        801.49
+      ],
+      [
+        -175.96,
+        588.44
+      ]
+    ],
+    "native": {
+      "height": 614,
+      "width": 766
+    },
+    "transform": {
+      "align": "center",
+      "bounds": {
+        "align": "bottom_right",
+        "mode": "fit",
+        "size": {
+          "x": 386.0,
+          "y": 482.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": 118.0,
+        "y": 494.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 1.75,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -6.04,
+        101.51
+      ],
+      [
+        330.02,
+        323.94
+      ],
+      [
+        47.98,
+        750.06
+      ],
+      [
+        -288.08,
+        527.63
+      ]
+    ],
+    "native": {
+      "height": 667,
+      "width": 803
+    },
+    "transform": {
+      "align": "right",
+      "bounds": {
+        "align": "bottom_right",
+        "mode": "fill",
+        "size": {
+          "x": 403.0,
+          "y": 511.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 189.0,
+        "y": 537.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 2.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        458.7,
+        279.8
+      ],
+      [
+        808.93,
+        511.61
+      ],
+      [
+        610.23,
+        811.81
+      ],
+      [
+        260.0,
+        580.0
+      ]
+    ],
+    "native": {
+      "height": 720,
+      "width": 840
+    },
+    "transform": {
+      "align": "bottom_left",
+      "bounds": {
+        "align": "bottom_right",
+        "mode": "fit_width",
+        "size": {
+          "x": 420.0,
+          "y": 540.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 260.0,
+        "y": 580.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 0.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        265.71,
+        -102.56
+      ],
+      [
+        827.26,
+        269.12
+      ],
+      [
+        513.2,
+        743.6
+      ],
+      [
+        -48.34,
+        371.92
+      ]
+    ],
+    "native": {
+      "height": 773,
+      "width": 877
+    },
+    "transform": {
+      "align": "bottom",
+      "bounds": {
+        "align": "bottom_right",
+        "mode": "fit_height",
+        "size": {
+          "x": 437.0,
+          "y": 569.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": 331.0,
+        "y": 623.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 0.75,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        246.91,
+        77.76
+      ],
+      [
+        625.49,
+        328.34
+      ],
+      [
+        402.0,
+        666.0
+      ],
+      [
+        23.42,
+        415.42
+      ]
+    ],
+    "native": {
+      "height": 826,
+      "width": 914
+    },
+    "transform": {
+      "align": "bottom_right",
+      "bounds": {
+        "align": "bottom_right",
+        "mode": "max_only",
+        "size": {
+          "x": 454.0,
+          "y": 598.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 402.0,
+        "y": 666.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 1.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        473.0,
+        709.0
+      ],
+      [
+        472.13,
+        707.48
+      ],
+      [
+        851.88,
+        488.23
+      ],
+      [
+        852.75,
+        489.75
+      ]
+    ],
+    "native": {
+      "height": 879,
+      "width": 951
+    },
+    "transform": {
+      "align": "top_left",
+      "bounds": null,
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 473.0,
+        "y": 709.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 1.75,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        666.0,
+        963.31
+      ],
+      [
+        422.0,
+        540.69
+      ],
+      [
+        990.11,
+        212.69
+      ],
+      [
+        1234.11,
+        635.31
+      ]
+    ],
+    "native": {
+      "height": 932,
+      "width": 988
+    },
+    "transform": {
+      "align": "top",
+      "bounds": {
+        "align": "top_left",
+        "mode": "stretch",
+        "size": {
+          "x": 488.0,
+          "y": 656.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": 544.0,
+        "y": 752.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 2.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        867.5,
+        1232.34
+      ],
+      [
+        615.0,
+        795.0
+      ],
+      [
+        1023.34,
+        559.25
+      ],
+      [
+        1275.84,
+        996.59
+      ]
+    ],
+    "native": {
+      "height": 985,
+      "width": 1025
+    },
+    "transform": {
+      "align": "top_right",
+      "bounds": {
+        "align": "top_left",
+        "mode": "fit",
+        "size": {
+          "x": 505.0,
+          "y": 685.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 615.0,
+        "y": 795.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 0.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        376.83,
+        1016.5
+      ],
+      [
+        115.83,
+        564.43
+      ],
+      [
+        734.17,
+        207.43
+      ],
+      [
+        995.17,
+        659.5
+      ]
+    ],
+    "native": {
+      "height": 1038,
+      "width": 1062
+    },
+    "transform": {
+      "align": "left",
+      "bounds": {
+        "align": "top_left",
+        "mode": "fill",
+        "size": {
+          "x": 522.0,
+          "y": 714.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 686.0,
+        "y": 838.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 0.75,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        570.02,
+        1300.14
+      ],
+      [
+        300.52,
+        833.36
+      ],
+      [
+        508632.31,
+        -292652.16
+      ],
+      [
+        508901.81,
+        -292185.38
+      ]
+    ],
+    "native": {
+      "height": 1091,
+      "width": 1099
+    },
+    "transform": {
+      "align": "center",
+      "bounds": {
+        "align": "top_left",
+        "mode": "fit_width",
+        "size": {
+          "x": 539.0,
+          "y": 743.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": 757.0,
+        "y": 881.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 1.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        771.71,
+        1598.51
+      ],
+      [
+        -1025.4,
+        -1514.18
+      ],
+      [
+        -356.83,
+        -1900.18
+      ],
+      [
+        1440.29,
+        1212.51
+      ]
+    ],
+    "native": {
+      "height": 244,
+      "width": 1136
+    },
+    "transform": {
+      "align": "right",
+      "bounds": {
+        "align": "top_left",
+        "mode": "fit_height",
+        "size": {
+          "x": 556.0,
+          "y": 772.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 828.0,
+        "y": 924.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 1.75,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        205.31,
+        1367.5
+      ],
+      [
+        -81.19,
+        871.27
+      ],
+      [
+        18.68,
+        813.61
+      ],
+      [
+        305.18,
+        1309.84
+      ]
+    ],
+    "native": {
+      "height": 297,
+      "width": 1173
+    },
+    "transform": {
+      "align": "bottom_left",
+      "bounds": {
+        "align": "top_left",
+        "mode": "max_only",
+        "size": {
+          "x": 573.0,
+          "y": 801.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 899.0,
+        "y": 967.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 2.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        877.0,
+        223.91
+      ],
+      [
+        738.25,
+        -16.41
+      ],
+      [
+        900.63,
+        -110.16
+      ],
+      [
+        1039.38,
+        130.16
+      ]
+    ],
+    "native": {
+      "height": 350,
+      "width": 1210
+    },
+    "transform": {
+      "align": "bottom",
+      "bounds": null,
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": 970.0,
+        "y": 10.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 0.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        600.58,
+        1008.18
+      ],
+      [
+        297.08,
+        482.5
+      ],
+      [
+        1041.0,
+        53.0
+      ],
+      [
+        1344.5,
+        578.68
+      ]
+    ],
+    "native": {
+      "height": 403,
+      "width": 1247
+    },
+    "transform": {
+      "align": "bottom_right",
+      "bounds": {
+        "align": "top",
+        "mode": "stretch",
+        "size": {
+          "x": 607.0,
+          "y": 859.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 1041.0,
+        "y": 53.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 0.75,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1112.0,
+        96.0
+      ],
+      [
+        1736.0,
+        96.0
+      ],
+      [
+        1736.0,
+        317.61
+      ],
+      [
+        1112.0,
+        317.61
+      ]
+    ],
+    "native": {
+      "height": 456,
+      "width": 1284
+    },
+    "transform": {
+      "align": "top_left",
+      "bounds": {
+        "align": "top",
+        "mode": "fit",
+        "size": {
+          "x": 624.0,
+          "y": 888.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 1112.0,
+        "y": 96.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        862.5,
+        139.0
+      ],
+      [
+        1503.5,
+        139.0
+      ],
+      [
+        1503.5,
+        356.0
+      ],
+      [
+        862.5,
+        356.0
+      ]
+    ],
+    "native": {
+      "height": 509,
+      "width": 1321
+    },
+    "transform": {
+      "align": "top",
+      "bounds": {
+        "align": "top",
+        "mode": "fill",
+        "size": {
+          "x": 641.0,
+          "y": 217.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": 1183.0,
+        "y": 139.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.75,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        596.0,
+        182.0
+      ],
+      [
+        1254.0,
+        182.0
+      ],
+      [
+        1254.0,
+        423.65
+      ],
+      [
+        596.0,
+        423.65
+      ]
+    ],
+    "native": {
+      "height": 562,
+      "width": 1358
+    },
+    "transform": {
+      "align": "top_right",
+      "bounds": {
+        "align": "top",
+        "mode": "fit_width",
+        "size": {
+          "x": 658.0,
+          "y": 246.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 1254.0,
+        "y": 182.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 2.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1662.28,
+        87.5
+      ],
+      [
+        1662.72,
+        87.5
+      ],
+      [
+        1662.72,
+        362.5
+      ],
+      [
+        1662.28,
+        362.5
+      ]
+    ],
+    "native": {
+      "height": 615,
+      "width": 1395
+    },
+    "transform": {
+      "align": "left",
+      "bounds": {
+        "align": "top",
+        "mode": "fit_height",
+        "size": {
+          "x": 675.0,
+          "y": 275.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 1325.0,
+        "y": 225.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 0.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1070.16,
+        116.0
+      ],
+      [
+        1721.84,
+        116.0
+      ],
+      [
+        1721.84,
+        420.0
+      ],
+      [
+        1070.16,
+        420.0
+      ]
+    ],
+    "native": {
+      "height": 668,
+      "width": 1432
+    },
+    "transform": {
+      "align": "center",
+      "bounds": {
+        "align": "top",
+        "mode": "max_only",
+        "size": {
+          "x": 692.0,
+          "y": 304.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": 1396.0,
+        "y": 268.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 0.75,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -313.0,
+        -14.5
+      ],
+      [
+        1467.0,
+        -14.5
+      ],
+      [
+        1467.0,
+        636.5
+      ],
+      [
+        -313.0,
+        636.5
+      ]
+    ],
+    "native": {
+      "height": 721,
+      "width": 1469
+    },
+    "transform": {
+      "align": "right",
+      "bounds": null,
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 1467.0,
+        "y": 311.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1538.0,
+        -8.0
+      ],
+      [
+        2264.0,
+        -8.0
+      ],
+      [
+        2264.0,
+        354.0
+      ],
+      [
+        1538.0,
+        354.0
+      ]
+    ],
+    "native": {
+      "height": 774,
+      "width": 1506
+    },
+    "transform": {
+      "align": "bottom_left",
+      "bounds": {
+        "align": "top_right",
+        "mode": "stretch",
+        "size": {
+          "x": 726.0,
+          "y": 362.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 1538.0,
+        "y": 354.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.75,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1980.03,
+        6.0
+      ],
+      [
+        1980.5,
+        6.0
+      ],
+      [
+        1980.5,
+        397.0
+      ],
+      [
+        1980.03,
+        397.0
+      ]
+    ],
+    "native": {
+      "height": 827,
+      "width": 1543
+    },
+    "transform": {
+      "align": "bottom",
+      "bounds": {
+        "align": "top_right",
+        "mode": "fit",
+        "size": {
+          "x": 743.0,
+          "y": 391.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": 1609.0,
+        "y": 397.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 2.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        920.0,
+        20.0
+      ],
+      [
+        1680.0,
+        20.0
+      ],
+      [
+        1680.0,
+        440.0
+      ],
+      [
+        920.0,
+        440.0
+      ]
+    ],
+    "native": {
+      "height": 880,
+      "width": 1580
+    },
+    "transform": {
+      "align": "bottom_right",
+      "bounds": {
+        "align": "top_right",
+        "mode": "fill",
+        "size": {
+          "x": 760.0,
+          "y": 420.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 1680.0,
+        "y": 440.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 0.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -149.0,
+        483.0
+      ],
+      [
+        -149.0,
+        1260.0
+      ],
+      [
+        -575.56,
+        1260.0
+      ],
+      [
+        -575.56,
+        483.0
+      ]
+    ],
+    "native": {
+      "height": 933,
+      "width": 1617
+    },
+    "transform": {
+      "align": "top_left",
+      "bounds": {
+        "align": "top_right",
+        "mode": "fit_width",
+        "size": {
+          "x": 777.0,
+          "y": 449.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": -149.0,
+        "y": 483.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 0.75,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -78.0,
+        84.61
+      ],
+      [
+        -78.0,
+        923.0
+      ],
+      [
+        -556.0,
+        923.0
+      ],
+      [
+        -556.0,
+        84.61
+      ]
+    ],
+    "native": {
+      "height": 986,
+      "width": 1654
+    },
+    "transform": {
+      "align": "top",
+      "bounds": {
+        "align": "top_right",
+        "mode": "fit_height",
+        "size": {
+          "x": 794.0,
+          "y": 478.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": -78.0,
+        "y": 526.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 1.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -7.0,
+        568.51
+      ],
+      [
+        -7.0,
+        569.0
+      ],
+      [
+        -514.0,
+        569.0
+      ],
+      [
+        -514.0,
+        568.51
+      ]
+    ],
+    "native": {
+      "height": 1039,
+      "width": 1691
+    },
+    "transform": {
+      "align": "top_right",
+      "bounds": {
+        "align": "top_right",
+        "mode": "max_only",
+        "size": {
+          "x": 811.0,
+          "y": 507.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": -7.0,
+        "y": 569.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 1.75,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        337.0,
+        612.0
+      ],
+      [
+        337.0,
+        4500.0
+      ],
+      [
+        -209.0,
+        4500.0
+      ],
+      [
+        -209.0,
+        612.0
+      ]
+    ],
+    "native": {
+      "height": 1092,
+      "width": 1728
+    },
+    "transform": {
+      "align": "left",
+      "bounds": null,
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 64.0,
+        "y": 612.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 2.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        417.5,
+        232.5
+      ],
+      [
+        417.5,
+        1077.5
+      ],
+      [
+        -147.5,
+        1077.5
+      ],
+      [
+        -147.5,
+        232.5
+      ]
+    ],
+    "native": {
+      "height": 245,
+      "width": 1765
+    },
+    "transform": {
+      "align": "center",
+      "bounds": {
+        "align": "left",
+        "mode": "stretch",
+        "size": {
+          "x": 845.0,
+          "y": 565.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": 135.0,
+        "y": 655.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 0.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        256.14,
+        -164.0
+      ],
+      [
+        256.14,
+        698.0
+      ],
+      [
+        155.86,
+        698.0
+      ],
+      [
+        155.86,
+        -164.0
+      ]
+    ],
+    "native": {
+      "height": 298,
+      "width": 1802
+    },
+    "transform": {
+      "align": "right",
+      "bounds": {
+        "align": "left",
+        "mode": "fit",
+        "size": {
+          "x": 862.0,
+          "y": 594.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 206.0,
+        "y": 698.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 0.75,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        900.0,
+        741.0
+      ],
+      [
+        900.0,
+        1620.0
+      ],
+      [
+        277.0,
+        1620.0
+      ],
+      [
+        277.0,
+        741.0
+      ]
+    ],
+    "native": {
+      "height": 351,
+      "width": 1839
+    },
+    "transform": {
+      "align": "bottom_left",
+      "bounds": {
+        "align": "left",
+        "mode": "fill",
+        "size": {
+          "x": 879.0,
+          "y": 623.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 277.0,
+        "y": 741.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 1.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        770.48,
+        336.0
+      ],
+      [
+        770.48,
+        1232.0
+      ],
+      [
+        577.52,
+        1232.0
+      ],
+      [
+        577.52,
+        336.0
+      ]
+    ],
+    "native": {
+      "height": 404,
+      "width": 1876
+    },
+    "transform": {
+      "align": "bottom",
+      "bounds": {
+        "align": "left",
+        "mode": "fit_width",
+        "size": {
+          "x": 896.0,
+          "y": 652.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": 348.0,
+        "y": 784.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 1.75,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1100.0,
+        -86.0
+      ],
+      [
+        1100.0,
+        3201.1
+      ],
+      [
+        419.0,
+        3201.1
+      ],
+      [
+        419.0,
+        -86.0
+      ]
+    ],
+    "native": {
+      "height": 457,
+      "width": 1913
+    },
+    "transform": {
+      "align": "bottom_right",
+      "bounds": {
+        "align": "left",
+        "mode": "fit_height",
+        "size": {
+          "x": 913.0,
+          "y": 681.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 419.0,
+        "y": 827.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 2.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        350.94,
+        1080.09
+      ],
+      [
+        1126.46,
+        1593.4
+      ],
+      [
+        1012.7,
+        1765.27
+      ],
+      [
+        237.18,
+        1251.96
+      ]
+    ],
+    "native": {
+      "height": 510,
+      "width": 1950
+    },
+    "transform": {
+      "align": "top_left",
+      "bounds": {
+        "align": "left",
+        "mode": "max_only",
+        "size": {
+          "x": 930.0,
+          "y": 710.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 490.0,
+        "y": 870.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 0.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        560.69,
+        912.79
+      ],
+      [
+        561.31,
+        913.21
+      ],
+      [
+        329.09,
+        1264.06
+      ],
+      [
+        328.46,
+        1263.65
+      ]
+    ],
+    "native": {
+      "height": 563,
+      "width": 1987
+    },
+    "transform": {
+      "align": "top",
+      "bounds": null,
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": 561.0,
+        "y": 913.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 0.75,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -171.87,
+        423.93
+      ],
+      [
+        632.0,
+        956.0
+      ],
+      [
+        208.11,
+        1596.42
+      ],
+      [
+        -595.75,
+        1064.36
+      ]
+    ],
+    "native": {
+      "height": 616,
+      "width": 324
+    },
+    "transform": {
+      "align": "top_right",
+      "bounds": {
+        "align": "center",
+        "mode": "stretch",
+        "size": {
+          "x": 964.0,
+          "y": 768.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 632.0,
+        "y": 956.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 1.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1156.66,
+        821.39
+      ],
+      [
+        1507.27,
+        1053.45
+      ],
+      [
+        1067.38,
+        1718.06
+      ],
+      [
+        716.77,
+        1486.0
+      ]
+    ],
+    "native": {
+      "height": 669,
+      "width": 361
+    },
+    "transform": {
+      "align": "left",
+      "bounds": {
+        "align": "center",
+        "mode": "fit",
+        "size": {
+          "x": 981.0,
+          "y": 797.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 703.0,
+        "y": 999.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 1.75,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        585.84,
+        -577.81
+      ],
+      [
+        1418.06,
+        -26.98
+      ],
+      [
+        962.16,
+        661.81
+      ],
+      [
+        129.94,
+        110.98
+      ]
+    ],
+    "native": {
+      "height": 722,
+      "width": 398
+    },
+    "transform": {
+      "align": "center",
+      "bounds": {
+        "align": "center",
+        "mode": "fill",
+        "size": {
+          "x": 998.0,
+          "y": 826.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": 774.0,
+        "y": 42.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 2.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        216522.11,
+        -327606.56
+      ],
+      [
+        217368.5,
+        -327046.34
+      ],
+      [
+        -215678.48,
+        327216.31
+      ],
+      [
+        -216524.89,
+        326656.13
+      ]
+    ],
+    "native": {
+      "height": 775,
+      "width": 435
+    },
+    "transform": {
+      "align": "right",
+      "bounds": {
+        "align": "center",
+        "mode": "fit_width",
+        "size": {
+          "x": 1015.0,
+          "y": 855.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 845.0,
+        "y": 85.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 0.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1624.09,
+        -463.42
+      ],
+      [
+        2044.3,
+        -185.29
+      ],
+      [
+        1556.39,
+        551.87
+      ],
+      [
+        1136.18,
+        273.73
+      ]
+    ],
+    "native": {
+      "height": 828,
+      "width": 472
+    },
+    "transform": {
+      "align": "bottom_left",
+      "bounds": {
+        "align": "center",
+        "mode": "fit_height",
+        "size": {
+          "x": 1032.0,
+          "y": 884.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 916.0,
+        "y": 128.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 0.75,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1053.75,
+        -40.25
+      ],
+      [
+        1155.37,
+        27.01
+      ],
+      [
+        1037.81,
+        204.63
+      ],
+      [
+        936.19,
+        137.37
+      ]
+    ],
+    "native": {
+      "height": 881,
+      "width": 509
+    },
+    "transform": {
+      "align": "bottom",
+      "bounds": {
+        "align": "center",
+        "mode": "max_only",
+        "size": {
+          "x": 1049.0,
+          "y": 213.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": 987.0,
+        "y": 171.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 1.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        867.47,
+        -912.25
+      ],
+      [
+        1518.32,
+        -481.46
+      ],
+      [
+        1058.0,
+        214.0
+      ],
+      [
+        407.15,
+        -216.79
+      ]
+    ],
+    "native": {
+      "height": 934,
+      "width": 546
+    },
+    "transform": {
+      "align": "bottom_right",
+      "bounds": null,
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 1058.0,
+        "y": 214.0
+      },
+      "rotation": 33.5,
+      "scale": {
+        "x": 1.75,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1129.0,
+        257.0
+      ],
+      [
+        587.5,
+        -680.91
+      ],
+      [
+        822.19,
+        -816.41
+      ],
+      [
+        1363.69,
+        121.5
+      ]
+    ],
+    "native": {
+      "height": 987,
+      "width": 583
+    },
+    "transform": {
+      "align": "top_left",
+      "bounds": {
+        "align": "right",
+        "mode": "stretch",
+        "size": {
+          "x": 1083.0,
+          "y": 271.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 1129.0,
+        "y": 257.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 2.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1014.42,
+        -21.43
+      ],
+      [
+        925.0,
+        -176.31
+      ],
+      [
+        1184.81,
+        -326.31
+      ],
+      [
+        1274.23,
+        -171.43
+      ]
+    ],
+    "native": {
+      "height": 1040,
+      "width": 620
+    },
+    "transform": {
+      "align": "top",
+      "bounds": {
+        "align": "right",
+        "mode": "fit",
+        "size": {
+          "x": 1100.0,
+          "y": 300.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": 1200.0,
+        "y": 300.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 0.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1829.5,
+        1310.35
+      ],
+      [
+        1271.0,
+        343.0
+      ],
+      [
+        1555.92,
+        178.5
+      ],
+      [
+        2114.42,
+        1145.85
+      ]
+    ],
+    "native": {
+      "height": 1093,
+      "width": 657
+    },
+    "transform": {
+      "align": "top_right",
+      "bounds": {
+        "align": "right",
+        "mode": "fill",
+        "size": {
+          "x": 1117.0,
+          "y": 329.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 1271.0,
+        "y": 343.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 0.75,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1221.31,
+        455.68
+      ],
+      [
+        654.31,
+        -526.39
+      ],
+      [
+        895.69,
+        -665.75
+      ],
+      [
+        1462.69,
+        316.32
+      ]
+    ],
+    "native": {
+      "height": 246,
+      "width": 694
+    },
+    "transform": {
+      "align": "left",
+      "bounds": {
+        "align": "right",
+        "mode": "fit_width",
+        "size": {
+          "x": 1134.0,
+          "y": 358.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 1342.0,
+        "y": 386.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 1.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        958.33,
+        28.48
+      ],
+      [
+        957.67,
+        27.35
+      ],
+      [
+        1292.83,
+        -166.15
+      ],
+      [
+        1293.48,
+        -165.02
+      ]
+    ],
+    "native": {
+      "height": 299,
+      "width": 731
+    },
+    "transform": {
+      "align": "center",
+      "bounds": {
+        "align": "right",
+        "mode": "fit_height",
+        "size": {
+          "x": 1151.0,
+          "y": 387.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": 1413.0,
+        "y": 429.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 1.75,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1715.58,
+        1225.11
+      ],
+      [
+        1331.58,
+        560.0
+      ],
+      [
+        1636.42,
+        384.0
+      ],
+      [
+        2020.42,
+        1049.11
+      ]
+    ],
+    "native": {
+      "height": 352,
+      "width": 768
+    },
+    "transform": {
+      "align": "right",
+      "bounds": {
+        "align": "right",
+        "mode": "max_only",
+        "size": {
+          "x": 1168.0,
+          "y": 416.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 1484.0,
+        "y": 472.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 2.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1409.94,
+        598.75
+      ],
+      [
+        1314.94,
+        434.21
+      ],
+      [
+        1460.0,
+        350.46
+      ],
+      [
+        1555.0,
+        515.0
+      ]
+    ],
+    "native": {
+      "height": 405,
+      "width": 805
+    },
+    "transform": {
+      "align": "bottom_left",
+      "bounds": null,
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 1555.0,
+        "y": 515.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 0.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1291.0,
+        925.77
+      ],
+      [
+        1140.0,
+        664.23
+      ],
+      [
+        1550.5,
+        427.23
+      ],
+      [
+        1701.5,
+        688.77
+      ]
+    ],
+    "native": {
+      "height": 458,
+      "width": 842
+    },
+    "transform": {
+      "align": "bottom",
+      "bounds": {
+        "align": "bottom_left",
+        "mode": "stretch",
+        "size": {
+          "x": 302.0,
+          "y": 474.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": 1626.0,
+        "y": 558.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 0.75,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1420.89,
+        1128.76
+      ],
+      [
+        1420.4,
+        1127.91
+      ],
+      [
+        1856.01,
+        876.41
+      ],
+      [
+        1856.5,
+        877.26
+      ]
+    ],
+    "native": {
+      "height": 511,
+      "width": 879
+    },
+    "transform": {
+      "align": "bottom_right",
+      "bounds": {
+        "align": "bottom_left",
+        "mode": "fit",
+        "size": {
+          "x": 319.0,
+          "y": 503.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 1697.0,
+        "y": 601.0
+      },
+      "rotation": -120.0,
+      "scale": {
+        "x": 1.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -132.0,
+        644.0
+      ],
+      [
+        204.0,
+        644.0
+      ],
+      [
+        204.0,
+        1176.0
+      ],
+      [
+        -132.0,
+        1176.0
+      ]
+    ],
+    "native": {
+      "height": 564,
+      "width": 916
+    },
+    "transform": {
+      "align": "top_left",
+      "bounds": {
+        "align": "bottom_left",
+        "mode": "fill",
+        "size": {
+          "x": 336.0,
+          "y": 532.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": -132.0,
+        "y": 644.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.75,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -237.5,
+        1035.34
+      ],
+      [
+        115.5,
+        1035.34
+      ],
+      [
+        115.5,
+        1248.0
+      ],
+      [
+        -237.5,
+        1248.0
+      ]
+    ],
+    "native": {
+      "height": 617,
+      "width": 953
+    },
+    "transform": {
+      "align": "top",
+      "bounds": {
+        "align": "bottom_left",
+        "mode": "fit_width",
+        "size": {
+          "x": 353.0,
+          "y": 561.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": -61.0,
+        "y": 687.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 2.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -360.0,
+        730.0
+      ],
+      [
+        561.23,
+        730.0
+      ],
+      [
+        561.23,
+        1320.0
+      ],
+      [
+        -360.0,
+        1320.0
+      ]
+    ],
+    "native": {
+      "height": 670,
+      "width": 990
+    },
+    "transform": {
+      "align": "top_right",
+      "bounds": {
+        "align": "bottom_left",
+        "mode": "fit_height",
+        "size": {
+          "x": 370.0,
+          "y": 590.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 10.0,
+        "y": 730.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 0.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        81.0,
+        463.5
+      ],
+      [
+        81.86,
+        463.5
+      ],
+      [
+        81.86,
+        1082.5
+      ],
+      [
+        81.0,
+        1082.5
+      ]
+    ],
+    "native": {
+      "height": 723,
+      "width": 1027
+    },
+    "transform": {
+      "align": "left",
+      "bounds": {
+        "align": "bottom_left",
+        "mode": "max_only",
+        "size": {
+          "x": 387.0,
+          "y": 619.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 81.0,
+        "y": 773.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 0.75,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -513.0,
+        525.0
+      ],
+      [
+        817.0,
+        525.0
+      ],
+      [
+        817.0,
+        1107.0
+      ],
+      [
+        -513.0,
+        1107.0
+      ]
+    ],
+    "native": {
+      "height": 776,
+      "width": 1064
+    },
+    "transform": {
+      "align": "center",
+      "bounds": null,
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": 152.0,
+        "y": 816.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -198.0,
+        520.5
+      ],
+      [
+        223.0,
+        520.5
+      ],
+      [
+        223.0,
+        1197.5
+      ],
+      [
+        -198.0,
+        1197.5
+      ]
+    ],
+    "native": {
+      "height": 829,
+      "width": 1101
+    },
+    "transform": {
+      "align": "right",
+      "bounds": {
+        "align": "bottom",
+        "mode": "stretch",
+        "size": {
+          "x": 421.0,
+          "y": 677.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 223.0,
+        "y": 859.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.75,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        294.0,
+        572.02
+      ],
+      [
+        732.0,
+        572.02
+      ],
+      [
+        732.0,
+        902.0
+      ],
+      [
+        294.0,
+        902.0
+      ]
+    ],
+    "native": {
+      "height": 882,
+      "width": 1138
+    },
+    "transform": {
+      "align": "bottom_left",
+      "bounds": {
+        "align": "bottom",
+        "mode": "fit",
+        "size": {
+          "x": 438.0,
+          "y": 706.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 294.0,
+        "y": 902.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 2.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        137.5,
+        210.0
+      ],
+      [
+        592.5,
+        210.0
+      ],
+      [
+        592.5,
+        945.0
+      ],
+      [
+        137.5,
+        945.0
+      ]
+    ],
+    "native": {
+      "height": 935,
+      "width": 1175
+    },
+    "transform": {
+      "align": "bottom",
+      "bounds": {
+        "align": "bottom",
+        "mode": "fill",
+        "size": {
+          "x": 455.0,
+          "y": 735.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": 365.0,
+        "y": 945.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 0.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        -36.0,
+        603.23
+      ],
+      [
+        436.0,
+        603.23
+      ],
+      [
+        436.0,
+        988.0
+      ],
+      [
+        -36.0,
+        988.0
+      ]
+    ],
+    "native": {
+      "height": 988,
+      "width": 1212
+    },
+    "transform": {
+      "align": "bottom_right",
+      "bounds": {
+        "align": "bottom",
+        "mode": "fit_width",
+        "size": {
+          "x": 472.0,
+          "y": 764.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 436.0,
+        "y": 988.0
+      },
+      "rotation": 0.0,
+      "scale": {
+        "x": 0.75,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        507.0,
+        -216.14
+      ],
+      [
+        507.0,
+        767.14
+      ],
+      [
+        -286.0,
+        767.14
+      ],
+      [
+        -286.0,
+        -216.14
+      ]
+    ],
+    "native": {
+      "height": 1041,
+      "width": 1249
+    },
+    "transform": {
+      "align": "top_left",
+      "bounds": {
+        "align": "bottom",
+        "mode": "fit_height",
+        "size": {
+          "x": 489.0,
+          "y": 793.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 507.0,
+        "y": 31.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 1.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        180.08,
+        -179.0
+      ],
+      [
+        180.08,
+        327.0
+      ],
+      [
+        -244.0,
+        327.0
+      ],
+      [
+        -244.0,
+        -179.0
+      ]
+    ],
+    "native": {
+      "height": 1094,
+      "width": 1286
+    },
+    "transform": {
+      "align": "top",
+      "bounds": {
+        "align": "bottom",
+        "mode": "max_only",
+        "size": {
+          "x": 506.0,
+          "y": 822.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": 578.0,
+        "y": 74.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 1.75,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        649.0,
+        114.75
+      ],
+      [
+        649.0,
+        117.0
+      ],
+      [
+        404.0,
+        117.0
+      ],
+      [
+        404.0,
+        114.75
+      ]
+    ],
+    "native": {
+      "height": 247,
+      "width": 1323
+    },
+    "transform": {
+      "align": "top_right",
+      "bounds": null,
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 649.0,
+        "y": 117.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 2.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1160.0,
+        160.0
+      ],
+      [
+        1160.0,
+        700.0
+      ],
+      [
+        280.0,
+        700.0
+      ],
+      [
+        280.0,
+        160.0
+      ]
+    ],
+    "native": {
+      "height": 300,
+      "width": 1360
+    },
+    "transform": {
+      "align": "left",
+      "bounds": {
+        "align": "bottom_right",
+        "mode": "stretch",
+        "size": {
+          "x": 540.0,
+          "y": 880.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 720.0,
+        "y": 160.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 0.25,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        803.09,
+        -75.5
+      ],
+      [
+        803.09,
+        481.5
+      ],
+      [
+        686.5,
+        481.5
+      ],
+      [
+        686.5,
+        -75.5
+      ]
+    ],
+    "native": {
+      "height": 353,
+      "width": 1397
+    },
+    "transform": {
+      "align": "center",
+      "bounds": {
+        "align": "bottom_right",
+        "mode": "fit",
+        "size": {
+          "x": 557.0,
+          "y": 209.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": true,
+      "position": {
+        "x": 791.0,
+        "y": 203.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 0.75,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        981.0,
+        -328.0
+      ],
+      [
+        981.0,
+        246.0
+      ],
+      [
+        743.0,
+        246.0
+      ],
+      [
+        743.0,
+        -328.0
+      ]
+    ],
+    "native": {
+      "height": 406,
+      "width": 1434
+    },
+    "transform": {
+      "align": "right",
+      "bounds": {
+        "align": "bottom_right",
+        "mode": "fill",
+        "size": {
+          "x": 574.0,
+          "y": 238.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 100,
+        "top": 100
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": false,
+      "position": {
+        "x": 862.0,
+        "y": 246.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 1.25,
+        "y": 1.0
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        271020.0,
+        289.01
+      ],
+      [
+        271020.0,
+        880.01
+      ],
+      [
+        933.0,
+        880.0
+      ],
+      [
+        933.0,
+        289.0
+      ]
+    ],
+    "native": {
+      "height": 459,
+      "width": 1471
+    },
+    "transform": {
+      "align": "bottom_left",
+      "bounds": {
+        "align": "bottom_right",
+        "mode": "fit_width",
+        "size": {
+          "x": 591.0,
+          "y": 267.0
+        }
+      },
+      "crop": {
+        "bottom": 1,
+        "left": 5000,
+        "right": 5000,
+        "top": 1
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 933.0,
+        "y": 289.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 1.75,
+        "y": 0.5
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1300.0,
+        -235.81
+      ],
+      [
+        1300.0,
+        636.0
+      ],
+      [
+        1004.0,
+        636.0
+      ],
+      [
+        1004.0,
+        -235.81
+      ]
+    ],
+    "native": {
+      "height": 512,
+      "width": 1508
+    },
+    "transform": {
+      "align": "bottom",
+      "bounds": {
+        "align": "bottom_right",
+        "mode": "fit_height",
+        "size": {
+          "x": 608.0,
+          "y": 296.0
+        }
+      },
+      "crop": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0
+      },
+      "filter": "bicubic",
+      "flip_horizontal": false,
+      "flip_vertical": true,
+      "position": {
+        "x": 1004.0,
+        "y": 332.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 2.25,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "corners": [
+      [
+        1281.25,
+        -250.0
+      ],
+      [
+        1281.25,
+        375.0
+      ],
+      [
+        1075.0,
+        375.0
+      ],
+      [
+        1075.0,
+        -250.0
+      ]
+    ],
+    "native": {
+      "height": 565,
+      "width": 1545
+    },
+    "transform": {
+      "align": "bottom_right",
+      "bounds": {
+        "align": "bottom_right",
+        "mode": "max_only",
+        "size": {
+          "x": 625.0,
+          "y": 325.0
+        }
+      },
+      "crop": {
+        "bottom": 60,
+        "left": 40,
+        "right": 5,
+        "top": 10
+      },
+      "filter": "bicubic",
+      "flip_horizontal": true,
+      "flip_vertical": false,
+      "position": {
+        "x": 1075.0,
+        "y": 375.0
+      },
+      "rotation": 90.0,
+      "scale": {
+        "x": 0.25,
+        "y": 1.0
+      }
+    }
+  }
+]

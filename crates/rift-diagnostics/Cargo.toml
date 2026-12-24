@@ -1,0 +1,26 @@
+[package]
+name = "rift-diagnostics"
+description = "Logging, redaction, crash reports and performance counters"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+rift-core.workspace = true
+parking_lot.workspace = true
+serde.workspace = true
+time.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+ts-rs.workspace = true
+windows.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true
