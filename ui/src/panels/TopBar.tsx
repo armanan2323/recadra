@@ -1,6 +1,7 @@
 import { ChevronDown, Layers, SlidersHorizontal } from "lucide-react";
 import { useRef } from "react";
 import type { NamedEntry } from "../bindings/NamedEntry";
+import type { RecorderPhase } from "../bindings/RecorderPhase";
 import * as commands from "../bindings/commands";
 import { type MenuEntry, MenuButton, closeMenu, openMenu, useMenu } from "../components/Menu";
 import { duration, kbps } from "../lib/format";
@@ -391,6 +392,14 @@ const choices = (
     run: () => void attempt(open(entry.id)),
   }));
 
+const RECORDER_TEXT: Record<RecorderPhase, string> = {
+  idle: "",
+  starting: "Starting",
+  recording: "Recording",
+  paused: "Paused",
+  finishing: "Saving",
+};
+
 /** Shows at a glance whether something is being recorded or sent. */
 function Tally() {
   const recorder = useStatus((s) => s?.recorder);
@@ -400,9 +409,9 @@ function Tally() {
   return (
     <div className="tallies" role="status" aria-label="Recording and stream">
       {recorder && recorder.phase !== "idle" && (
-        <span className={recorder.phase === "paused" ? "tally tally-hold" : "tally"}>
-          {recorder.phase === "paused" ? "Paused" : "Recording"}{" "}
-          <time aria-hidden>{duration(recording?.output.duration_ms ?? 0)}</time>
+        <span className={recorder.phase === "recording" ? "tally" : "tally tally-hold"}>
+          {RECORDER_TEXT[recorder.phase]}{" "}
+          {recording && <time aria-hidden>{duration(recording.output.duration_ms)}</time>}
         </span>
       )}
       {streamer && streamer.phase !== "idle" && (

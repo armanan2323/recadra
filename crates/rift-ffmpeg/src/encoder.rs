@@ -13,6 +13,7 @@ use crate::ffi::types::*;
 use crate::frame::{ColorInfo, PixelFormat, VideoFrame};
 use crate::loader::{self, Ffmpeg};
 use crate::packet::Packet;
+use crate::quick_sync::{self, Connection};
 
 /// A dictionary of string options that is freed on drop.
 pub(crate) struct Dict {
@@ -310,7 +311,7 @@ pub struct VideoEncoder {
 
 impl VideoEncoder {
     pub fn open(params: &VideoEncoderParams) -> Result<Self> {
-        let ff = loader::require()?;
+        loader::require()?;
         params.fps.validate()?;
         if params.size.is_empty()
             || !params.size.width.is_multiple_of(2)
@@ -320,6 +321,19 @@ impl VideoEncoder {
                 "The output resolution must use even numbers.",
             ));
         }
+        if let Some(connection) = quick_sync::take(&params.codec) {
+            match Self::open_with(params, Some(connection)) {
+                Ok(encoder) => return Ok(encoder),
+                // For example because the driver was updated or has crashed in the meantime.
+                // FFmpeg then makes a connection itself, which only takes longer.
+                Err(e) => tracing::warn!(error = %e.log_line(), "prepared encoder not used"),
+            }
+        }
+        Self::open_with(params, None)
+    }
+
+    fn open_with(params: &VideoEncoderParams, connection: Option<Connection>) -> Result<Self> {
+        let ff = loader::require()?;
         let codec = find_encoder(ff, &params.codec)?;
         let mut ctx = CodecContext::alloc(ff, codec)?;
         let time_base = TimeBase::new(params.fps.den as i32, params.fps.num as i32);
@@ -358,6 +372,10 @@ impl VideoEncoder {
             }
             if params.global_header {
                 c.flags |= AV_CODEC_FLAG_GLOBAL_HEADER as c_int;
+            }
+            if let Some(connection) = connection {
+                // Freed together with the context.
+                c.hw_device_ctx = connection.into_raw();
             }
         }
         let mut dict = Dict::new(ff, &params.options)?;

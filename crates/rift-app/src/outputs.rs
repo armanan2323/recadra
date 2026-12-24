@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use rift_core::{Error, ProfileId, RecordingId, Result};
-use rift_encoding::detect::detect;
+use rift_encoding::detect::{choose, detect};
 use rift_encoding::{
     DiskLimits, EncoderFamily, EncoderReport, EncoderState, Job, JobState, remux_recording,
     repair_recording, sort_by_preference,
@@ -11,7 +11,7 @@ use rift_encoding::{
 use rift_engine::recorder::{recordings_folder, save_screenshot, screenshot_name};
 use rift_engine::{RecordingEvent, RecordingRequest};
 use rift_project::profile::VideoCodec;
-use rift_project::{Container, RecordingEntry, RecordingState};
+use rift_project::{Container, Profile, RecordingEntry, RecordingState};
 use rift_streaming::{StreamEvent, StreamKey, StreamRequest, key_name};
 
 use crate::event::*;
@@ -55,6 +55,16 @@ fn encoders(
     };
     sort_by_preference(&mut reports, card);
     reports
+}
+
+/// Whether the next recording or stream will use Quick Sync, as far as that is known.
+pub(crate) fn uses_quick_sync(overview: &EncoderOverview, profile: &Profile) -> bool {
+    let outputs = [&profile.recording.video, &profile.streaming.video];
+    !overview.testing
+        && outputs.into_iter().any(|video| {
+            choose(&overview.reports, video.codec, video.encoder.as_deref())
+                .is_ok_and(|list| list.first().is_some_and(|e| e.family == EncoderFamily::Qsv))
+        })
 }
 
 impl Studio {
@@ -462,5 +472,40 @@ mod tests {
             reports: detect(None, "", |_| EncoderState::Available { fps: 300 }),
         };
         assert_eq!(first(&tested, card), ("h264_qsv".into(), all));
+    }
+
+    #[test]
+    fn quick_sync_is_prepared_if_it_will_be_used() {
+        let overview = |state: EncoderState, card| {
+            let mut reports = detect(None, "", |_| state.clone());
+            sort_by_preference(&mut reports, Some(card));
+            EncoderOverview {
+                testing: false,
+                reports,
+            }
+        };
+        let works = EncoderState::Available { fps: 300 };
+        let intel = overview(works.clone(), EncoderFamily::Qsv);
+        let nvidia = overview(works, EncoderFamily::Nvenc);
+        let profile = Profile::new("Main");
+        assert!(uses_quick_sync(&intel, &profile));
+        assert!(!uses_quick_sync(&nvidia, &profile));
+
+        let mut other = profile.clone();
+        other.streaming.video.encoder = Some("h264_qsv".into());
+        assert!(uses_quick_sync(&nvidia, &other));
+        for video in [&mut other.recording.video, &mut other.streaming.video] {
+            video.encoder = Some("h264_nvenc".into());
+        }
+        assert!(!uses_quick_sync(&intel, &other));
+
+        // Something else would make the results of the test worse.
+        let testing = EncoderOverview {
+            testing: true,
+            ..intel
+        };
+        assert!(!uses_quick_sync(&testing, &profile));
+        let nothing = overview(EncoderState::NotIncluded, EncoderFamily::Qsv);
+        assert!(!uses_quick_sync(&nothing, &profile));
     }
 }

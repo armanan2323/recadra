@@ -19,6 +19,7 @@ mod loader;
 mod log;
 mod muxer;
 mod packet;
+pub mod quick_sync;
 mod remux;
 mod resample;
 mod scale;

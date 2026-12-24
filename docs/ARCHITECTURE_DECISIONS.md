@@ -231,3 +231,18 @@ Rejected: a copy of Chromium in the package, such as CEF (more than 100 MB, and 
 update would need a new version of Rift Studio), capturing a real browser window (visible, without
 transparency, stops when it is minimized), screenshots through WebView2 (encoded as PNG, far
 too slow), and local files as pages (they could load other files of the computer).
+
+## ADR-018: Quick Sync is prepared before it is needed
+
+FFmpeg looks for the driver of Intel and loads it whenever an encoder opens. A recording
+therefore started more than a second after the click, with NVENC after a third of a second. Now
+the connection to the driver (a hardware device of FFmpeg) is made while nothing is recorded or
+sent, and the next encoder takes it. On an Iris Xe it then opens in 0.05 s for H.264 and in
+0.23 s for H.265. If a prepared connection does not work any more, for example after an update of
+the driver, the encoder opens as before.
+
+Every connection belongs to one encoder. Sharing one between all of them came first, but the
+driver (32.0.101.6790) ended the whole program when the eleventh encoder for H.265 was opened. A
+hardware test repeats this with more encoders.
+
+Rejected: only keeping the driver loaded, because opening still took 1.5 s.

@@ -6,6 +6,7 @@ import type { AppSettings } from "./bindings/AppSettings";
 import type { Edit } from "./bindings/Edit";
 import type { InputStatus } from "./bindings/InputStatus";
 import type { Profile } from "./bindings/Profile";
+import type { RecorderPhase } from "./bindings/RecorderPhase";
 import type { Snapshot } from "./bindings/Snapshot";
 import { defaultKind } from "./lib/sources";
 import { load } from "./state/app";
@@ -118,6 +119,25 @@ describe("the window", () => {
     expect(backend.sent("start_streaming")).toEqual([]);
     await userEvent.click(within(question).getByRole("button", { name: "Go live" }));
     expect(backend.sent("start_streaming")).toHaveLength(1);
+  });
+
+  it("says that it records only when the encoder is ready", () => {
+    start();
+    const shown = (phase: RecorderPhase) => {
+      const recording = { path: "D:\\Videos\\a.mkv", output: session(65_000) };
+      const status = sampleStatus();
+      status.recorder = {
+        phase,
+        recording: phase === "idle" || phase === "starting" ? null : recording,
+      } as typeof status.recorder;
+      act(() => setStatus(status));
+      return screen.getByRole("status", { name: "Recording and stream" }).textContent.trim();
+    };
+    expect(shown("idle")).toBe("");
+    expect(shown("starting")).toBe("Starting");
+    expect(shown("recording")).toMatch(/^Recording .*1:05$/);
+    expect(shown("paused")).toMatch(/^Paused .*1:05$/);
+    expect(shown("finishing")).toMatch(/^Saving .*1:05$/);
   });
 
   it("completes the recording before it closes", async () => {

@@ -57,6 +57,11 @@ struct Clip {
     keyframes: Vec<i64>,
 }
 
+/// Before a recording, the program prepares Quick Sync. Its test of the encoder works without.
+fn prepare(info: &EncoderInfo) {
+    quick_sync::prepare(|| info.family == EncoderFamily::Qsv).unwrap();
+}
+
 fn encode(info: &EncoderInfo, settings: &VideoEncoderSettings, purpose: Purpose) -> Clip {
     encode_into(Container::Mkv, info, settings, purpose)
 }
@@ -77,6 +82,7 @@ fn encode_into(
     let candidates = [false, true]
         .map(|safe| video_params(info, settings, format, purpose, safe))
         .to_vec();
+    prepare(info);
     let session = open(
         VideoConfig { candidates },
         None,
@@ -368,6 +374,7 @@ fn times(
         .map(|safe| video_params(info, &settings, format, Purpose::Streaming, safe))
         .to_vec();
     let sink = Times::default();
+    prepare(info);
     let session = open(VideoConfig { candidates }, None, sink.clone()).unwrap();
     session.begin(Timestamp(0), fps, 0);
     let pictures = [picture(60, common::SIZE), picture(110, common::SIZE)];

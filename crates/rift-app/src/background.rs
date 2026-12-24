@@ -9,9 +9,11 @@ use rift_core::Result;
 use rift_diagnostics::{SystemMonitor, free_disk_space};
 use rift_encoding::{ENCODERS, EncoderReport, detect, sort_by_preference};
 use rift_engine::recorder::recordings_folder;
+use rift_ffmpeg::quick_sync;
 use rift_hotkeys::KeyCombo;
 
 use crate::event::{Change, EncoderOverview};
+use crate::outputs::uses_quick_sync;
 use crate::shell;
 use crate::studio::{Activity, Studio};
 
@@ -206,8 +208,24 @@ impl Studio {
             tracing::error!("the recording could not be completed in time");
         }
         self.save();
+        // Drivers can hang if they are in use when the process ends.
+        quick_sync::release();
         let _ = self.tasks.send(Task::Quit);
     }
+}
+
+/// Prepares the encoder of the next recording or stream, so that it starts at once. This
+/// takes about a second and happens on a thread of its own.
+fn prepare_quick_sync(studio: Arc<Studio>) {
+    let prepare = move || {
+        if let Err(e) = quick_sync::prepare(|| !studio.is_stopping()) {
+            tracing::warn!(error = %e.log_line(), "Quick Sync is not prepared");
+        }
+    };
+    // Without it, the encoder only takes longer to open.
+    let _ = std::thread::Builder::new()
+        .name("quick sync".into())
+        .spawn(prepare);
 }
 
 fn watch(studio: &Weak<Studio>) {
@@ -216,6 +234,7 @@ fn watch(studio: &Weak<Studio>) {
     let mut hidden = false;
     let mut plugins = Vec::new();
     let mut activity = Activity::default();
+    let mut prepared = false;
     loop {
         std::thread::sleep(TICK);
         let Some(studio) = studio.upgrade() else {
@@ -225,7 +244,7 @@ fn watch(studio: &Weak<Studio>) {
             return;
         }
         let graphics = studio.engine.status().graphics;
-        let window = {
+        let (window, uses_quick_sync) = {
             let mut state = studio.state.lock();
             // The graphics card can change at any time.
             if sort_by_preference(&mut state.encoders.reports, graphics.encoders) {
@@ -234,7 +253,8 @@ fn watch(studio: &Weak<Studio>) {
             // The own window must not appear in captures of the display, but stays visible
             // for other programs when nothing captures it.
             let hide = graphics.captures_display && state.settings.hide_from_capture;
-            state.window.map(|w| (w, hide))
+            let window = state.window.map(|w| (w, hide));
+            (window, uses_quick_sync(&state.encoders, &state.profile))
         };
         if let Some((window, hide)) = window
             && hide != hidden
@@ -243,6 +263,12 @@ fn watch(studio: &Weak<Studio>) {
             hidden = hide;
         }
         let current = studio.activity();
+        // Every recording needs a new connection. Nothing may disturb it while it is running.
+        let prepare = uses_quick_sync && current == Activity::default();
+        if prepare && !prepared {
+            prepare_quick_sync(studio.clone());
+        }
+        prepared = prepare;
         if current != activity {
             activity = current;
             // Applies to this thread, which runs until the end of the program.
