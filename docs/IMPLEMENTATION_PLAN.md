@@ -55,6 +55,8 @@ needs M5. M7 and M8 build on a working session. M9 needs everything.
 - **Unit tests** for arithmetic, validation, file formats, DSP and state machines.
 - **GPU tests** render on a real or software (WARP) device and compare pixels.
 - **Media tests** encode, write, probe and decode real files.
+- **Page tests** open pages of a local server in WebView2 and compare pixels. No window
+  appears.
 - **Hardware tests** use the actual monitor, camera or microphone. They are marked
   `#[ignore]` with the reason "hardware" and run through `scripts/check.ps1 -Hardware`.
 - **Application tests** drive the real program through the WebView2 debugging
@@ -62,8 +64,8 @@ needs M5. M7 and M8 build on a working session. M9 needs everything.
 
 ## State on 2026-12-24
 
-The milestones are finished, except for the browser source of M2, which is not included.
-`FEATURE_MATRIX.md` shows what was tested and how.
+The milestones are finished. The browser source of M2 came last. `FEATURE_MATRIX.md` shows what
+was tested and how.
 
 Next steps, the most important first:
 
@@ -72,5 +74,5 @@ Next steps, the most important first:
 2. Stream to a public service, which needs an account.
 3. Test with several monitors, an HDR display, an AMD graphics card and real games.
 4. Sign the packages.
-5. Browser source.
+5. Sound of web pages in the mixer.
 6. Pass pictures to an encoder on the same graphics card without copying them.

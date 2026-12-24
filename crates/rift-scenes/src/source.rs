@@ -422,8 +422,9 @@ impl Default for ColorSettings {
 pub struct BrowserSettings {
     pub url: String,
     pub size: Size,
-    /// Extra styles applied to the page, for example to hide its background.
+    /// Extra styles applied to the page, for example to hide its background and scroll bars.
     pub css: String,
+    /// Closes the page while it is hidden. Otherwise it stays open and goes on.
     pub reload_when_shown: bool,
 }
 
@@ -432,7 +433,8 @@ impl Default for BrowserSettings {
         Self {
             url: String::new(),
             size: Size::new(1280, 720),
-            css: "body { background: transparent; }".into(),
+            // The same as in OBS Studio, because most overlays are made for it.
+            css: "body { background-color: transparent; margin: 0 auto; overflow: hidden; }".into(),
             reload_when_shown: false,
         }
     }

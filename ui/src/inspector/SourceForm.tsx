@@ -11,7 +11,7 @@ import {
   TextAlignStart,
   Underline,
 } from "lucide-react";
-import { type ComponentType, useCallback } from "react";
+import { type ComponentType, type KeyboardEvent, useCallback, useState } from "react";
 import type { CameraFormat } from "../bindings/CameraFormat";
 import type { FontStyle } from "../bindings/FontStyle";
 import type { SourceKind } from "../bindings/SourceKind";
@@ -24,9 +24,10 @@ import {
   Segments,
   Select,
   TextArea,
+  TextInput,
   Toggle,
 } from "../components/fields";
-import { cx } from "../lib/cx";
+import { pageAddress } from "../lib/address";
 import { fps, size } from "../lib/format";
 import type { SettingsOf } from "../lib/sources";
 import { useApp } from "../state/app";
@@ -36,6 +37,8 @@ import { AudioDevicePicker, DevicePicker, PathPicker, WindowPicker } from "./pic
 interface FormProps<T extends SourceTypeId> {
   settings: SettingsOf<T>;
   change: (settings: SettingsOf<T>) => void;
+  /** The source exists already, so every change has an effect at once. */
+  live: boolean;
 }
 
 function DisplayForm({ settings, change }: FormProps<"display">) {
@@ -449,12 +452,58 @@ function OutputForm({ settings, change }: FormProps<"audio_output">) {
   );
 }
 
-function BrowserForm({ settings }: FormProps<"browser">) {
+/**
+ * For texts that only make sense as a whole. While a source is shown, they count after Enter
+ * or when the field is left, so that no half address is opened.
+ */
+function useWhole(live: boolean, saved: string, send: (text: string) => void) {
+  const [draft, setDraft] = useState<string | null>(null);
+  if (!live) return { value: saved, onChange: send };
+  const commit = () => {
+    if (draft !== null && draft !== saved) send(draft);
+    setDraft(null);
+  };
+  return {
+    value: draft ?? saved,
+    onChange: setDraft,
+    onBlur: commit,
+    onKeyDown: (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      if (event.key === "Enter" && (event.ctrlKey || event.currentTarget.tagName === "INPUT")) commit();
+    },
+  };
+}
+
+function BrowserForm({ settings, change, live }: FormProps<"browser">) {
+  // The program explains what is wrong with an address that is not one.
+  const address = useWhole(live, settings.url, (text) =>
+    change({ ...settings, url: live ? (pageAddress(text) ?? text.trim()) : text }),
+  );
+  const css = useWhole(live, settings.css, (text) => change({ ...settings, css: text }));
   return (
-    <p className={cx("form-note")}>
-      Browser sources are not available in this version. The address {settings.url || "(empty)"} is
-      kept for later.
-    </p>
+    <>
+      <Field label="Address">
+        <TextInput {...address} inputMode="url" placeholder="https://" maxLength={8000} />
+      </Field>
+      <SizeField
+        label="Page size"
+        value={settings.size}
+        onChange={(value) => change({ ...settings, size: value })}
+      />
+      <Field label="Styles (CSS)" hint="Applied to the page, for example to hide its background." stacked>
+        <TextArea {...css} rows={3} maxLength={100_000} spellCheck={false} />
+      </Field>
+      <Toggle
+        label="Load again when shown"
+        checked={settings.reload_when_shown}
+        onChange={(reload_when_shown) => change({ ...settings, reload_when_shown })}
+        hint={
+          settings.reload_when_shown
+            ? "The page is closed while it is hidden."
+            : "The page stays open while it is hidden."
+        }
+      />
+      <p className="form-note">Pages have no sound here and cannot be clicked.</p>
+    </>
   );
 }
 
@@ -475,19 +524,23 @@ const FORMS: { [T in SourceTypeId]: ComponentType<FormProps<T>> } = {
 export function SourceForm({
   kind,
   onChange,
+  live = false,
 }: {
   kind: SourceKind;
   onChange: (kind: SourceKind) => void;
+  live?: boolean;
 }) {
   // The form belongs to the same type as the settings, which TypeScript cannot follow.
   const Form = FORMS[kind.type] as ComponentType<{
     settings: SourceKind["settings"];
     change: (settings: SourceKind["settings"]) => void;
+    live: boolean;
   }>;
   return (
     <Form
       settings={kind.settings}
       change={(settings) => onChange({ type: kind.type, settings } as SourceKind)}
+      live={live}
     />
   );
 }

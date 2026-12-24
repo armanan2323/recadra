@@ -74,6 +74,19 @@ function MediaControls({ source }: { source: Source }) {
   );
 }
 
+/** A page can get stuck in a way that the program does not notice. */
+function PageControls({ source }: { source: Source }) {
+  const shown = useStatus((s) => sourceStatus(s, source.id)?.state === "live");
+  if (!shown) return null;
+  return (
+    <div className="button-row">
+      <Button icon={RotateCcw} onClick={() => void attempt(commands.reopenSource(source.id))}>
+        Load page again
+      </Button>
+    </div>
+  );
+}
+
 function Properties({ source }: { source: Source }) {
   const [kind, change] = useLive<SourceKind>(kindOf(source), (value) =>
     commands.edit({ type: "update_source", source: source.id, kind: value }),
@@ -86,8 +99,9 @@ function Properties({ source }: { source: Source }) {
   return (
     <>
       <Problem source={source} />
-      <SourceForm kind={kind} onChange={change} />
+      <SourceForm kind={kind} onChange={change} live />
       {source.type === "media" && <MediaControls source={source} />}
+      {source.type === "browser" && <PageControls source={source} />}
       {uses > 1 && (
         <p className="form-note">Changes apply to all {uses} scenes that show this source.</p>
       )}

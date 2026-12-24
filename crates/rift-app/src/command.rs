@@ -302,6 +302,7 @@ mod tests {
             SourceTypeId::Camera,
             SourceTypeId::Image,
             SourceTypeId::Media,
+            SourceTypeId::Browser,
             SourceTypeId::Text,
             SourceTypeId::Color,
             SourceTypeId::AudioInput,

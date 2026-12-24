@@ -55,6 +55,7 @@ fn start(collection: &SceneCollection) -> Engine {
         software: true,
         collection: Arc::new(collection.clone()),
         plugins: Arc::new(|_, _| Err(rift_core::Error::unsupported("no plugins"))),
+        browser_data: std::path::PathBuf::new(),
     })
     .unwrap()
 }

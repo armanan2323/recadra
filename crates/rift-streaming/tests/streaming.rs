@@ -68,6 +68,7 @@ fn engine(folder: &Path) -> Arc<Engine> {
             software: true,
             collection: Arc::new(collection),
             plugins: Arc::new(|_, _| Err(rift_core::Error::unsupported("no plugins"))),
+            browser_data: std::path::PathBuf::new(),
         })
         .unwrap(),
     )

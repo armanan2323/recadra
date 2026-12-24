@@ -1,6 +1,7 @@
 //! Opens the sources of the shown scenes and keeps their newest pictures.
 
 use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use crossbeam_channel::{Receiver, TryRecvError, bounded};
@@ -68,10 +69,10 @@ struct Slot {
     problem: Option<Problem>,
 }
 
-#[derive(Default)]
 pub struct Sources {
     slots: HashMap<SourceId, Slot>,
     timelines: HashMap<SourceId, Arc<Timeline>>,
+    browser_data: PathBuf,
 }
 
 /// What the sources need for opening and drawing.
@@ -126,6 +127,7 @@ impl Slot {
         kind: &SourceKind,
         timeline: Option<Arc<Timeline>>,
         old: Option<Content>,
+        browser_data: &Path,
         cx: &Context<'_>,
     ) -> Content {
         match kind {
@@ -139,7 +141,7 @@ impl Slot {
         }
         // Opening devices and files can take seconds.
         let (tx, rx) = bounded(1);
-        let (gpu, kind) = (cx.gpu.clone(), kind.clone());
+        let (gpu, kind, browser_data) = (cx.gpu.clone(), kind.clone(), browser_data.to_owned());
         let frames = (cx.time, cx.interval_ns);
         let started = std::thread::Builder::new()
             .name("source opener".into())
@@ -151,7 +153,7 @@ impl Slot {
                         MediaInput::open(settings, timeline, frames)
                             .map(|m| Input::Media(Box::new(m)))
                     }
-                    _ => match rift_capture::open_input(&gpu, &kind) {
+                    _ => match rift_capture::open_input(&gpu, &kind, &browser_data) {
                         Some(input) => input.map(Input::Video),
                         None => Err(Error::unsupported("This type of source is not available.")),
                     },
@@ -252,6 +254,15 @@ impl Slot {
 }
 
 impl Sources {
+    /// `browser_data` is the folder for the data of web pages.
+    pub fn new(browser_data: PathBuf) -> Self {
+        Self {
+            slots: HashMap::new(),
+            timelines: HashMap::new(),
+            browser_data,
+        }
+    }
+
     /// Buffer for the sound of a media source. It exists before the file is opened, so
     /// that the mixer can be connected at any time.
     pub fn timeline(&mut self, id: &SourceId, channels: usize) -> Arc<Timeline> {
@@ -302,6 +313,12 @@ impl Sources {
                     slot.kind = source.kind.clone();
                     continue;
                 }
+                if let Content::Open(Input::Video(input)) = &mut slot.content
+                    && input.update(&source.kind)
+                {
+                    slot.kind = source.kind.clone();
+                    continue;
+                }
             }
             let is_media = matches!(source.kind, SourceKind::Media(_));
             let timeline = is_media.then(|| self.timeline(id, channels));
@@ -315,7 +332,7 @@ impl Sources {
             };
             let still = matches!(source.kind, SourceKind::Color(_) | SourceKind::Text(_));
             let slot = Slot {
-                content: Slot::open(&source.kind, timeline, old, cx),
+                content: Slot::open(&source.kind, timeline, old, &self.browser_data, cx),
                 kind: source.kind.clone(),
                 picture: picture.filter(|_| !still),
                 effects: EffectChain::default(),
@@ -328,8 +345,10 @@ impl Sources {
         for (id, slot) in &mut self.slots {
             if !active.contains(id) && slot.hidden.is_none() {
                 slot.hidden = Some(cx.time);
-                if let Content::Open(Input::Media(media)) = &mut slot.content {
-                    media.hide();
+                match &mut slot.content {
+                    Content::Open(Input::Media(media)) => media.hide(),
+                    Content::Open(Input::Video(input)) => input.hide(),
+                    _ => {}
                 }
             }
         }
@@ -344,9 +363,15 @@ impl Sources {
     /// were not needed for a while.
     pub fn poll(&mut self, collection: &SceneCollection, cx: &Context<'_>) -> Result<()> {
         let expired = |slot: &Slot| {
-            // Media files that continue later must keep their position.
-            let keep = matches!(&slot.kind, SourceKind::Media(m) if !m.restart_when_shown);
-            !keep && slot.hidden.is_some_and(|since| cx.time - since > LINGER_NS)
+            let linger = match &slot.kind {
+                // Files and pages that go on later must stay as they are.
+                SourceKind::Media(m) if !m.restart_when_shown => return false,
+                SourceKind::Browser(b) if !b.reload_when_shown => return false,
+                // The page is loaded again even if it is only hidden for a moment.
+                SourceKind::Browser(_) => 0,
+                _ => LINGER_NS,
+            };
+            slot.hidden.is_some_and(|since| cx.time - since >= linger)
         };
         for (id, slot) in self.slots.extract_if(|_, slot| expired(slot)) {
             tracing::debug!(source = %id, "source closed");
@@ -379,7 +404,7 @@ impl Sources {
         for id in retry {
             let timeline = self.timelines.get(&id).cloned();
             if let Some(slot) = self.slots.get_mut(&id) {
-                slot.content = Slot::open(&slot.kind, timeline, None, cx);
+                slot.content = Slot::open(&slot.kind, timeline, None, &self.browser_data, cx);
             }
         }
         Ok(())
@@ -432,7 +457,7 @@ impl Sources {
                     retry: cx.time,
                 },
             );
-            slot.content = Slot::open(&slot.kind, timeline, Some(old), cx);
+            slot.content = Slot::open(&slot.kind, timeline, Some(old), &self.browser_data, cx);
             slot.problem = None;
         }
     }

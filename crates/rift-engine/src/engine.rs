@@ -1,5 +1,6 @@
 //! The handle through which the application controls graphics, sound and outputs.
 
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
@@ -35,6 +36,8 @@ pub struct EngineOptions {
     pub software: bool,
     pub collection: Arc<SceneCollection>,
     pub plugins: Arc<PluginFactory>,
+    /// Folder for the data of web pages.
+    pub browser_data: PathBuf,
 }
 
 /// Snapshot for the user interface.
@@ -158,26 +161,24 @@ impl Engine {
             }),
             tick: AtomicU64::new(0),
         });
+        let plugins = options.plugins.clone();
+        let state = State {
+            video: options.video.clone(),
+            audio: options.audio.clone(),
+            monitor: None,
+        };
         let thread = {
-            let (shared, mixer, video) = (shared.clone(), mixer.clone(), options.video.clone());
-            let (adapter, software) = (options.adapter, options.software);
-            let collection = options.collection;
+            let (shared, mixer) = (shared.clone(), mixer.clone());
             std::thread::Builder::new()
                 .name("graphics".into())
-                .spawn(move || {
-                    Graphics::new(queue, shared, mixer, adapter, software, video, collection).run();
-                })?
+                .spawn(move || Graphics::new(queue, shared, mixer, options).run())?
         };
         Ok(Self {
             commands,
             shared,
             mixer: RwLock::new(mixer),
-            plugins: options.plugins,
-            state: Mutex::new(State {
-                video: options.video,
-                audio: options.audio,
-                monitor: None,
-            }),
+            plugins,
+            state: Mutex::new(state),
             next_output: AtomicU64::new(1),
             running: Arc::new(AtomicU64::new(0)),
             thread: Some(thread),

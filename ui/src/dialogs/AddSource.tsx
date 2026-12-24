@@ -6,6 +6,7 @@ import { Button } from "../components/Button";
 import { Dialog } from "../components/Dialog";
 import { Field, Segments, TextInput } from "../components/fields";
 import { SourceForm } from "../inspector/SourceForm";
+import { pageAddress } from "../lib/address";
 import { cx } from "../lib/cx";
 import { fileName } from "../lib/format";
 import { ADDABLE, SOURCE_TYPES, defaultKind } from "../lib/sources";
@@ -27,6 +28,11 @@ function missing(kind: SourceKind): string | null {
     case "image":
     case "media":
       return kind.settings.path ? null : "Choose a file.";
+    case "browser":
+      if (!kind.settings.url.trim()) return "Enter the address of a page.";
+      return pageAddress(kind.settings.url)
+        ? null
+        : "Only addresses that start with http:// or https:// can be shown.";
     default:
       return null;
   }
@@ -43,14 +49,33 @@ function suggestedName(kind: SourceKind): string {
     case "image":
     case "media":
       return kind.settings.path ? fileName(kind.settings.path).replace(/\.[^.]+$/, "") : label;
+    case "browser": {
+      const address = pageAddress(kind.settings.url);
+      return address ? new URL(address).hostname.replace(/^www\./, "") : label;
+    }
     default:
       return label;
   }
 }
 
+/** Settings that a new source starts with. */
+function newKind(type: SourceTypeId): SourceKind {
+  const kind = defaultKind(type);
+  // Most overlays are made to cover the whole picture.
+  if (kind.type === "browser") kind.settings.size = app().profile.profile.video.base;
+  return kind;
+}
+
+/** The settings as they are saved. */
+function complete(kind: SourceKind): SourceKind {
+  if (kind.type !== "browser") return kind;
+  const { url } = kind.settings;
+  return { ...kind, settings: { ...kind.settings, url: pageAddress(url) ?? url } };
+}
+
 export function AddSourceDialog({ onClose }: { onClose: () => void }) {
   const [type, setType] = useState<SourceTypeId>("display");
-  const [kind, setKind] = useState<SourceKind>(() => defaultKind("display"));
+  const [kind, setKind] = useState<SourceKind>(() => newKind("display"));
   /** The name that the user has entered instead of the suggested one. */
   const [ownName, setOwnName] = useState<string | null>(null);
   const [everywhere, setEverywhere] = useState<"all" | "one">("all");
@@ -87,7 +112,7 @@ export function AddSourceDialog({ onClose }: { onClose: () => void }) {
     const edit =
       info.audio && !info.video && everywhere === "all"
         ? commands.edit({ type: "add_global_audio", name, kind })
-        : commands.edit({ type: "add_source", scene: current, name, kind });
+        : commands.edit({ type: "add_source", scene: current, name, kind: complete(kind) });
     void finish(edit, false);
   };
   return (
@@ -119,7 +144,7 @@ export function AddSourceDialog({ onClose }: { onClose: () => void }) {
                 data-autofocus={type === id ? true : undefined}
                 onChange={() => {
                   setType(id);
-                  setKind(defaultKind(id));
+                  setKind(newKind(id));
                   setOwnName(null);
                   setError(null);
                 }}
@@ -138,6 +163,8 @@ export function AddSourceDialog({ onClose }: { onClose: () => void }) {
           if (!problem && !busy) add();
         }}
       >
+        {/* Forms with more than one field need a button of their own for the Enter key. */}
+        <button type="submit" hidden />
         <p className="form-note">{info.description}</p>
         <SourceForm key={type} kind={kind} onChange={setKind} />
         <Field label="Name">

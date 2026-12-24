@@ -7,6 +7,10 @@ it is visible in the current scene, or while it is one of the sounds for all sce
 and microphones are released when their source is hidden or removed. Recording and streaming
 are shown at the top of the window, by the red frame around the preview and by the buttons.
 
+A web page is opened when its source is shown for the first time. It then stays open while it
+is hidden, until the source is removed, another scene collection is chosen or the program
+ends. "Load again when shown" closes it instead.
+
 No picture and no sound leaves the computer unless you stream.
 
 ## Network
@@ -14,11 +18,14 @@ No picture and no sound leaves the computer unless you stream.
 | Connection | When | What is sent |
 |---|---|---|
 | The streaming server that you entered, RTMP or RTMPS | While you stream | Picture, sound and stream key |
+| The addresses of your browser sources, and everything that these pages load | While the page is open | The same as from every browser: your network address and cookies of earlier visits |
 | Microsoft, `go.microsoft.com` | Only the installer, and only if the WebView2 runtime is missing | A download request |
 
 Rift Studio has no telemetry, no crash upload, no accounts and no update check. The user
 interface is part of the program, and its content security policy allows no other addresses.
-WebView2 is a part of Windows and follows the privacy settings of Windows and Edge.
+WebView2 is a part of Windows and follows the privacy settings of Windows and Edge. In browser
+sources, its check of addresses by Microsoft (SmartScreen) is off, because addresses of overlays
+can contain keys.
 
 Plain RTMP is not encrypted. Everybody on the way can read the stream key. Use an address
 that starts with `rtmps` if your service has one. Certificates are checked, and there is no
@@ -39,6 +46,27 @@ way to switch that off.
 Other programs that run under your Windows account can read the Credential Manager. That
 holds for all Windows programs that use it.
 
+## Web pages in scenes
+
+Pages come from strangers. They run in the sandbox of WebView2 and can do what a page in every
+browser can do without asking: draw, run scripts and use the network. In addition:
+
+- They have a browser process and a data folder of their own (`browser`, next to the logs), apart
+  from the user interface. They cannot reach the commands of Rift Studio.
+- Camera, microphone, screen, location, notifications and reading the clipboard are refused
+  without a question. So are downloads, new windows, printing, dialogs, other programs, sign-in
+  windows and servers with a certificate that is not valid.
+- Only `http` and `https` addresses are opened. Files could show what is on your computer.
+- Passwords and forms are not saved.
+
+A test opens a page that tries this, and looks for windows and files afterwards. Only a wrong
+certificate was not tried.
+
+The address of a page is part of the scene collection and of its exports. **Addresses of
+overlays often contain a key**, so do not give such an export to others. The log only contains
+the name of the server. A collection of somebody else can contain pages, too. They are
+opened as soon as their scene is shown.
+
 ## Logs and reports
 
 Logs stay on the computer. Stream keys and the parameters of addresses are replaced by
@@ -53,6 +81,7 @@ scenes and files, so read it before you share it.
   a command line.
 - Files are chosen in the file windows of Windows, which belong to the program and not to the
   web page. "Open" works only for recordings in the list, and only for video files.
+- Web pages in scenes are apart from everything else, see [above](#web-pages-in-scenes).
 - Names from imported files cannot point outside of the data folder.
 - Media files are decoded by FFmpeg inside of the program. Playlists that point to the network
   are refused. Open only files from sources that you trust, and keep Rift Studio up to date.

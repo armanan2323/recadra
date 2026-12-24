@@ -29,6 +29,7 @@ Versions are pinned in `Cargo.lock` and `package-lock.json`.
 |---|---|---|---|
 | tauri | 2.13 | MIT or Apache-2.0 | Window and web view |
 | windows | 0.62 | MIT or Apache-2.0 | Windows interfaces, maintained by Microsoft |
+| webview2-com | 0.39 | MIT | Interfaces of WebView2 for web pages in scenes. Tauri uses the same version |
 | wasmi | 2.0 | MIT or Apache-2.0 | Interpreter for plugins |
 | nnnoiseless | 0.5 | BSD-3-Clause | Noise suppression (RNNoise in Rust) |
 | rfd | 0.18 | MIT | File windows |

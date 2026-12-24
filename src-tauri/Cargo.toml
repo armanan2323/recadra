@@ -28,7 +28,7 @@ rift-streaming.workspace = true
 serde_json.workspace = true
 tauri = { version = "2.13.1", features = [] }
 tracing.workspace = true
-webview2-com = "0.39.1"
+webview2-com.workspace = true
 windows.workspace = true
 windows-core.workspace = true
 

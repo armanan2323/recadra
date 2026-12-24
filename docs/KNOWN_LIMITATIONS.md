@@ -5,9 +5,6 @@ matters.
 
 ## Not included
 
-- **Browser source.** Showing web pages inside a scene needs a second web view that is
-  captured without a window. This was not built for version 0.1.0, and the program does not
-  offer it. If a scene file contains such a source, it shows a message instead.
 - **OBS plugins.** They are native programs and are not supported.
 - **AMD encoders.** Rift Studio looks for them and tests them, but no AMD graphics card was
   available. They count as untested.
@@ -21,6 +18,7 @@ matters.
 - Capture cards, cameras other than one 720p webcam, and surround sound devices
 - Computers with ARM processors, Windows 10, and computers without WebView2
 - Streams to public services with the current version. All automated tests use a local server.
+- Web pages of public services for overlays. All automated tests use pages of a local server.
 
 ## Capture
 
@@ -30,6 +28,21 @@ matters.
   games. Borderless and windowed fullscreen work.
 - **Minimized windows** deliver no new pictures. Protected content stays black.
 - HDR content is captured with the standard range of colors.
+
+## Web pages
+
+- **Pages have no sound.** It reaches neither the recording nor the speakers. That includes
+  sounds of alerts and videos.
+- **Pages cannot be clicked** and get no keys, so signing in is not possible. Overlays usually
+  do not need it, because their address contains a key.
+- Only addresses that start with `http` or `https` work, no files. A small web server on your
+  computer can show them.
+- Pages draw at a rate of their own, and not in step with the recording. A movement can
+  therefore be less even than one in a video.
+- A page that moves all the time is not free. One in 1920 x 1080 needed about 80 % of one
+  processor core on the development computer, a page that stands still almost nothing.
+- A page that is caught in an endless loop keeps its last picture. "Load page again" helps.
+- `@import` does not work in the styles of the source.
 
 ## Encoding
 

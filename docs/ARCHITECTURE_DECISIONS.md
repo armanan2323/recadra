@@ -191,3 +191,43 @@ Tauri identifier. The uninstaller can therefore delete them on request, and call
 program to remove the stream keys, which Windows keeps elsewhere.
 
 Rejected: MSI (needs WiX, and no advantage for one user) and MSIX (needs a signature).
+
+## ADR-017: Web pages without a window
+
+A browser source is a WebView2 in composition mode. The page draws into a visual that belongs to
+no window, and Windows Graphics Capture records this visual (`CreateFromVisual`). The picture
+arrives on the graphics card with its transparency, also while the program is minimized, and
+the compositor treats it like that of a captured window.
+
+An experiment came first. Colors and transparency were exact to the bit, also without a graphics
+card (WARP) and on an invisible desktop. A page that moves was captured 60 times per second.
+A page that stands still causes no frames and almost no work.
+
+- **One thread per page.** WebView2 needs a thread that handles window messages. The graphics
+  thread only takes finished pictures and never waits. All pages share one browser process.
+- **No half pages.** A page is shown when it is loaded, has the styles of the user and has drawn
+  itself with them. Until then the picture before stays. To know when the drawing has arrived,
+  the program asks the browser for a screenshot, which is only made after that, and throws it
+  away. A fixed pause was too short on a busy computer. Pages that are still not complete after
+  five seconds are shown with what is there.
+- **New settings without a new page.** Size and styles change in place, so an overlay keeps its
+  state. Another address gets a new web view, because a page that hangs would block it.
+- **Failures.** Errors of the server and crashes of the page are explained at the source, and the
+  page is loaded again after 2, 5, 15 and then 30 seconds. If the whole browser ends, the
+  source is opened again.
+- **The window of WebView2.** Even in this mode, WebView2 lays a window of its own over the place
+  of its owner. It is transparent, but Windows still finds it at the position of the mouse. The
+  owner is therefore a hidden window outside of all displays. A test looks for windows on the
+  displays.
+- **Pages are strangers.** They have a data folder and a browser process apart from the interface,
+  and everything that would ask, open or save something is refused.
+  [SECURITY_AND_PRIVACY.md](SECURITY_AND_PRIVACY.md) has the list. WebView2 has events for all
+  of it except printing and signing in with Windows. A script that runs before the page
+  removes these two in all frames.
+- **Pages are silent.** Their sound would go to the speakers past the mixer. Capturing the sound
+  of the browser process could bring it into the mixer. That was not tried.
+
+Rejected: a copy of Chromium in the package, such as CEF (more than 100 MB, and every security
+update would need a new version of Rift Studio), capturing a real browser window (visible, without
+transparency, stops when it is minimized), screenshots through WebView2 (encoded as PNG, far
+too slow), and local files as pages (they could load other files of the computer).

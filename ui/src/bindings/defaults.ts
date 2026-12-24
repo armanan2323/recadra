@@ -56,6 +56,18 @@ export const SOURCE_DEFAULTS: SourceKind[] = [
   },
   {
     "settings": {
+      "css": "body { background-color: transparent; margin: 0 auto; overflow: hidden; }",
+      "reload_when_shown": false,
+      "size": {
+        "height": 720,
+        "width": 1280
+      },
+      "url": ""
+    },
+    "type": "browser"
+  },
+  {
+    "settings": {
       "align": "left",
       "area": null,
       "background": null,

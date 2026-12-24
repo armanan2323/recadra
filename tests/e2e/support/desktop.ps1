@@ -11,6 +11,8 @@
 #   minimize               minimizes the window
 #   state                  returns "minimized" or the size of the content
 #   shot|C:\...\shot.png   saves the content of the window as a picture
+#   windows                returns the classes and titles of all windows on the displays that belong
+#                          to the program or to the programs that it has started
 #   crash                  ends the web view of the program
 param(
     [Parameter(Mandatory)][string]$Program,
@@ -21,6 +23,7 @@ $ErrorActionPreference = "Stop"
 
 $source = @"
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
@@ -65,6 +68,7 @@ public static class TestDesktop {
     [DllImport("user32.dll")] static extern IntPtr GetParent(IntPtr window);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
     [DllImport("user32.dll")] static extern bool IsWindow(IntPtr window);
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr window, uint otherwise);
     [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr window, uint relation);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessageW(IntPtr window, uint message, IntPtr w, string l);
     [DllImport("user32.dll", EntryPoint = "SendMessageW")] static extern IntPtr SendMessageI(IntPtr window, uint message, IntPtr w, IntPtr l);
@@ -136,6 +140,7 @@ public static class TestDesktop {
                     case "minimize": ShowWindow(MainWindow(process), 6); break;
                     case "state": result = State(MainWindow(process)); break;
                     case "shot": Shot(MainWindow(process), words[1]); break;
+                    case "windows": result = Windows(process); break;
                     case "crash": Crash(process); break;
                     default: throw new Exception("unknown action " + words[0]);
                 }
@@ -265,18 +270,46 @@ public static class TestDesktop {
         return "agreed " + agreed;
     }
 
-    // Only the web view that this program has started itself.
-    static void Crash(int process) {
+    static List<ProcessEntry> Processes() {
+        var found = new List<ProcessEntry>();
         IntPtr all = CreateToolhelp32Snapshot(2, 0);
         var entry = new ProcessEntry();
         entry.size = (uint)Marshal.SizeOf(entry);
+        for (bool more = Process32FirstW(all, ref entry); more; more = Process32NextW(all, ref entry)) found.Add(entry);
+        CloseHandle(all);
+        return found;
+    }
+
+    static string Windows(int process) {
+        var family = new HashSet<int> { process };
+        var processes = Processes();
+        // Children can come before their parents.
+        for (int known = 0; known != family.Count;) {
+            known = family.Count;
+            foreach (var entry in processes) if (family.Contains(entry.parent)) family.Add((int)entry.id);
+        }
+        var found = new List<string>();
+        EnumWindows((window, data) => {
+            int owner;
+            GetWindowThreadProcessId(window, out owner);
+            if (!family.Contains(owner) || !IsWindowVisible(window) || MonitorFromWindow(window, 0) == IntPtr.Zero) return true;
+            var title = new StringBuilder(256);
+            GetWindowTextW(window, title, 256);
+            found.Add(ClassOf(window) + " \"" + title + "\"");
+            return true;
+        }, IntPtr.Zero);
+        found.Sort();
+        return string.Join(", ", found);
+    }
+
+    // Only the web view that this program has started itself.
+    static void Crash(int process) {
         int ended = 0;
-        for (bool more = Process32FirstW(all, ref entry); more; more = Process32NextW(all, ref entry)) {
+        foreach (var entry in Processes()) {
             if (entry.parent != process || entry.file != "msedgewebview2.exe") continue;
             using (var view = Process.GetProcessById((int)entry.id)) view.Kill();
             ended++;
         }
-        CloseHandle(all);
         if (ended == 0) throw new Exception("The program has no web view.");
     }
 }

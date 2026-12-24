@@ -39,7 +39,7 @@ and other names are crates without `rift-`. *Devices* are tests with real hardwa
 | Media file | Tested | engine | `SourceForm` | engine: sync, pause, position, repeat | Yes | |
 | Text, color | Tested | video | `SourceForm` | video, engine, program | Yes | |
 | Microphone, desktop audio | Tested | audio | `SoundForm` | Devices, timing of played sound | Yes | |
-| Browser | Not started | | Not offered | | | See known limitations |
+| Browser (web pages) | Tested | capture | `SourceForm` | capture: transparency, new settings, failures, crashes; program `pages`: preview, recording, minimized window, hostile page | Yes | No sound, no clicks. Only pages of a local server were tried |
 | Missing files and devices, choosing a new file | Tested | engine | `SourceForm` | engine, program `files` | Yes | |
 
 ## Capture

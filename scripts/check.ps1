@@ -148,7 +148,10 @@ if ($built) {
         if ($p.target.kind -contains 'bin') { $name = "$crate program" }
         New-Check $name $p.executable @() $folder
     }
-    [void](Invoke-Checks $tests ([Math]::Max(2, [Environment]::ProcessorCount)))
+    # The first two measure times, and the third starts many browsers. They would disturb each other.
+    $alone = 'rift-engine engine', 'rift-streaming streaming', 'rift-capture browser'
+    [void](Invoke-Checks ($tests | Where-Object Name -notin $alone) ([Math]::Max(2, [Environment]::ProcessorCount)))
+    [void](Invoke-Checks ($tests | Where-Object Name -in $alone) 1)
 
     if ((Get-Bindings) -ne $bindings) {
         $script:Failed += 'types for the interface'

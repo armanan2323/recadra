@@ -4,14 +4,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import type { AppSettings } from "./bindings/AppSettings";
 import type { Edit } from "./bindings/Edit";
+import type { InputStatus } from "./bindings/InputStatus";
 import type { Profile } from "./bindings/Profile";
 import type { Snapshot } from "./bindings/Snapshot";
+import { defaultKind } from "./lib/sources";
 import { load } from "./state/app";
 import { useNotices } from "./state/notices";
 import { setStatus } from "./state/status";
-import { DEFAULT_SIZES, openDialog, useView } from "./state/view";
+import { DEFAULT_SIZES, inspect, openDialog, useView } from "./state/view";
 import { backend } from "./test/backend";
-import { sampleSnapshot, sampleStatus, session } from "./test/sample";
+import { item, sampleSnapshot, sampleStatus, session, source } from "./test/sample";
 
 /** Shows the whole page. The stand-in for the application keeps what is saved. */
 function start(change: (snapshot: Snapshot) => void = () => undefined): Snapshot {
@@ -262,6 +264,79 @@ describe("the first start", () => {
     expect(backend.sent("set_profile")[0]).toMatchObject({
       profile: { video: { base: { width: 2560, height: 1440 } } },
     });
+  });
+});
+
+describe("a web page", () => {
+  it("is added with a complete address and the size of the canvas", async () => {
+    start();
+    await userEvent.click(button("Add source"));
+    const dialog = screen.getByRole("dialog", { name: "Add source" });
+    const add = within(dialog).getByRole("button", { name: "Add source" });
+    await userEvent.click(within(dialog).getByRole("radio", { name: "Browser" }));
+    expect(within(dialog).getByText("Enter the address of a page.")).toBeTruthy();
+    const address = within(dialog).getByRole("textbox", { name: "Address" });
+    await userEvent.type(address, "file:///C:/overlay.html");
+    expect(within(dialog).getByText(/^Only addresses that start with/)).toBeTruthy();
+    expect(add).toHaveProperty("disabled", true);
+    await userEvent.clear(address);
+    await userEvent.type(address, "www.example.com/alerts{Enter}");
+    expect(edits()).toMatchObject([
+      {
+        type: "add_source",
+        name: "example.com",
+        kind: {
+          type: "browser",
+          settings: { url: "https://www.example.com/alerts", size: { width: 1920, height: 1080 } },
+        },
+      },
+    ]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("is only loaded after the whole address was entered", async () => {
+    const kind = defaultKind("browser");
+    if (kind.type === "browser") kind.settings.url = "https://a.example/";
+    start(({ scenes }) => {
+      scenes.collection.sources.push(source("page", "Alerts", kind));
+      scenes.collection.scenes[0]?.items.unshift(item("page-item", "page"));
+    });
+    act(() => inspect({ source: "page", item: "page-item" }));
+    const address = screen.getByRole<HTMLInputElement>("textbox", { name: "Address" });
+    await userEvent.clear(address);
+    await userEvent.type(address, "b.example/chat");
+    expect(edits()).toEqual([]);
+    await userEvent.keyboard("{Enter}");
+    const changed = (settings: object) => ({ type: "update_source", source: "page", kind: { settings } });
+    expect(edits()).toMatchObject([changed({ url: "https://b.example/chat" })]);
+    // Styles count when the field is left, because Enter starts a new line there.
+    const styles = screen.getByRole("textbox", { name: "Styles (CSS)" });
+    await userEvent.clear(styles);
+    await userEvent.type(styles, "p {{ }{Enter}");
+    expect(edits()).toHaveLength(1);
+    await userEvent.tab();
+    expect(edits()[1]).toMatchObject(changed({ css: "p { }\n" }));
+  });
+
+  it("can be loaded again", async () => {
+    start(({ scenes }) => {
+      scenes.collection.sources.push(source("page", "Alerts", defaultKind("browser")));
+      scenes.collection.scenes[0]?.items.unshift(item("page-item", "page"));
+    });
+    act(() => inspect({ source: "page", item: "page-item" }));
+    expect(screen.queryByRole("button", { name: "Load page again" })).toBeNull();
+    const show = (status: InputStatus) =>
+      act(() => {
+        const all = sampleStatus();
+        all.engine.graphics.sources.push({ source: "page", status, size: null, media: null });
+        setStatus(all);
+      });
+    show({ state: "live" });
+    await userEvent.click(button("Load page again"));
+    show({ state: "failed", reason: "The server does not have this page (error 404)." });
+    expect(screen.getByRole("alert").textContent).toContain("error 404");
+    await userEvent.click(button("Try again"));
+    expect(backend.sent("reopen_source")).toEqual([{ source: "page" }, { source: "page" }]);
   });
 });
 

@@ -780,6 +780,31 @@ fn dropped_files_become_sources() {
 }
 
 #[test]
+fn pages_appear_at_their_own_size_if_they_fit() {
+    let app = app();
+    let scene = app.collection()["current_scene"].clone();
+    let base = app.snapshot()["profile"]["profile"]["video"]["base"].clone();
+    let [width, height] = ["width", "height"].map(|n| base[n].as_u64().unwrap());
+    let add = |settings: Value| {
+        let kind = json!({"type": "browser", "settings": settings});
+        let edit = json!({"type": "add_source", "scene": scene, "name": "Page", "kind": kind});
+        app.call("edit", json!({"edit": edit}))
+    };
+    let place = |width: u64, height: u64| {
+        add(json!({"url": "", "size": {"width": width, "height": height}})).unwrap();
+        app.collection()["scenes"][0]["items"][0]["transform"].clone()
+    };
+    let small = place(width / 2, height / 2);
+    assert_eq!(small["align"], "center");
+    assert_eq!(small["position"]["x"].as_f64(), Some(width as f64 / 2.0));
+    assert!(small["bounds"].is_null());
+    assert!(!place(width * 2, height)["bounds"].is_null());
+    // Files could show other files of the computer.
+    let refused = add(json!({"url": "file:///C:/Windows/win.ini"})).unwrap_err();
+    assert!(refused.message.contains("https://"), "{refused}");
+}
+
+#[test]
 fn a_crash_report_is_mentioned_once() {
     let dir = tempfile::tempdir().unwrap();
     let logs = AppPaths::in_folder(&dir.path().join("data")).logs_dir();

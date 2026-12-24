@@ -36,7 +36,7 @@ const RESIZE_QUIET_NS: i64 = 100_000_000;
 /// Frames after a resize that prove that the window keeps updating by itself.
 const RESIZE_FRAMES: u32 = 3;
 
-/// Captures one display or window.
+/// Captures one display, window or visual.
 pub struct GraphicsCapture {
     target: Target,
     item: GraphicsCaptureItem,
@@ -58,6 +58,8 @@ pub struct GraphicsCapture {
 enum Target {
     Display(HMONITOR),
     Window(HWND),
+    /// Something that this program composes itself and that no window shows.
+    Visual,
 }
 
 // SAFETY: handles are plain numbers that are valid on every thread.
@@ -104,6 +106,12 @@ impl Drop for Stream {
     }
 }
 
+/// Creates the objects that say what is captured.
+fn items() -> Result<IGraphicsCaptureItemInterop> {
+    init_com();
+    Ok(factory::<GraphicsCaptureItem, IGraphicsCaptureItemInterop>()?)
+}
+
 /// The device in the form that WinRT expects.
 fn winrt_device(gpu: &Gpu) -> Result<IDirect3DDevice> {
     let dxgi: IDXGIDevice = gpu.device().cast()?;
@@ -120,38 +128,34 @@ pub fn is_supported() -> bool {
 impl GraphicsCapture {
     /// Captures a whole display.
     pub fn display(gpu: &Gpu, display: &DisplayInfo, cursor: bool) -> Result<Self> {
-        Self::start(
-            gpu,
-            Target::Display(HMONITOR(display.handle as *mut _)),
-            cursor,
-            false,
-        )
+        let handle = HMONITOR(display.handle as *mut _);
+        // SAFETY: a stale handle makes the call fail.
+        let item = unsafe { items()?.CreateForMonitor(handle) }
+            .context("The display cannot be captured.")?;
+        Self::start(gpu, Target::Display(handle), item, cursor, false)
     }
 
     /// Captures a window, also while other windows cover it.
     pub fn window(gpu: &Gpu, handle: isize, cursor: bool, client_only: bool) -> Result<Self> {
-        Self::start(
-            gpu,
-            Target::Window(HWND(handle as *mut _)),
-            cursor,
-            client_only,
-        )
+        let handle = HWND(handle as *mut _);
+        // SAFETY: a stale handle makes the call fail.
+        let item = unsafe { items()?.CreateForWindow(handle) }
+            .context("This window cannot be captured.")?;
+        Self::start(gpu, Target::Window(handle), item, cursor, client_only)
     }
 
-    fn start(gpu: &Gpu, target: Target, cursor: bool, client_only: bool) -> Result<Self> {
-        init_com();
-        let interop = factory::<GraphicsCaptureItem, IGraphicsCaptureItemInterop>()?;
-        // SAFETY: stale handles make the calls fail.
-        let item: GraphicsCaptureItem = unsafe {
-            match target {
-                Target::Display(m) => interop
-                    .CreateForMonitor(m)
-                    .context("The display cannot be captured.")?,
-                Target::Window(w) => interop
-                    .CreateForWindow(w)
-                    .context("This window cannot be captured.")?,
-            }
-        };
+    /// Captures a visual of this program, with its transparency.
+    pub(crate) fn visual(gpu: &Gpu, item: GraphicsCaptureItem) -> Result<Self> {
+        Self::start(gpu, Target::Visual, item, false, false)
+    }
+
+    fn start(
+        gpu: &Gpu,
+        target: Target,
+        item: GraphicsCaptureItem,
+        cursor: bool,
+        client_only: bool,
+    ) -> Result<Self> {
         Ok(Self {
             target,
             stream: Stream::start(gpu, &item, cursor)?,
@@ -181,6 +185,7 @@ impl GraphicsCapture {
                     };
                     !GetMonitorInfoW(m, &mut info).as_bool()
                 }
+                Target::Visual => false,
             }
         }
     }
