@@ -239,7 +239,8 @@ therefore started more than a second after the click, with NVENC after a third o
 the connection to the driver (a hardware device of FFmpeg) is made while nothing is recorded or
 sent, and the next encoder takes it. On an Iris Xe it then opens in 0.05 s for H.264 and in
 0.23 s for H.265. If a prepared connection does not work any more, for example after an update of
-the driver, the encoder opens as before.
+the driver, the encoder opens as before. While it waits, the connection takes 43 MB of memory
+and no processor time.
 
 Every connection belongs to one encoder. Sharing one between all of them came first, but the
 driver (32.0.101.6790) ended the whole program when the eleventh encoder for H.265 was opened. A
