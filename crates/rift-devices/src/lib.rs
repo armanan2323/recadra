@@ -16,5 +16,5 @@ pub use audio::{
 };
 pub use camera::{CameraInfo, camera_formats, list_cameras};
 pub use com::init_com;
-pub use display::{DisplayInfo, find_display, list_displays};
+pub use display::{DisplayCard, DisplayInfo, display_cards, find_display, list_displays};
 pub use window::{WindowInfo, find_window, fullscreen_window, list_windows};

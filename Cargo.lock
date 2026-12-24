@@ -3115,6 +3115,7 @@ name = "rift-video"
 version = "0.1.0"
 dependencies = [
  "rift-core",
+ "rift-devices",
  "rift-scenes",
  "serde",
  "tracing",

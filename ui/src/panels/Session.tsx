@@ -58,13 +58,14 @@ function RecordingFacts() {
     );
   }
   const { recording: settings, video } = profile;
+  const pictures = { size: settings.size ?? video.output, fps: video.fps };
   const seconds = free === null ? null : recordingTime(profile, free);
   return (
     <dl className="facts">
       <Fact label="Format">
-        {CONTAINERS[settings.container]}, {size(settings.size ?? video.output)}, {fps(video.fps)} fps
+        {CONTAINERS[settings.container]}, {size(pictures.size)}, {fps(pictures.fps)} fps
       </Fact>
-      <Fact label="Encoder">{encoderName(settings.video, encoders)}</Fact>
+      <Fact label="Encoder">{encoderName(settings.video, encoders, pictures)}</Fact>
       {free !== null && (
         <Fact label="Free space">
           {bytes(free)}

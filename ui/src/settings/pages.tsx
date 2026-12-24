@@ -188,6 +188,7 @@ export function RecordingPage() {
         </SettingField>
         <EncoderFields
           value={r.video}
+          pictures={{ size: r.size ?? profile.video.output, fps: profile.video.fps }}
           codecs={CONTAINER_VIDEO[r.container]}
           onChange={(change) => set({ video: { ...r.video, ...change } })}
         />
@@ -380,6 +381,7 @@ export function StreamingPage() {
         <EncoderFields
           streaming
           value={s.video}
+          pictures={{ size: s.size ?? profile.video.output, fps: profile.video.fps }}
           onChange={(change) => set({ video: { ...s.video, ...change } })}
         />
       </Group>
@@ -666,7 +668,7 @@ export function AdvancedPage() {
           label="Graphics card"
           words="gpu adapter"
           error={list.error}
-          hint="Composes the picture. The card that drives your display is usually the fastest choice."
+          hint="Composes the picture. Automatic takes the card that drives your display, which leaves a second card to games."
         >
           <Select
             value={chosen ?? ""}

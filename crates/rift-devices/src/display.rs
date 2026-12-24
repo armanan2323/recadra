@@ -66,16 +66,16 @@ struct Target {
     refresh_hz: f32,
 }
 
-/// Names and refresh rates by GDI device name, such as `\\.\DISPLAY1`.
-fn targets() -> HashMap<String, Target> {
-    let mut found = HashMap::new();
+/// Connections between graphics cards and displays, and the modes that they refer to. Empty
+/// if Windows does not know them, for example in a remote session.
+fn connections() -> (Vec<DISPLAYCONFIG_PATH_INFO>, Vec<DISPLAYCONFIG_MODE_INFO>) {
     let (mut path_count, mut mode_count) = (0u32, 0u32);
     let flags = QDC_ONLY_ACTIVE_PATHS;
     // SAFETY: both counters are writable.
     if unsafe { GetDisplayConfigBufferSizes(flags, &mut path_count, &mut mode_count) }
         != ERROR_SUCCESS
     {
-        return found;
+        return Default::default();
     }
     let mut paths = vec![DISPLAYCONFIG_PATH_INFO::default(); path_count as usize];
     let mut modes = vec![DISPLAYCONFIG_MODE_INFO::default(); mode_count as usize];
@@ -92,9 +92,17 @@ fn targets() -> HashMap<String, Target> {
     };
     // The arrangement can change between the calls. The next refresh picks it up.
     if ret != ERROR_SUCCESS {
-        return found;
+        return Default::default();
     }
-    for path in &paths[..path_count as usize] {
+    paths.truncate(path_count as usize);
+    modes.truncate(mode_count as usize);
+    (paths, modes)
+}
+
+/// Names and refresh rates by GDI device name, such as `\\.\DISPLAY1`.
+fn targets() -> HashMap<String, Target> {
+    let mut found = HashMap::new();
+    for path in connections().0 {
         let mut source = DISPLAYCONFIG_SOURCE_DEVICE_NAME::default();
         source.header.r#type = DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME;
         source.header.size = size_of::<DISPLAYCONFIG_SOURCE_DEVICE_NAME>() as u32;
@@ -124,6 +132,40 @@ fn targets() -> HashMap<String, Target> {
         );
     }
     found
+}
+
+/// The graphics card that drives a display.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DisplayCard {
+    /// Number of the card, which is valid until Windows restarts. Direct3D uses the same one.
+    pub luid: i64,
+    /// The display is the primary one.
+    pub primary: bool,
+}
+
+/// The cards that really drive the active displays, one entry for each display.
+pub fn display_cards() -> Vec<DisplayCard> {
+    let (paths, modes) = connections();
+    paths
+        .iter()
+        .map(|path| {
+            let luid = path.sourceInfo.adapterId;
+            // SAFETY: without virtual modes, which were not asked for, this is always an index.
+            let index = unsafe { path.sourceInfo.Anonymous.modeInfoIdx } as usize;
+            let mode = modes
+                .get(index)
+                .filter(|m| m.infoType == DISPLAYCONFIG_MODE_INFO_TYPE_SOURCE);
+            DisplayCard {
+                luid: (luid.HighPart as i64) << 32 | luid.LowPart as i64,
+                // The primary display always has its corner at the origin.
+                primary: mode.is_some_and(|m| {
+                    // SAFETY: the type of the mode was checked above.
+                    let at = unsafe { m.Anonymous.sourceMode.position };
+                    at.x == 0 && at.y == 0
+                }),
+            }
+        })
+        .collect()
 }
 
 unsafe extern "system" fn collect(monitor: HMONITOR, _: HDC, _: *mut RECT, list: LPARAM) -> BOOL {
@@ -239,5 +281,8 @@ mod tests {
         assert_eq!(find_display("").unwrap(), list[0]);
         assert_eq!(find_display(&list[0].id).unwrap(), list[0]);
         assert!(find_display("missing").is_err());
+        let cards = display_cards();
+        println!("{cards:?}");
+        assert_eq!(cards.iter().filter(|c| c.primary).count(), 1);
     }
 }

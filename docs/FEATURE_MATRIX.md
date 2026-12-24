@@ -85,6 +85,7 @@ and other names are crates without `rift-`. *Devices* are tests with real hardwa
 | Feature | Status | Backend | UI | Automated test | Manual verification | Limitations |
 |---|---|---|---|---|---|---|
 | Test of every encoder before it is offered | Tested | encoding | Settings > Encoders | Devices | Yes | |
+| Graphics card of the display and its encoder as automatic choice | Tested | video, app | Settings > Advanced, Recording | video, encoding, app; Devices: with both cards | Yes, while a test program filled the other card | Only a notebook with Intel and NVIDIA was available |
 | NVIDIA H.264, HEVC | Tested | encoding | Settings | Devices: encoded and decoded | Yes | AV1 needs a newer card |
 | Intel H.264, HEVC | Tested | encoding | Settings | Devices: encoded and decoded | Yes | AV1 needs a newer card |
 | AMD H.264, HEVC, AV1 | Implemented | encoding | Settings | Only that they are not offered here | | No AMD card was available |

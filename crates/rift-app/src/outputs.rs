@@ -5,7 +5,8 @@ use std::path::{Path, PathBuf};
 use rift_core::{Error, ProfileId, RecordingId, Result};
 use rift_encoding::detect::detect;
 use rift_encoding::{
-    DiskLimits, EncoderReport, EncoderState, Job, JobState, remux_recording, repair_recording,
+    DiskLimits, EncoderFamily, EncoderReport, EncoderState, Job, JobState, remux_recording,
+    repair_recording, sort_by_preference,
 };
 use rift_engine::recorder::{recordings_folder, save_screenshot, screenshot_name};
 use rift_engine::{RecordingEvent, RecordingRequest};
@@ -15,7 +16,7 @@ use rift_streaming::{StreamEvent, StreamKey, StreamRequest, key_name};
 
 use crate::event::*;
 use crate::shell;
-use crate::studio::{State, Studio};
+use crate::studio::Studio;
 
 pub(crate) struct RunningJob {
     id: u32,
@@ -39,19 +40,21 @@ impl RunningJob {
     }
 }
 
-/// Encoders to choose from. While they are still being tested, all of them are tried in
-/// order of preference.
-fn encoders(state: &State, codec: VideoCodec) -> Vec<EncoderReport> {
-    let overview = &state.encoders;
-    if overview.testing
-        && !overview
-            .reports
-            .iter()
-            .any(|r| r.codec == codec && r.is_available())
-    {
-        return detect(None, "", |_| EncoderState::Available { fps: 0 });
-    }
-    overview.reports.clone()
+/// Encoders to choose from, those of the given graphics card first. While they are still
+/// being tested, all of them are tried.
+fn encoders(
+    overview: &EncoderOverview,
+    codec: VideoCodec,
+    card: Option<EncoderFamily>,
+) -> Vec<EncoderReport> {
+    let works = |r: &EncoderReport| r.codec == codec && r.is_available();
+    let mut reports = if overview.testing && !overview.reports.iter().any(works) {
+        detect(None, "", |_| EncoderState::Available { fps: 0 })
+    } else {
+        overview.reports.clone()
+    };
+    sort_by_preference(&mut reports, card);
+    reports
 }
 
 impl Studio {
@@ -59,6 +62,7 @@ impl Studio {
 
     pub fn start_recording(&self) -> Result<()> {
         rift_ffmpeg::require()?;
+        let card = self.engine.status().graphics.encoders;
         let request = {
             let state = self.state.lock();
             let settings = state.profile.recording.clone();
@@ -69,7 +73,7 @@ impl Studio {
                     warn_mb: state.settings.disk_warning_mb.into(),
                     stop_mb: state.settings.disk_stop_mb.into(),
                 },
-                encoders: encoders(&state, settings.video.codec),
+                encoders: encoders(&state.encoders, settings.video.codec, card),
                 settings,
             }
         };
@@ -332,13 +336,14 @@ impl Studio {
     /// Connects to the server. Returns when it has accepted the stream.
     pub fn start_streaming(&self) -> Result<()> {
         rift_ffmpeg::require()?;
+        let card = self.engine.status().graphics.encoders;
         let (profile, settings, encoders) = {
             let state = self.state.lock();
             let settings = state.profile.streaming.clone();
             (
                 state.profile.id.clone(),
                 settings.clone(),
-                encoders(&state, settings.video.codec),
+                encoders(&state.encoders, settings.video.codec, card),
             )
         };
         if settings.server.trim().is_empty() {
@@ -428,5 +433,34 @@ impl Studio {
         }
         self.test_encoders(true);
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use rift_encoding::ENCODERS;
+
+    use super::*;
+
+    #[test]
+    fn the_encoder_of_the_card_in_use_is_tried_first() {
+        let card = Some(EncoderFamily::Qsv);
+        let first = |overview: &EncoderOverview, card| {
+            let list = encoders(overview, VideoCodec::H264, card);
+            (list[0].id.clone(), list.len())
+        };
+        // At the start of the program nothing is known yet.
+        let untested = EncoderOverview {
+            testing: true,
+            reports: Vec::new(),
+        };
+        let all = ENCODERS.len();
+        assert_eq!(first(&untested, card), ("h264_qsv".into(), all));
+        assert_eq!(first(&untested, None), ("h264_nvenc".into(), all));
+        let tested = EncoderOverview {
+            testing: false,
+            reports: detect(None, "", |_| EncoderState::Available { fps: 300 }),
+        };
+        assert_eq!(first(&tested, card), ("h264_qsv".into(), all));
     }
 }

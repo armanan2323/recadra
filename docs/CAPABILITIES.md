@@ -40,7 +40,9 @@ are kept until the driver, the graphics card or FFmpeg changes.
 Every encoder in the list was tested by encoding, decoding and comparing the result
 (`crates/rift-encoding/tests/hardware.rs`).
 
-Order of preference for H.264 with "Automatic": NVIDIA, Intel or AMD, then software.
+Order of preference with "Automatic": the graphics card that composes the picture, then NVIDIA,
+Intel, AMD and software. Encoders that were too slow in their test for the size and the frame
+rate come last. The card of the main display composes the picture, unless you choose another one.
 
 ### Speed
 
@@ -55,9 +57,23 @@ well above the frame rate that you want.
 | OpenH264 | 147 | 67 |
 | SVT-AV1 | | 46 |
 
-NVIDIA is slower here because each frame is copied from the Intel graphics card through the main
-memory. It is still the first choice, because it leaves the processor and the Intel graphics
-card free for other work.
+### While a game runs
+
+A test program took the place of the game. It filled the NVIDIA card completely, had the whole
+screen, and was captured as a game. The recording had 1920x1080 at 60 frames per second and the
+balanced preset. Pictures are repeated when the next one is not ready in time, which looks like
+stutter.
+
+| Picture composed on | Encoder | Frame rate of the game | Repeated pictures |
+|---|---|---|---|
+| Rift Studio was closed | | 100 | |
+| Intel | Intel | 100 | 2 to 4 % |
+| Intel | NVIDIA | 98 | 63 % |
+| NVIDIA | NVIDIA | 90 | 83 % |
+| NVIDIA | NVIDIA, with the game limited to 70 | 70 | 4 % |
+
+"Automatic" chooses Intel for both on this computer. The last two lines show what to expect with
+only one graphics card: limit the frame rate of the game. Real games were not measured.
 
 ## File formats
 

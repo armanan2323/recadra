@@ -12,7 +12,7 @@ import {
   Toggle,
   type ToggleProps,
 } from "../components/fields";
-import { VIDEO_CODECS, available } from "../lib/encoding";
+import { type Pictures, VIDEO_CODECS, available } from "../lib/encoding";
 import { size as sizeText } from "../lib/format";
 import { useApp } from "../state/app";
 
@@ -159,21 +159,24 @@ function rateFor(mode: RateControl["mode"], current: RateControl): RateControl {
 export function EncoderFields({
   value,
   onChange,
+  pictures,
   codecs = Object.keys(VIDEO_CODECS) as VideoCodec[],
   streaming = false,
 }: {
   value: VideoEncoderSettings;
   onChange: (change: Partial<VideoEncoderSettings>) => void;
+  pictures: Pictures;
   /** Formats that can be chosen. */
   codecs?: VideoCodec[];
   streaming?: boolean;
 }) {
   const overview = useApp((a) => a.encoders);
-  const usable = available(overview, value.codec);
+  const usable = available(overview, value.codec, pictures);
   const all = overview.reports.filter((r) => r.codec === value.codec);
   const used = value.encoder === null ? usable[0] : all.find((r) => r.id === value.encoder);
   const rate = value.rate_control;
-  const works = (codec: VideoCodec) => overview.testing || available(overview, codec).length > 0;
+  const works = (codec: VideoCodec) =>
+    overview.testing || available(overview, codec, pictures).length > 0;
   const broken = used && used.state !== "available";
   return (
     <>
@@ -208,7 +211,7 @@ export function EncoderFields({
         hint={
           usable.length === 0 && !overview.testing
             ? "There is no working encoder for this format on this computer."
-            : "Only encoders that passed a test on this computer can be chosen."
+            : "Only encoders that passed a test on this computer can be chosen. Automatic prefers the graphics card that composes the picture."
         }
       >
         <Select

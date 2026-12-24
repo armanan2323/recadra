@@ -25,7 +25,16 @@ capture textures needs its unsafe HAL layer).
 
 The compositor runs on the adapter that drives the primary monitor, so captured
 frames do not cross between GPUs. On the hybrid laptop used for development that is
-the integrated GPU. All encoders receive frames through system memory, about 190 MB/s
+the integrated GPU. The display configuration of Windows names this adapter. DXGI is
+only asked if that fails, because on hybrid laptops the driver can make it report the
+displays on the GPU that it prefers for the program. That is the GPU of the games, and
+a game without a frame limit leaves neither the compositor nor NVENC enough time.
+
+The automatic encoder belongs to the same adapter for the same reason. This is only an
+order of preference: if an encoder fails or was too slow in its test, the next one is
+used. `CAPABILITIES.md` has measurements with a program that fills the other GPU.
+
+All encoders receive frames through system memory, about 190 MB/s
 for 1080p60. That works with every combination of graphics cards. Passing textures
 directly to an encoder on the same GPU would save this copy and can be added later.
 

@@ -17,6 +17,7 @@ matters.
 ## Not tested, because the devices were missing
 
 - More than one display, displays with different scaling at the same time, and HDR displays
+- Computers with other graphics cards than a notebook with Intel and NVIDIA
 - Capture cards, cameras other than one 720p webcam, and surround sound devices
 - Computers with ARM processors, Windows 10, and computers without WebView2
 - Streams to public services with the current version. All automated tests use a local server.
@@ -45,6 +46,10 @@ matters.
 - Recording and stream are encoded separately, even with the same settings.
 - Recording is never free. How much it costs depends on the size, the frame rate and the
   encoder. [CAPABILITIES.md](CAPABILITIES.md) has measurements.
+- **A game that fills the graphics card on which Rift Studio works** makes the recording
+  stutter, because the recording has no priority. That happens on computers with one graphics
+  card if the game has no frame limit. On notebooks with two cards, "Automatic" uses the one
+  that drives the display, and the game usually runs on the other.
 
 ## Files
 

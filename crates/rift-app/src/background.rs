@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use crossbeam_channel::Receiver;
 use rift_core::Result;
 use rift_diagnostics::{SystemMonitor, free_disk_space};
-use rift_encoding::{ENCODERS, EncoderReport, detect};
+use rift_encoding::{ENCODERS, EncoderReport, detect, sort_by_preference};
 use rift_engine::recorder::recordings_folder;
 use rift_hotkeys::KeyCombo;
 
@@ -91,8 +91,9 @@ impl Studio {
             adapters.join("|")
         );
         let (me, probe) = (self.me.clone(), self.probe.clone());
-        let publish = move |reports: Vec<EncoderReport>, testing: bool| {
+        let publish = move |mut reports: Vec<EncoderReport>, testing: bool| {
             let Some(studio) = me.upgrade() else { return };
+            sort_by_preference(&mut reports, studio.engine.status().graphics.encoders);
             let mut state = studio.state.lock();
             state.encoders = EncoderOverview { testing, reports };
             studio.events.send(Change::Encoders(state.encoders.clone()));
@@ -223,14 +224,17 @@ fn watch(studio: &Weak<Studio>) {
         if studio.is_stopping() {
             return;
         }
-        // The own window must not appear in captures of the display, but stays visible
-        // for other programs when nothing captures it.
-        let captured = studio.engine.status().graphics.captures_display;
+        let graphics = studio.engine.status().graphics;
         let window = {
-            let state = studio.state.lock();
-            state
-                .window
-                .map(|w| (w, captured && state.settings.hide_from_capture))
+            let mut state = studio.state.lock();
+            // The graphics card can change at any time.
+            if sort_by_preference(&mut state.encoders.reports, graphics.encoders) {
+                studio.events.send(Change::Encoders(state.encoders.clone()));
+            }
+            // The own window must not appear in captures of the display, but stays visible
+            // for other programs when nothing captures it.
+            let hide = graphics.captures_display && state.settings.hide_from_capture;
+            state.window.map(|w| (w, hide))
         };
         if let Some((window, hide)) = window
             && hide != hidden

@@ -47,6 +47,12 @@ graphics driver is too old. After an update, test the encoders again on that pag
 the picture takes too long, "dropped" that an encoder, the disk or the network does. Use an
 encoder of the graphics card, a faster preset, a smaller output size or a lower frame rate.
 
+**A recorded game stutters, or it loses frames while it is recorded.** A game without a frame
+limit fills the graphics card, and too little is left for the recording. Limit the frame rate
+of the game to a value that it always reaches. With two graphics cards, leave Settings >
+Advanced > Graphics card and the encoder on "Automatic". If that does not help, choose the
+card that the game does not use. Tools > Performance shows which one is in use.
+
 **A player shows no picture.** Older players know neither HEVC nor AV1. Choose H.264 in
 Settings > Recording.
 

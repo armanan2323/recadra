@@ -355,6 +355,23 @@ pub fn detect(
     reports
 }
 
+/// Sorts encoders by preference: those of the graphics card that composes the picture, then
+/// the order of [`ENCODERS`]. Returns false if they were in this order already.
+///
+/// Games often run on the other card of a notebook and fill it completely. An encoder on
+/// that card would wait for them, however fast it is alone.
+pub fn sort_by_preference(reports: &mut [EncoderReport], card: Option<EncoderFamily>) -> bool {
+    let rank = |r: &EncoderReport| {
+        let position = ENCODERS.iter().position(|e| e.id == r.id);
+        (Some(r.family) != card, position)
+    };
+    if reports.is_sorted_by_key(rank) {
+        return false;
+    }
+    reports.sort_by_key(rank);
+    true
+}
+
 /// Settings to try one after the other for an output. When the choice is up to Rift
 /// Studio, encoders that were fast enough in their test come first.
 pub fn candidates(
@@ -448,6 +465,32 @@ mod tests {
         assert_eq!((first, second), (ENCODERS.len(), ENCODERS.len()));
         assert_eq!(a, b);
         assert_eq!(run("driver 2").0, ENCODERS.len() * 2);
+    }
+
+    #[test]
+    fn the_card_that_composes_the_picture_also_encodes_it() {
+        let mut reports: Vec<_> = ENCODERS
+            .iter()
+            .map(|e| EncoderReport::new(e, EncoderState::Available { fps: 300 }))
+            .collect();
+        let original = reports.clone();
+        let mut first = |card, codec| {
+            sort_by_preference(&mut reports, card);
+            let list = choose(&reports, codec, None).unwrap();
+            [list[0].id, list[1].id, list[2].id]
+        };
+        let (h264, hevc) = (VideoCodec::H264, VideoCodec::Hevc);
+        let intel = Some(EncoderFamily::Qsv);
+        assert_eq!(first(intel, h264), ["h264_qsv", "h264_nvenc", "h264_amf"]);
+        assert_eq!(first(intel, hevc), ["hevc_qsv", "hevc_nvenc", "hevc_amf"]);
+        // The order does not depend on the card that was in use before.
+        let amd = Some(EncoderFamily::Amf);
+        assert_eq!(first(amd, h264), ["h264_amf", "h264_nvenc", "h264_qsv"]);
+        assert_eq!(first(None, h264), ["h264_nvenc", "h264_qsv", "h264_amf"]);
+        assert_eq!(reports, original);
+        assert!(!sort_by_preference(&mut reports, None));
+        assert!(sort_by_preference(&mut reports, intel));
+        assert!(!sort_by_preference(&mut reports, intel));
     }
 
     #[test]

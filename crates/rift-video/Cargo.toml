@@ -11,6 +11,7 @@ doctest = false
 
 [dependencies]
 rift-core.workspace = true
+rift-devices.workspace = true
 rift-scenes.workspace = true
 tracing.workspace = true
 serde.workspace = true

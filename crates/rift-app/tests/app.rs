@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use parking_lot::Mutex;
 use rift_app::*;
 use rift_core::{ErrorKind, Result};
-use rift_encoding::EncoderState;
+use rift_encoding::{EncoderInfo, EncoderState};
 use rift_project::AppPaths;
 use rift_streaming::SecretStore;
 use serde_json::{Value, json};
@@ -78,6 +78,14 @@ struct App {
 }
 
 fn start(folder: &Path, secrets: Secrets) -> App {
+    let only_openh264 = |info: &EncoderInfo| match info.id {
+        "libopenh264" => EncoderState::Available { fps: 300 },
+        _ => EncoderState::NotIncluded,
+    };
+    start_with(folder, secrets, Arc::new(only_openh264), true)
+}
+
+fn start_with(folder: &Path, secrets: Secrets, probe: Arc<Probe>, software: bool) -> App {
     let window = Arc::new(Window::default());
     let paths = AppPaths::in_folder(&folder.join("data"));
     let log = rift_diagnostics::init(&paths.logs_dir()).unwrap();
@@ -86,11 +94,8 @@ fn start(folder: &Path, secrets: Secrets) -> App {
         log,
         host: window.clone(),
         secrets: Box::new(secrets.clone()),
-        probe: Arc::new(|info| match info.id {
-            "libopenh264" => EncoderState::Available { fps: 300 },
-            _ => EncoderState::NotIncluded,
-        }),
-        software: true,
+        probe,
+        software,
     })
     .unwrap();
     App {
@@ -798,4 +803,42 @@ fn a_crash_report_is_mentioned_once() {
     drop(first);
     let second = start(dir.path(), Secrets::default());
     assert_eq!(second.snapshot()["notices"], json!([]));
+}
+
+#[test]
+#[ignore = "hardware: needs a graphics card"]
+fn the_automatic_encoder_belongs_to_the_card_in_use() {
+    let dir = tempfile::tempdir().unwrap();
+    let all = Arc::new(|_: &EncoderInfo| EncoderState::Available { fps: 300 });
+    let app = start_with(dir.path(), Secrets::default(), all, false);
+    let cards = app.get("adapters", json!({}));
+    let cards: Vec<_> = cards
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|a| a["is_software"] == false)
+        .collect();
+    let family = |name: &Value| {
+        let card = cards.iter().find(|a| a["name"] == *name)?;
+        match card["vendor"].as_str()? {
+            "nvidia" => Some("nvenc"),
+            "intel" => Some("qsv"),
+            "amd" => Some("amf"),
+            _ => None,
+        }
+    };
+    let mut choices = vec![Value::Null];
+    choices.extend(cards.iter().map(|a| a["name"].clone()));
+    choices.push(Value::Null);
+    for choice in choices {
+        let mut settings = app.snapshot()["settings"].clone();
+        settings["graphics_adapter"] = choice.clone();
+        app.get("set_settings", json!({"settings": settings}));
+        app.wait("the encoder of the card in use", || {
+            let used = app.get("status", json!({}))["engine"]["graphics"]["adapter"].clone();
+            let first = app.snapshot()["encoders"]["reports"][0]["family"].clone();
+            (choice.is_null() || used == choice)
+                && family(&used).is_some_and(|expected| first == expected)
+        });
+    }
 }

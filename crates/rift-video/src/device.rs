@@ -1,6 +1,7 @@
 //! Graphics adapters and the shared Direct3D 11 device.
 
 use rift_core::{Context, Error, ErrorKind, Result};
+use rift_devices::{DisplayCard, display_cards};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use windows::Win32::Foundation::HMODULE;
@@ -56,7 +57,8 @@ fn factory() -> Result<IDXGIFactory1> {
     unsafe { CreateDXGIFactory1() }.context("Windows graphics services are not available.")
 }
 
-fn describe(index: u32, adapter: &IDXGIAdapter1) -> Result<AdapterInfo> {
+/// Returns the number of the card as well, which the settings of the displays use.
+fn describe(index: u32, adapter: &IDXGIAdapter1) -> Result<(AdapterInfo, i64)> {
     // SAFETY: `adapter` is a valid interface. Enumeration stops at the first error.
     unsafe {
         let desc = adapter.GetDesc1()?;
@@ -85,7 +87,8 @@ fn describe(index: u32, adapter: &IDXGIAdapter1) -> Result<AdapterInfo> {
                         .join(".")
                 },
             );
-        Ok(AdapterInfo {
+        let luid = (desc.AdapterLuid.HighPart as i64) << 32 | desc.AdapterLuid.LowPart as i64;
+        let info = AdapterInfo {
             index,
             name: String::from_utf16_lossy(&desc.Description[..len])
                 .trim()
@@ -96,21 +99,58 @@ fn describe(index: u32, adapter: &IDXGIAdapter1) -> Result<AdapterInfo> {
             drives_primary,
             is_software: desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32 != 0,
             driver,
-        })
+        };
+        Ok((info, luid))
     }
+}
+
+/// Corrects which card the displays are connected to.
+///
+/// On notebooks with two graphics cards, the driver can make DXGI report all displays at the
+/// card that it prefers for this program. The display settings of Windows always name the
+/// card that drives them.
+fn assign_displays(cards: &mut [(AdapterInfo, i64)], displays: &[DisplayCard]) {
+    let known = |display: &DisplayCard| cards.iter().any(|(_, luid)| *luid == display.luid);
+    // Displays over USB and in remote sessions belong to a card that cannot draw. DXGI then
+    // names the one that draws for them.
+    if !displays.iter().any(|d| d.primary && known(d)) {
+        return;
+    }
+    for (info, luid) in cards {
+        let own = || displays.iter().filter(|d| d.luid == *luid);
+        info.outputs = own().count() as u32;
+        info.drives_primary = own().any(|d| d.primary);
+    }
+}
+
+/// Positions of the adapters in the order in which they are tried.
+fn preference(adapters: &[AdapterInfo], wanted: Option<&str>) -> Vec<usize> {
+    let mut order: Vec<_> = (0..adapters.len()).collect();
+    order.sort_by_key(|i| {
+        let a = &adapters[*i];
+        (
+            wanted != Some(a.name.as_str()),
+            a.is_software,
+            !a.drives_primary,
+        )
+    });
+    order
 }
 
 fn enumerate() -> Result<Vec<(AdapterInfo, IDXGIAdapter1)>> {
     let factory = factory()?;
-    let mut list = Vec::new();
+    let (mut cards, mut adapters) = (Vec::new(), Vec::new());
     for index in 0.. {
         // SAFETY: the factory is valid. An error marks the end of the list.
         let Ok(adapter) = (unsafe { factory.EnumAdapters1(index) }) else {
             break;
         };
-        list.push((describe(index, &adapter)?, adapter));
+        cards.push(describe(index, &adapter)?);
+        adapters.push(adapter);
     }
-    Ok(list)
+    assign_displays(&mut cards, &display_cards());
+    let infos = cards.into_iter().map(|(info, _)| info);
+    Ok(infos.zip(adapters).collect())
 }
 
 /// All adapters, including the software rasteriser.
@@ -134,30 +174,22 @@ impl Gpu {
     ///
     /// Without a preference the adapter that drives the primary monitor is used:
     /// captured frames and the preview then stay on one GPU. On laptops with two
-    /// GPUs this is usually the integrated one.
+    /// GPUs this is usually the integrated one, and games have the other one for
+    /// themselves.
     pub fn open(preferred: Option<&str>) -> Result<Self> {
         let adapters = enumerate()?;
-        let by_name =
-            preferred.and_then(|name| adapters.iter().find(|(info, _)| info.name == name));
-        if by_name.is_none()
-            && let Some(name) = preferred
+        let infos: Vec<_> = adapters.iter().map(|(info, _)| info.clone()).collect();
+        if let Some(name) = preferred
+            && !infos.iter().any(|a| a.name == name)
         {
             tracing::warn!(
                 adapter = name,
                 "preferred graphics adapter not found, using default"
             );
         }
-        let mut order: Vec<&(AdapterInfo, IDXGIAdapter1)> = by_name.into_iter().collect();
-        order.extend(
-            adapters
-                .iter()
-                .filter(|(a, _)| a.drives_primary && !a.is_software),
-        );
-        order.extend(adapters.iter().filter(|(a, _)| !a.is_software));
-        order.extend(adapters.iter().filter(|(a, _)| a.is_software));
-
         let mut last = None;
-        for (info, adapter) in order {
+        for index in preference(&infos, preferred) {
+            let (info, adapter) = &adapters[index];
             match Self::create(info.clone(), adapter) {
                 Ok(gpu) => {
                     tracing::info!(adapter = %info.name, "graphics device opened");
@@ -245,5 +277,105 @@ impl Gpu {
                 err.kind = ErrorKind::DeviceLost;
                 err
             })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use windows::Win32::Graphics::Gdi::{
+        DISPLAY_DEVICE_PRIMARY_DEVICE, DISPLAY_DEVICEW, EnumDisplayDevicesW,
+    };
+    use windows::core::PCWSTR;
+
+    use super::*;
+
+    /// A notebook as DXGI describes it when the driver prefers the fast card for a program,
+    /// although the display is connected to the other one.
+    fn notebook() -> Vec<(AdapterInfo, i64)> {
+        [
+            ("Fast", GpuVendor::Nvidia, 1),
+            ("Integrated", GpuVendor::Intel, 0),
+            ("Software", GpuVendor::Microsoft, 0),
+        ]
+        .into_iter()
+        .zip(10..)
+        .map(|((name, vendor, outputs), luid)| {
+            let info = AdapterInfo {
+                index: luid as u32 - 10,
+                name: name.into(),
+                vendor,
+                dedicated_memory_mb: 0,
+                outputs,
+                drives_primary: outputs > 0,
+                is_software: vendor == GpuVendor::Microsoft,
+                driver: String::new(),
+            };
+            (info, luid)
+        })
+        .collect()
+    }
+
+    fn order(cards: &[(AdapterInfo, i64)], wanted: Option<&str>) -> Vec<String> {
+        let infos: Vec<_> = cards.iter().map(|(info, _)| info.clone()).collect();
+        let name = |i: usize| infos[i].name.clone();
+        preference(&infos, wanted).into_iter().map(name).collect()
+    }
+
+    #[test]
+    fn the_card_that_really_drives_the_main_display_is_automatic() {
+        let mut cards = notebook();
+        let display = |luid, primary| DisplayCard { luid, primary };
+        assign_displays(&mut cards, &[display(10, false), display(11, true)]);
+        let displays: Vec<_> = cards
+            .iter()
+            .map(|(a, _)| (a.outputs, a.drives_primary))
+            .collect();
+        assert_eq!(displays, [(1, false), (1, true), (0, false)]);
+        assert_eq!(order(&cards, None), ["Integrated", "Fast", "Software"]);
+        // The choice of the user has priority.
+        let chosen = order(&cards, Some("Fast"));
+        assert_eq!(chosen, ["Fast", "Integrated", "Software"]);
+        assert_eq!(order(&cards, Some("Gone")), order(&cards, None));
+    }
+
+    #[test]
+    fn dxgi_is_believed_when_windows_names_no_known_card() {
+        // Displays over USB and in remote sessions belong to a card that cannot draw.
+        let unknown = DisplayCard {
+            luid: 99,
+            primary: true,
+        };
+        for displays in [&[][..], &[unknown][..]] {
+            let mut cards = notebook();
+            assign_displays(&mut cards, displays);
+            assert_eq!(cards, notebook());
+            assert_eq!(order(&cards, None), ["Fast", "Integrated", "Software"]);
+        }
+    }
+
+    /// Name of the card with the main display as GDI knows it.
+    fn main_card() -> String {
+        for index in 0.. {
+            let mut device = DISPLAY_DEVICEW {
+                cb: size_of::<DISPLAY_DEVICEW>() as u32,
+                ..Default::default()
+            };
+            // SAFETY: the structure is writable and carries its size.
+            let more = unsafe { EnumDisplayDevicesW(PCWSTR::null(), index, &mut device, 0) };
+            assert!(more.as_bool(), "there is no main display");
+            if device.StateFlags.contains(DISPLAY_DEVICE_PRIMARY_DEVICE) {
+                let text = String::from_utf16_lossy(&device.DeviceString);
+                return text.trim_end_matches('\0').to_owned();
+            }
+        }
+        unreachable!()
+    }
+
+    #[test]
+    #[ignore = "hardware: needs a graphics card with a display"]
+    fn the_automatic_card_is_the_one_of_the_main_display() {
+        let gpu = Gpu::open(None).unwrap();
+        println!("{:#?}", list_adapters().unwrap());
+        assert_eq!(gpu.adapter().name, main_card());
     }
 }

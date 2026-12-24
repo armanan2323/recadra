@@ -2,8 +2,10 @@ import type { AudioCodec } from "../bindings/AudioCodec";
 import type { Container } from "../bindings/Container";
 import type { EncoderOverview } from "../bindings/EncoderOverview";
 import type { EncoderReport } from "../bindings/EncoderReport";
+import type { FrameRate } from "../bindings/FrameRate";
 import type { Profile } from "../bindings/Profile";
 import type { RateControl } from "../bindings/RateControl";
+import type { Size } from "../bindings/Size";
 import type { VideoCodec } from "../bindings/VideoCodec";
 import type { VideoEncoderSettings } from "../bindings/VideoEncoderSettings";
 
@@ -34,8 +36,27 @@ export const CONTAINER_AUDIO: Record<Container, AudioCodec[]> = {
 
 export const hasBitrate = (codec: AudioCodec): boolean => codec === "aac" || codec === "opus";
 
-export const available = (overview: EncoderOverview, codec: VideoCodec): EncoderReport[] =>
-  overview.reports.filter((r) => r.codec === codec && r.state === "available");
+/** The pictures that an encoder gets. */
+export interface Pictures {
+  size: Size;
+  fps: FrameRate;
+}
+
+/**
+ * The encoders that work, in the order in which `rift-encoding` tries them. Those that were
+ * too slow for these pictures in their test, which uses 1280 x 720, come last.
+ */
+export function available(
+  overview: EncoderOverview,
+  codec: VideoCodec,
+  { size, fps }: Pictures,
+): EncoderReport[] {
+  const needed = (size.width * size.height * fps.num) / fps.den / (1280 * 720);
+  const slow = (r: EncoderReport) => Number(r.state === "available" && r.fps < needed);
+  return overview.reports
+    .filter((r) => r.codec === codec && r.state === "available")
+    .sort((a, b) => slow(a) - slow(b));
+}
 
 /** Highest bit rate that an encoder may use, in kbit/s. Nothing for constant quality. */
 export function videoBitrate(rate: RateControl): number | null {
@@ -66,11 +87,15 @@ export const encoderLabel = (id: string, overview: EncoderOverview): string =>
   overview.reports.find((r) => r.id === id)?.name ?? id;
 
 /** Name of the encoder that will be used with these settings. */
-export function encoderName(settings: VideoEncoderSettings, overview: EncoderOverview): string {
+export function encoderName(
+  settings: VideoEncoderSettings,
+  overview: EncoderOverview,
+  pictures: Pictures,
+): string {
   if (settings.encoder !== null) {
     return encoderLabel(settings.encoder, overview);
   }
-  const best = available(overview, settings.codec)[0];
+  const best = available(overview, settings.codec, pictures)[0];
   if (best) return best.name;
   return overview.testing ? "being tested" : "none available";
 }

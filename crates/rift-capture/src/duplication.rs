@@ -32,6 +32,15 @@ pub struct DuplicationInput {
     failures: u32,
 }
 
+/// On laptops with two graphics cards, Windows can report the display on the fast card,
+/// although the other one drives it. Desktop duplication then works with neither of them.
+fn not_offered() -> Error {
+    Error::unsupported(
+        "Windows does not offer desktop duplication for this display on the graphics card in \
+         use. Use Windows Graphics Capture instead.",
+    )
+}
+
 /// Finds the output of the adapter in use that shows the given monitor.
 fn find_output(gpu: &Gpu, monitor: HMONITOR) -> Result<IDXGIOutput1> {
     // SAFETY: valid interfaces. Enumeration stops at the first error.
@@ -46,9 +55,7 @@ fn find_output(gpu: &Gpu, monitor: HMONITOR) -> Result<IDXGIOutput1> {
             }
         }
     }
-    Err(Error::unsupported(
-        "The display is connected to another graphics card. Use the other capture method.",
-    ))
+    Err(not_offered())
 }
 
 impl DuplicationInput {
@@ -75,13 +82,9 @@ impl DuplicationInput {
                 self.duplication = Some(duplication);
                 Ok(())
             }
-            // Laptops with two graphics cards: Windows reports the display on the fast
-            // card, although the other one drives it.
-            Err(e) if e.code() == DXGI_ERROR_UNSUPPORTED => Err(Error::unsupported(
-                "Desktop duplication does not work with the graphics card that Windows chose \
-                 for Rift Studio. Use Windows Graphics Capture for this display.",
-            )
-            .with_detail(e.to_string())),
+            Err(e) if e.code() == DXGI_ERROR_UNSUPPORTED => {
+                Err(not_offered().with_detail(e.to_string()))
+            }
             Err(e) => Err(e).context("The display cannot be captured at the moment."),
         }
     }

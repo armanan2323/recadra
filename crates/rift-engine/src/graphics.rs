@@ -10,11 +10,11 @@ use rift_audio::{InputOrigin, MixInput, Mixer};
 use rift_core::thread::{MediaPriority, sleep_until};
 use rift_core::{Error, FrameRate, Result, Rgba, SceneId, Size, SourceId, Timestamp, now};
 use rift_devices::AudioFlow;
-use rift_encoding::Session;
+use rift_encoding::{EncoderFamily, Session};
 use rift_project::VideoSettings;
 use rift_scenes::{SceneCollection, SourceKind, TransitionKind, TransitionSettings};
 use rift_video::{
-    Gpu, PreviewSurface, Renderer, TextRenderer, Texture, TextureFormat, read_pixels,
+    Gpu, GpuVendor, PreviewSurface, Renderer, TextRenderer, Texture, TextureFormat, read_pixels,
 };
 use serde::Serialize;
 use ts_rs::TS;
@@ -82,6 +82,10 @@ pub enum Command {
 pub struct GraphicsStatus {
     /// Name of the graphics card in use. Empty while there is none.
     pub adapter: String,
+    /// The encoders that this graphics card can have.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub encoders: Option<EncoderFamily>,
     /// Why there is no picture at all.
     pub problem: Option<String>,
     pub canvas: Size,
@@ -665,11 +669,14 @@ impl Graphics {
                 ..Measure::default()
             };
         }
-        status.adapter = self
-            .device
-            .as_ref()
-            .map(|d| d.gpu.adapter().name.clone())
-            .unwrap_or_default();
+        let card = self.device.as_ref().map(|d| d.gpu.adapter());
+        status.adapter = card.map(|a| a.name.clone()).unwrap_or_default();
+        status.encoders = card.and_then(|a| match a.vendor {
+            GpuVendor::Nvidia => Some(EncoderFamily::Nvenc),
+            GpuVendor::Intel => Some(EncoderFamily::Qsv),
+            GpuVendor::Amd => Some(EncoderFamily::Amf),
+            GpuVendor::Microsoft | GpuVendor::Other => None,
+        });
         status.problem = self.problem.as_ref().map(|e| e.message.clone());
         status.sources = self.sources.states();
         status.captures_display = self.sources.uses_display_capture();

@@ -114,6 +114,12 @@ nothing into other programs, so it does not disturb protection against cheating.
 game to "borderless" or "windowed fullscreen". Some games in exclusive fullscreen can only be
 captured as a display.
 
+The recording needs some time of a graphics card. If your notebook has two, leave the graphics
+card and the encoder in the settings on "Automatic": Rift Studio then works on the card that
+drives the display, and the game can have the fast one for itself. With one graphics card,
+limit the frame rate of the game to a value that it always reaches. Otherwise it leaves nothing
+for the recording, which then stutters.
+
 ## Hotkeys
 
 Settings > Hotkeys assigns keys to recording, streaming, muting, scenes and screenshots. A
