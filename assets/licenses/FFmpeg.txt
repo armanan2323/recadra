@@ -27,8 +27,8 @@ folder "ffmpeg", or choose another folder in Settings > Advanced.
 
 Libraries inside
 
-The build contains further libraries under their own licenses, listed in the configuration
-below. Rift Studio uses these three itself:
+The files contain further libraries. "FFmpeg libraries.txt" lists them with their exact
+versions, sources and licenses. Rift Studio uses these three itself:
 
   OpenH264  H.264 encoder       https://github.com/cisco/openh264 (BSD-2-Clause)
   SVT-AV1   AV1 encoder         https://gitlab.com/AOMediaCodec/SVT-AV1 (BSD-3-Clause-Clear
