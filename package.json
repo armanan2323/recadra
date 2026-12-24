@@ -4,6 +4,8 @@
   "version": "0.2.0",
   "type": "module",
   "description": "Desktop recording and live streaming for Windows",
+  "license": "MIT",
+  "repository": "github:armanan2323/rift-studio",
   "engines": { "node": ">=22.18" },
   "scripts": {
     "dev": "vite",

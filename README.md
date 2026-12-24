@@ -1,12 +1,33 @@
 # Rift Studio
 
 Rift Studio records and streams your screen on Windows 11. You arrange displays, windows,
-cameras, pictures, videos, web pages and text in scenes, mix the sound of every source, and
-record the result or send it to a streaming service.
+games, cameras, pictures, videos, web pages and text in scenes, mix the sound of every source,
+and record the result or send it to a streaming service.
+
+![The window of Rift Studio while it records a scene](docs/images/window.png)
 
 The core is written in Rust, the interface in TypeScript with React, in a Tauri 2 window.
 Rift Studio is an independent project. It is not related to OBS Studio and does not load
 OBS plugins.
+
+## Download
+
+Get it from the [latest release](https://github.com/armanan2323/rift-studio/releases/latest):
+
+| File | |
+|---|---|
+| `Rift-Studio-<version>-setup.exe` | Installs for your Windows user, without administrator rights |
+| `Rift-Studio-<version>-portable.zip` | Runs from any folder and keeps its data there |
+
+You need Windows 11 on a 64-bit Intel or AMD processor.
+
+The files are not signed, so Windows warns before the first start. Choose "More info" and "Run
+anyway". To check that your download is complete and unchanged, compare the result of this
+command with `SHA256SUMS.txt` of the release:
+
+```powershell
+Get-FileHash .\Rift-Studio-*
+```
 
 ## What works
 
@@ -21,14 +42,26 @@ OBS plugins.
 - Audio plugins in a WebAssembly sandbox
 - Log, performance counters and a report without private data
 
+There are no accounts, no usage statistics and no uploads. Rift Studio only uses the network when
+you start a stream or add a web page to a scene.
+
+## What to expect
+
+This is an early version. It has many automated tests, but so far it has only been used on one
+notebook with Intel and NVIDIA graphics. AMD encoders, HDR, more than one display and public
+streaming services are not tested. The interface is in English only, and web pages have no sound.
+
 [docs/FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md) lists every feature with its tests.
-[docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) says what does not work.
+[docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) says what does not work. If something else
+goes wrong, [open an issue](https://github.com/armanan2323/rift-studio/issues) and add the text
+from Tools > Diagnostics report.
 
 ## Using it
 
 - [User guide](docs/USER_GUIDE.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Security, privacy and network](docs/SECURITY_AND_PRIVACY.md)
+- [Changes in each version](CHANGELOG.md)
 
 ## Building it
 
@@ -74,6 +107,9 @@ powershell -ExecutionPolicy Bypass -File scripts/package.ps1
 
 ## License
 
-The owner of this project has not chosen a license yet. Until then, nobody else may use the
-source code. The licenses of the components in it are collected by
-`scripts/collect-licenses.mjs`.
+Rift Studio is under the [MIT License](LICENSE).
+
+The packages contain unchanged libraries of [FFmpeg](https://ffmpeg.org) under the LGPL 3 and
+components of other authors. Their licenses are in the folder `licenses` next to the program.
+H.264, HEVC and AAC are covered by patents in some countries. The licenses here do not include
+them.

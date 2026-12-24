@@ -22,8 +22,8 @@ The results are in `target/package`:
 
 | File | Content |
 |---|---|
-| `Rift Studio <version> setup.exe` | Installer for the current Windows user (NSIS) |
-| `Rift Studio <version> portable.zip` | The same program with `portable.txt`, which keeps all data in its folder |
+| `Rift-Studio-<version>-setup.exe` | Installer for the current Windows user (NSIS) |
+| `Rift-Studio-<version>-portable.zip` | The same program with `portable.txt`, which keeps all data in its folder |
 | `SHA256SUMS.txt` | Checksums of both |
 
 `package.ps1` stops if the program contains names of folders on this computer, if it needs the
@@ -60,7 +60,15 @@ Also try these by hand before a release, because they need the desktop or the in
 
 ## Version number
 
-Change it in `Cargo.toml`, `src-tauri/tauri.conf.json` and `package.json`.
+Change it in `Cargo.toml`, `src-tauri/tauri.conf.json` and `package.json`, and describe the
+version in `CHANGELOG.md`.
+
+## Publishing on GitHub
+
+1. Commit everything, and add a tag: `git tag v<version>`. Push `main` and the tag.
+2. Create a release for the tag. Its text comes from `CHANGELOG.md`.
+3. Add the two packages and `SHA256SUMS.txt` from `target/package`, without changing their names.
+4. Compare the checksums that GitHub shows for the files with `SHA256SUMS.txt`.
 
 ## Signing
 
@@ -71,12 +79,10 @@ The Tauri CLI then signs the program, the uninstaller and the installer. This wa
 
 ## Licenses
 
-**Decisions that are still open**
+Rift Studio is under the MIT License (`LICENSE`).
 
-1. *The license of Rift Studio itself.* No license was chosen, because that is up to the owner.
-   Every component allows proprietary and open licenses.
-2. *Patents.* H.264, HEVC and AAC are covered by patents in some countries. The software licenses
-   do not include them. Ask for legal advice before a commercial release.
+H.264, HEVC and AAC are covered by patents in some countries. The software licenses do not
+include them. Ask for legal advice before a commercial release.
 
 **Duties when you publish the packages**
 
@@ -84,10 +90,11 @@ The Tauri CLI then signs the program, the uninstaller and the installer. This wa
   `licenses/FFmpeg.txt` with the source code and the way to replace the files. Keep all of
   them. The links lead to the exact version. If they disappear, you have to offer the
   source code yourself.
-- **Libraries inside of FFmpeg.** The build contains about 50 further libraries under BSD, MIT,
-  LGPL, MPL and similar licenses. Their own notices are not part of the archive from BtbN.
-  For a public release, add them, or build a smaller FFmpeg with only OpenH264, SVT-AV1, Opus,
-  NVENC, Quick Sync and AMF.
+- **Libraries inside of FFmpeg.** The build contains about 80 further libraries and 190 Rust
+  components under BSD, MIT, LGPL, MPL and similar licenses. The archive from BtbN has no notices
+  for them. `scripts/collect-ffmpeg-licenses.mjs` collects them from the exact versions in the
+  build and writes `assets/licenses/FFmpeg libraries.txt`. Run it when `scripts/fetch-ffmpeg.ps1`
+  gets a new version. It stops if there is a library that it does not know.
 - **Rust and npm components.** `scripts/collect-licenses.mjs` writes all texts into the folder
   `licenses`. Five components use MPL 2.0. They are unchanged, and the list links to their
   source code.
@@ -95,6 +102,7 @@ The Tauri CLI then signs the program, the uninstaller and the installer. This wa
   the graphics drivers.
 - **Fonts, icons, pictures.** The interface uses the fonts of Windows. The icons are from Lucide
   (ISC). The logo was drawn for this project.
+- **Rust standard library.** Its notices come from the installed Rust compiler.
 
 FFmpeg builds with `--enable-gpl` or `--enable-nonfree` must not be shipped together with
 Rift Studio, unless Rift Studio itself gets a matching license. Users may choose such a build

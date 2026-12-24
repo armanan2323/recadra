@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "author": "Rift Studio",
   "description": "Changes the volume periodically. An example for plugin developers.",
-  "license": "",
+  "license": "MIT",
   "kind": "audio_filter",
   "module": "tremolo.wasm",
   "permissions": ["log"],

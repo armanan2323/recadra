@@ -5,9 +5,11 @@
 .DESCRIPTION
     The results are in target/package, together with their checksums:
 
-      Rift Studio <version> setup.exe      Installs for the current user, without
+      Rift-Studio-<version>-setup.exe      Installs for the current user, without
                                            administrator rights.
-      Rift Studio <version> portable.zip   Runs from any folder and keeps its data there.
+      Rift-Studio-<version>-portable.zip   Runs from any folder and keeps its data there.
+
+    The names have no blanks, because GitHub replaces them.
 
     Both contain the same program, the FFmpeg libraries from scripts/fetch-ffmpeg.ps1 and
     the licenses of all components. The files are not signed, so Windows warns when they
@@ -76,7 +78,7 @@ if ($text.IndexOf('VCRUNTIME140', [StringComparison]::OrdinalIgnoreCase) -ge 0) 
     throw 'The program needs the Visual C++ runtime, which not every computer has.'
 }
 
-$setup = Join-Path $Out "Rift Studio $Version setup.exe"
+$setup = Join-Path $Out "Rift-Studio-$Version-setup.exe"
 Copy-Item "target\release\bundle\nsis\Rift Studio_${Version}_x64-setup.exe" $setup
 
 $portable = Join-Path $Out 'portable\Rift Studio'
@@ -90,7 +92,7 @@ the Windows user.
 Stream keys are always stored by Windows for the current user. Enter them again on another
 computer.
 '@
-$zip = Join-Path $Out "Rift Studio $Version portable.zip"
+$zip = Join-Path $Out "Rift-Studio-$Version-portable.zip"
 Invoke-Step 'The portable package could not be created.' {
     & "$env:SystemRoot\System32\tar.exe" -a -c -f $zip -C (Split-Path -Parent $portable) 'Rift Studio'
 }

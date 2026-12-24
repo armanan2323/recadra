@@ -69,10 +69,8 @@ was tested and how.
 
 Next steps, the most important first:
 
-1. Choose a license for the project, and add the notices of the libraries inside of FFmpeg
-   (`RELEASE.md`, "Licenses").
-2. Stream to a public service, which needs an account.
-3. Test with several monitors, an HDR display, an AMD graphics card and real games.
-4. Sign the packages.
-5. Sound of web pages in the mixer.
-6. Pass pictures to an encoder on the same graphics card without copying them.
+1. Stream to a public service, which needs an account.
+2. Test with several monitors, an HDR display, an AMD graphics card and real games.
+3. Sign the packages.
+4. Sound of web pages in the mixer.
+5. Pass pictures to an encoder on the same graphics card without copying them.

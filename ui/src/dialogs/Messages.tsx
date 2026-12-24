@@ -223,6 +223,10 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
         Nothing is sent anywhere unless you start a stream. There are no accounts and no usage
         statistics.
       </p>
+      <p className="form-note">
+        Rift Studio is free software under the MIT License. New versions, help and the source
+        code are at github.com/armanan2323/rift-studio.
+      </p>
       {ffmpeg && (
         <p className="form-note">
           Uses FFmpeg {ffmpeg.version} under the {ffmpeg.license}. The licenses of all included

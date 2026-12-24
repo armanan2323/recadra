@@ -93,5 +93,6 @@ scenes and files, so read it before you share it.
 
 ## Reporting a problem
 
-There is no public address for security reports yet. The owner of the project should add one
-here before the first release.
+Open an [issue](https://github.com/armanan2323/rift-studio/issues). Everybody can read it, so leave
+out stream keys and addresses of overlays. If others could abuse the problem, only write which
+part is affected, and ask for a private way to send the details.

@@ -4,6 +4,8 @@ description = "Direct3D 11 compositor, preview surface and frame conversion"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
 publish.workspace = true
 
 [lib]

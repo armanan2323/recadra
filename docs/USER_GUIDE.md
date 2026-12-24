@@ -2,11 +2,14 @@
 
 ## Installing
 
-**Installer.** Start `Rift Studio <version> setup.exe`. It installs for your Windows user and
+Download one of the two packages from the
+[latest release](https://github.com/armanan2323/rift-studio/releases/latest).
+
+**Installer.** Start `Rift-Studio-<version>-setup.exe`. It installs for your Windows user and
 needs no administrator rights. Windows may warn about an unknown publisher, because the file
 is not signed. Choose "More info" and "Run anyway" if you trust where you got it.
 
-**Portable.** Unpack `Rift Studio <version> portable.zip` and start `rift-studio.exe`.
+**Portable.** Unpack `Rift-Studio-<version>-portable.zip` and start `rift-studio.exe`.
 Settings, scenes and logs stay in the folder `portable-data` next to it.
 
 Rift Studio needs Windows 11 (64 bit) and the WebView2 runtime, which is part of Windows 11.

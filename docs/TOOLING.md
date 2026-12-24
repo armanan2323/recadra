@@ -2,7 +2,7 @@
 
 What it takes to build Rift Studio, and what it is made of.
 
-## Added to the computer
+## On the computer
 
 | What | Where | Why |
 |---|---|---|
@@ -11,7 +11,7 @@ What it takes to build Rift Studio, and what it is made of.
 
 Nothing needed administrator rights, and no Windows settings were changed.
 
-## Added to the project folder
+## In the project folder
 
 None of these belong into version control.
 
@@ -49,5 +49,6 @@ TypeScript stays at 6.0 until `typescript-eslint` supports version 7.
 | `scripts/package.ps1` | Installer and portable package |
 | `scripts/check-package.ps1` | Installs the package, tests the installed program, uninstalls it |
 | `scripts/collect-licenses.mjs` | Licenses of all components, fails for unknown licenses |
+| `scripts/collect-ffmpeg-licenses.mjs` | Licenses of the libraries inside FFmpeg, for a new FFmpeg version |
 | `scripts/build-example-plugin.ps1` | Example plugin |
 | `scripts/generate-bindings.ps1` | FFmpeg bindings for a new FFmpeg version |
