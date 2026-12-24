@@ -147,8 +147,13 @@ fn first_place(kind: &SourceKind, canvas: Size) -> Transform {
     match kind {
         SourceKind::Color(_) => transform.stretch_to_canvas(canvas),
         SourceKind::Image(image) if !fits(&image.path, canvas) => transform.fit_to_canvas(canvas),
+        SourceKind::Browser(page)
+            if page.size.width > canvas.width || page.size.height > canvas.height =>
+        {
+            transform.fit_to_canvas(canvas);
+        }
         // Their size is up to the user, so they appear in the middle at full size.
-        SourceKind::Text(_) | SourceKind::Image(_) => {
+        SourceKind::Text(_) | SourceKind::Image(_) | SourceKind::Browser(_) => {
             transform.align = Align::Center;
             transform.position = Vec2::new(canvas.width as f32 / 2.0, canvas.height as f32 / 2.0);
         }

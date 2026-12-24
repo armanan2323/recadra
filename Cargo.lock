@@ -2902,8 +2902,10 @@ dependencies = [
  "rift-video",
  "tempfile",
  "tracing",
+ "webview2-com",
  "windows",
  "windows-core",
+ "windows-numerics",
 ]
 
 [[package]]

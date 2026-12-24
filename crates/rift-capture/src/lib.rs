@@ -4,12 +4,15 @@
 //! output frame and gets the newest picture. Opening an input can take a while, so
 //! the `open` functions may run on another thread.
 
+pub mod browser;
 pub mod camera;
 pub mod duplication;
 pub mod game;
 pub mod image;
 pub mod wgc;
 pub mod window;
+
+use std::path::Path;
 
 use rift_core::Result;
 use rift_scenes::CaptureMethod;
@@ -18,6 +21,7 @@ use rift_video::{Gpu, Picture, Renderer};
 
 pub use rift_core::InputStatus;
 
+pub use browser::BrowserInput;
 pub use camera::CameraInput;
 pub use duplication::DuplicationInput;
 pub use game::GameInput;
@@ -34,6 +38,16 @@ pub trait VideoInput: Send {
     fn poll(&mut self, gpu: &Gpu, renderer: &Renderer) -> Result<Option<Picture>>;
 
     fn status(&self) -> InputStatus;
+
+    /// Takes over new settings while it goes on. Returns false if the input has to be opened
+    /// again for them.
+    fn update(&mut self, _kind: &SourceKind) -> bool {
+        false
+    }
+
+    /// The source is not shown any more, but stays open. The next `poll` means that it is
+    /// shown again.
+    fn hide(&mut self) {}
 }
 
 /// Opens a display with the requested method.
@@ -56,8 +70,12 @@ pub fn open_display(gpu: &Gpu, settings: &DisplaySettings) -> Result<Box<dyn Vid
 }
 
 /// Opens the input for a source, or returns `None` for source types that are not
-/// handled by this crate.
-pub fn open_input(gpu: &Gpu, kind: &SourceKind) -> Option<Result<Box<dyn VideoInput>>> {
+/// handled by this crate. Web pages keep their data in the folder `browser_data`.
+pub fn open_input(
+    gpu: &Gpu,
+    kind: &SourceKind,
+    browser_data: &Path,
+) -> Option<Result<Box<dyn VideoInput>>> {
     fn boxed<T: VideoInput + 'static>(input: Result<T>) -> Result<Box<dyn VideoInput>> {
         input.map(|i| Box::new(i) as Box<dyn VideoInput>)
     }
@@ -66,7 +84,8 @@ pub fn open_input(gpu: &Gpu, kind: &SourceKind) -> Option<Result<Box<dyn VideoIn
         SourceKind::Window(s) => boxed(WindowInput::open(gpu, s)),
         SourceKind::Game(s) => boxed(Ok(GameInput::new(s))),
         SourceKind::Camera(s) => boxed(Ok(CameraInput::open(s))),
-        SourceKind::Image(s) => boxed(ImageInput::open(std::path::Path::new(&s.path))),
+        SourceKind::Image(s) => boxed(ImageInput::open(Path::new(&s.path))),
+        SourceKind::Browser(s) => boxed(BrowserInput::open(gpu, s, browser_data.into())),
         _ => return None,
     })
 }

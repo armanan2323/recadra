@@ -44,6 +44,7 @@ dropping pictures and videos onto the window. Sources at the top of the list lie
 | Game | The program that fills the screen, or one that you choose. See [Games](#games). |
 | Camera | Webcams and capture cards. The camera is only on while the source is visible. |
 | Image, media file | Rift Studio tells you if the file is missing. "Change" chooses its new place. |
+| Browser | A web page, for example an overlay with alerts or chat. See [Web pages](#web-pages). |
 | Text, color | For titles and backgrounds |
 | Microphone, desktop audio | Sound without a picture |
 
@@ -59,6 +60,23 @@ Changes to scenes and sources can be undone with Ctrl+Z, up to 100 steps back.
 
 A source can appear in several scenes. "Show a second time" uses the same source again, so
 changing its settings changes it everywhere. "Duplicate" creates an independent copy.
+
+## Web pages
+
+A browser source shows a web page inside of the scene. Services for alerts, chat or goals
+give you the address of such a page and usually call it overlay or widget. Copy it into the
+field "Address". Treat it like a password, because it often contains a key.
+
+- **Page size** is the size of the window that the page believes to be in. New pages get the
+  size of the canvas, which fits most overlays.
+- **Styles (CSS)** change the look of the page. The first ones hide its background, so that
+  the scene is visible behind it. Delete them to see the page as it is.
+- **Load again when shown** closes the page while its source is hidden, and starts it from the
+  beginning when it is shown. Otherwise the page stays open and goes on.
+- **Load page again** below the settings helps when a page is stuck.
+
+Pages have no sound in Rift Studio and cannot be clicked. If a page cannot be loaded, the Source
+tab says why, and Rift Studio tries it again by itself.
 
 ## Sound
 

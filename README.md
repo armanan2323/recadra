@@ -1,8 +1,8 @@
 # Rift Studio
 
 Rift Studio records and streams your screen on Windows 11. You arrange displays, windows,
-cameras, pictures, videos and text in scenes, mix the sound of every source, and record the
-result or send it to a streaming service.
+cameras, pictures, videos, web pages and text in scenes, mix the sound of every source, and
+record the result or send it to a streaming service.
 
 The core is written in Rust, the interface in TypeScript with React, in a Tauri 2 window.
 Rift Studio is an independent project. It is not related to OBS Studio and does not load
@@ -10,7 +10,8 @@ OBS plugins.
 
 ## What works
 
-- Scenes with displays, windows, fullscreen games, cameras, pictures, videos, text and colors
+- Scenes with displays, windows, fullscreen games, cameras, pictures, videos, web pages, text
+  and colors
 - Position, size, crop, rotation and alignment with the mouse, the keyboard or as numbers
 - Audio mixer with levels, filters, monitoring, sync offset and up to six tracks
 - Recording to MKV, MP4 and MOV with pause, and repair of interrupted files

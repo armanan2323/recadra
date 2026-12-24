@@ -3,6 +3,10 @@ import type { Size } from "./Size";
 
 export type BrowserSettings = { url: string, size: Size, 
 /**
- * Extra styles applied to the page, for example to hide its background.
+ * Extra styles applied to the page, for example to hide its background and scroll bars.
  */
-css: string, reload_when_shown: boolean, };
+css: string, 
+/**
+ * Closes the page while it is hidden. Otherwise it stays open and goes on.
+ */
+reload_when_shown: boolean, };

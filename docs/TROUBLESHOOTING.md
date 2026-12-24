@@ -20,6 +20,16 @@ always stays black.
 others. Also check Windows Settings > Privacy & security > Camera, "Let desktop apps access
 your camera".
 
+**A web page does not appear.** The Source tab says what is wrong. If it says nothing, the page
+may be empty until something happens, like most overlays for alerts. Many services have a
+button that sends a test alert. If the page needs a click or a sign-in, it cannot be used as
+a source.
+
+**A web page has the wrong background.** The styles of the source hide the background color of
+the page. Some pages have a picture or a box on top of it. Add
+`background: transparent !important` for that element, or look for a transparent version of
+the overlay in the settings of the service.
+
 **Other programs show the Rift Studio window as black or not at all.** While a display is
 captured, the window is hidden from captures to avoid an endless picture. Switch this off in
 Settings > General.

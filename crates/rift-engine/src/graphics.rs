@@ -19,6 +19,7 @@ use rift_video::{
 use serde::Serialize;
 use ts_rs::TS;
 
+use crate::engine::EngineOptions;
 use crate::media::MediaControl;
 use crate::outputs::{OutputId, Outputs, PictureFormat};
 use crate::sources::{Context, SourceState, Sources};
@@ -182,11 +183,16 @@ impl Graphics {
         commands: Receiver<Command>,
         shared: Arc<Shared>,
         mixer: Arc<Mixer>,
-        adapter: Option<String>,
-        software: bool,
-        video: VideoSettings,
-        collection: Arc<SceneCollection>,
+        options: EngineOptions,
     ) -> Self {
+        let EngineOptions {
+            video,
+            adapter,
+            software,
+            collection,
+            browser_data,
+            ..
+        } = options;
         Self {
             commands,
             shared,
@@ -211,7 +217,7 @@ impl Graphics {
             scene: collection.current_scene.clone(),
             collection,
             transition: None,
-            sources: Sources::default(),
+            sources: Sources::new(browser_data),
             dirty: true,
             outputs: Outputs::default(),
             screenshots: Vec::new(),

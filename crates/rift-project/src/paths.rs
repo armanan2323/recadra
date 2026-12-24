@@ -97,6 +97,12 @@ impl AppPaths {
         self.local.join("webview")
     }
 
+    /// Cookies and cache of the web pages in browser sources. Apart from the web view of the
+    /// interface, because pages are not trusted.
+    pub fn browser_dir(&self) -> PathBuf {
+        self.local.join("browser")
+    }
+
     pub fn encoder_cache_file(&self) -> PathBuf {
         self.local.join("encoders.json")
     }
@@ -125,6 +131,7 @@ mod tests {
             paths.logs_dir(),
             paths.plugins_dir(),
             paths.webview_dir(),
+            paths.browser_dir(),
         ] {
             assert!(p.starts_with(r"D:\data"));
         }

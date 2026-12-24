@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { load } from "../state/app";
 import { sampleSnapshot } from "../test/sample";
+import { pageAddress } from "./address";
 import { exampleName } from "./filename";
 import { FADER_TOP_DB, SILENT_DB, faderPosition, faderVolume } from "./fader";
 import { bytes, count, dateTime, decibels, duration, fileName, fps, kbps, roughTime } from "./format";
@@ -26,6 +27,24 @@ describe("texts", () => {
     expect(fileName("D:\\Videos\\a b.mkv")).toBe("a b.mkv");
     expect(decibels(SILENT_DB)).toBe("Off");
     expect(decibels(-6)).toBe("−6.0 dB");
+  });
+});
+
+describe("addresses of pages", () => {
+  it("completes what the user has typed", () => {
+    expect(pageAddress(" https://example.com/overlay?key=1#a ")).toBe("https://example.com/overlay?key=1#a");
+    expect(pageAddress("HTTP://example.com")).toBe("http://example.com");
+    expect(pageAddress("example.com/a?next=http://a.b")).toBe("https://example.com/a?next=http://a.b");
+    expect(pageAddress("example.com:8443/alerts")).toBe("https://example.com:8443/alerts");
+    expect(pageAddress("localhost:3000")).toBe("http://localhost:3000");
+    expect(pageAddress("192.168.1.20/clock")).toBe("http://192.168.1.20/clock");
+  });
+
+  it("refuses everything that is not a web page", () => {
+    for (const text of ["", "  ", "C:\\overlay.html", "c:/overlay.html", "file:///C:/overlay.html"])
+      expect(pageAddress(text)).toBeNull();
+    for (const text of ["javascript:alert(1)", "about:blank", "mailto:a@b.c", "two words", "https://"])
+      expect(pageAddress(text)).toBeNull();
   });
 });
 

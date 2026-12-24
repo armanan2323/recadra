@@ -85,7 +85,7 @@ export const SOURCE_TYPES: Record<SourceTypeId, SourceTypeInfo> = {
   },
   browser: {
     label: "Browser",
-    description: "A web page. Not available in this version.",
+    description: "A web page, for example an overlay with alerts or chat.",
     icon: Globe,
     video: true,
     audio: false,
@@ -114,6 +114,7 @@ export const ADDABLE: SourceTypeId[] = [
   "camera",
   "image",
   "media",
+  "browser",
   "text",
   "color",
   "audio_input",

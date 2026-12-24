@@ -1,6 +1,6 @@
 [package]
 name = "rift-capture"
-description = "Display, window, game, camera and image inputs"
+description = "Display, window, game, camera, image and web page inputs"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -17,8 +17,10 @@ rift-video.workspace = true
 image.workspace = true
 parking_lot.workspace = true
 tracing.workspace = true
+webview2-com.workspace = true
 windows.workspace = true
 windows-core.workspace = true
+windows-numerics.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true

@@ -290,6 +290,7 @@ impl Studio {
             software,
             collection: collection.clone(),
             plugins: plugins.factory(),
+            browser_data: store.paths().browser_dir(),
         })?);
         engine.set_monitor(monitor_target(&settings));
 
