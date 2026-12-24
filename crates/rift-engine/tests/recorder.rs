@@ -5,6 +5,7 @@ mod common;
 
 use std::path::Path;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use common::{setup, temp, wait_for};
@@ -211,6 +212,25 @@ fn a_recording_goes_through_all_states() {
         }
         other => panic!("{other:?}"),
     }
+}
+
+#[test]
+fn finishing_includes_the_report_about_the_end() {
+    let (dir, _) = temp("");
+    let engine = engine();
+    let reported = Arc::new(AtomicBool::new(false));
+    let done = reported.clone();
+    let recorder = Recorder::new(engine.clone(), move |event| {
+        if let RecordingEvent::Ended { .. } = event {
+            // Here, the application saves that the recording is complete.
+            std::thread::sleep(Duration::from_millis(300));
+            done.store(true, Ordering::Release);
+        }
+    });
+    recorder.start(&request(dir.path(), |_| {})).unwrap();
+    // The program ends right after this.
+    assert!(recorder.finish(Duration::from_secs(20)));
+    assert!(reported.load(Ordering::Acquire), "the end is not known yet");
 }
 
 #[test]

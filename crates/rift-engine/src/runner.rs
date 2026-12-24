@@ -1,7 +1,7 @@
 //! Runs one output at a time from opening it until everything was written.
 
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use parking_lot::Mutex;
@@ -35,6 +35,24 @@ pub struct Runner<T> {
     /// For messages, such as "recording".
     name: &'static str,
     slot: Mutex<Slot<T>>,
+    /// Outputs that have ended while `ended` still runs for them.
+    reporting: AtomicUsize,
+}
+
+/// Counts one of them until it is dropped, also if `ended` panics.
+struct Reporting<'a>(&'a AtomicUsize);
+
+impl<'a> Reporting<'a> {
+    fn new(count: &'a AtomicUsize) -> Self {
+        count.fetch_add(1, Ordering::AcqRel);
+        Self(count)
+    }
+}
+
+impl Drop for Reporting<'_> {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::AcqRel);
+    }
 }
 
 impl<T: Send + Sync + 'static> Runner<T> {
@@ -42,6 +60,7 @@ impl<T: Send + Sync + 'static> Runner<T> {
         Arc::new(Self {
             name,
             slot: Mutex::new(Slot::Idle),
+            reporting: AtomicUsize::new(0),
         })
     }
 
@@ -93,6 +112,8 @@ impl<T: Send + Sync + 'static> Runner<T> {
         let status = running.output.status();
         let data = running.data.clone();
         drop(running);
+        // Starts before the slot is free, so that `finish` cannot miss it.
+        let _reporting = Reporting::new(&self.reporting);
         // The value is dropped after the lock was released.
         let last = std::mem::replace(&mut *self.slot.lock(), Slot::Idle);
         drop(last);
@@ -128,12 +149,12 @@ impl<T: Send + Sync + 'static> Runner<T> {
         Ok(())
     }
 
-    /// Ends a running output and waits until everything was written. Returns false when
-    /// that takes longer than `timeout`.
+    /// Ends a running output and waits until everything was written and `ended` has returned.
+    /// Returns false when that takes longer than `timeout`.
     pub fn finish(&self, timeout: Duration) -> bool {
         let start = Instant::now();
-        while !self.is_idle() {
-            // Fails while the output is still starting.
+        while !self.is_idle() || self.reporting.load(Ordering::Acquire) > 0 {
+            // Fails while the output is still starting, and when only the report is missing.
             let _ = self.stop();
             if start.elapsed() > timeout {
                 return false;
