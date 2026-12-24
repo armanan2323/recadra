@@ -2846,7 +2846,7 @@ dependencies = [
 
 [[package]]
 name = "rift-app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "crossbeam-channel",
  "image",
@@ -2875,7 +2875,7 @@ dependencies = [
 
 [[package]]
 name = "rift-audio"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "crossbeam-channel",
  "nnnoiseless",
@@ -2892,7 +2892,7 @@ dependencies = [
 
 [[package]]
 name = "rift-capture"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "image",
  "parking_lot 0.13.0",
@@ -2910,7 +2910,7 @@ dependencies = [
 
 [[package]]
 name = "rift-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "parking_lot 0.13.0",
  "proptest",
@@ -2925,7 +2925,7 @@ dependencies = [
 
 [[package]]
 name = "rift-devices"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "rift-core",
  "rift-scenes",
@@ -2938,7 +2938,7 @@ dependencies = [
 
 [[package]]
 name = "rift-diagnostics"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "parking_lot 0.13.0",
  "rift-core",
@@ -2953,7 +2953,7 @@ dependencies = [
 
 [[package]]
 name = "rift-encoding"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "crossbeam-channel",
  "parking_lot 0.13.0",
@@ -2971,7 +2971,7 @@ dependencies = [
 
 [[package]]
 name = "rift-engine"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "crossbeam-channel",
  "image",
@@ -2995,7 +2995,7 @@ dependencies = [
 
 [[package]]
 name = "rift-ffmpeg"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libloading",
  "parking_lot 0.13.0",
@@ -3008,7 +3008,7 @@ dependencies = [
 
 [[package]]
 name = "rift-hotkeys"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "crossbeam-channel",
  "proptest",
@@ -3022,7 +3022,7 @@ dependencies = [
 
 [[package]]
 name = "rift-plugins"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bytemuck",
  "parking_lot 0.13.0",
@@ -3040,7 +3040,7 @@ dependencies = [
 
 [[package]]
 name = "rift-project"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "proptest",
  "rift-core",
@@ -3056,7 +3056,7 @@ dependencies = [
 
 [[package]]
 name = "rift-scenes"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "proptest",
  "rift-core",
@@ -3067,7 +3067,7 @@ dependencies = [
 
 [[package]]
 name = "rift-streaming"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "crossbeam-channel",
  "parking_lot 0.13.0",
@@ -3091,7 +3091,7 @@ dependencies = [
 
 [[package]]
 name = "rift-studio"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "parking_lot 0.13.0",
  "rfd",
@@ -3114,7 +3114,7 @@ dependencies = [
 
 [[package]]
 name = "rift-video"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "rift-core",
  "rift-devices",

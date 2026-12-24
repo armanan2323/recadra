@@ -1,6 +1,6 @@
 # Known limitations
 
-Status of version 0.1.0. Everything here is known and explained in the program where it
+Status of version 0.2.0. Everything here is known and explained in the program where it
 matters.
 
 ## Not included
