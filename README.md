@@ -1,14 +1,31 @@
 # Rift Studio
 
+**English** | [Русский](README.ru.md)
+
 Rift Studio records and streams your screen on Windows 11. You arrange displays, windows,
 games, cameras, pictures, videos, web pages and text in scenes, mix the sound of every source,
 and record the result or send it to a streaming service.
 
-![The window of Rift Studio while it records a scene](docs/images/window.png)
+![Rift Studio changes scenes, moves a title and records](docs/images/demo.webp)
 
 The core is written in Rust, the interface in TypeScript with React, in a Tauri 2 window.
 Rift Studio is an independent project. It is not related to OBS Studio and does not load
 OBS plugins.
+
+## Games on notebooks with two graphics cards
+
+Many gaming notebooks have two graphics cards: a slow one that drives the display, and a fast one
+for games. Rift Studio composes and encodes the recording on the card that drives the display, so
+the game can have the fast one for itself. This was measured on a notebook with Intel Iris Xe and
+NVIDIA RTX 3050. A test program took the place of a game and filled the NVIDIA card completely:
+
+| Recording on | Frame rate of the test program | Repeated pictures in the recording |
+|---|---|---|
+| Not recording | 100 | |
+| Intel (chosen automatically) | 100 | 2 to 4 % |
+| NVIDIA | 90 | 83 % |
+
+Real games were not measured yet. [docs/CAPABILITIES.md](docs/CAPABILITIES.md) has all results.
 
 ## Download
 
@@ -53,8 +70,9 @@ streaming services are not tested. The interface is in English only, and web pag
 
 [docs/FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md) lists every feature with its tests.
 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) says what does not work. If something else
-goes wrong, [open an issue](https://github.com/armanan2323/rift-studio/issues) and add the text
-from Tools > Diagnostics report.
+goes wrong, [open an issue](https://github.com/armanan2323/rift-studio/issues/new/choose) and add
+the text from Tools > Diagnostics report. Questions and ideas are welcome in the
+[discussions](https://github.com/armanan2323/rift-studio/discussions).
 
 ## Using it
 

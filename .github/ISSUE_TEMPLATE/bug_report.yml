@@ -1,0 +1,56 @@
+name: Something does not work
+description: Report a problem with recording, streaming, sources, sound or the window
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can write in English or Russian. Можно писать по-русски.
+
+        Everybody can read this page. Leave out stream keys and private addresses of overlays.
+        [Troubleshooting](https://github.com/armanan2323/rift-studio/blob/main/docs/TROUBLESHOOTING.md)
+        has answers to common problems.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens?
+      description: What did you do, what did you expect, and what happened? Pictures help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be repeated?
+      placeholder: |
+        1. Add a window as a source
+        2. Start a recording
+        3. ...
+  - type: input
+    id: version
+    attributes:
+      label: Version of Rift Studio
+      description: Help > About shows it.
+      placeholder: 0.2.0
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - Installer
+        - Portable
+        - Built from the source code
+  - type: input
+    id: graphics
+    attributes:
+      label: Graphics cards
+      placeholder: Intel Iris Xe and NVIDIA GeForce RTX 3050
+  - type: textarea
+    id: report
+    attributes:
+      label: Diagnostics report
+      description: >-
+        Copy the text from Tools > Diagnostics report. It contains no stream keys and not the name
+        of your user folder. Read it before you send it.
+      render: text
