@@ -1,0 +1,42 @@
+[package]
+name = "recadra-app"
+description = "State and commands of the application, without its window"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+image.workspace = true
+recadra-audio.workspace = true
+recadra-capture.workspace = true
+recadra-core.workspace = true
+recadra-devices.workspace = true
+recadra-diagnostics.workspace = true
+recadra-encoding.workspace = true
+recadra-engine.workspace = true
+recadra-ffmpeg.workspace = true
+recadra-hotkeys.workspace = true
+recadra-plugins.workspace = true
+recadra-project.workspace = true
+recadra-scenes.workspace = true
+recadra-streaming.workspace = true
+recadra-video.workspace = true
+crossbeam-channel.workspace = true
+parking_lot.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+ts-rs.workspace = true
+windows.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

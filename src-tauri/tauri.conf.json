@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Rift Studio",
-  "version": "0.2.0",
-  "identifier": "dev.riftstudio.desktop",
+  "productName": "Recadra",
+  "version": "0.3.0",
+  "identifier": "dev.recadra.desktop",
   "build": {
     "frontendDist": "../ui/dist",
     "devUrl": "http://localhost:5173",
@@ -19,8 +19,8 @@
     "active": true,
     "targets": ["nsis"],
     "useLocalToolsDir": true,
-    "publisher": "Rift Studio",
-    "homepage": "https://github.com/armanan2323/rift-studio",
+    "publisher": "Recadra",
+    "homepage": "https://github.com/armanan2323/recadra",
     "copyright": "Copyright (c) 2026 Arman (armanan2323)",
     "license": "MIT",
     "category": "Video",

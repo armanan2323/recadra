@@ -37,7 +37,7 @@ export function sampleSnapshot(): Snapshot {
         version: "9.1",
         license: "LGPL version 3 or later",
         gpl: false,
-        directory: "C:\\Rift Studio\\ffmpeg",
+        directory: "C:\\Recadra\\ffmpeg",
         configuration: "",
       },
       ffmpeg_problem: null,

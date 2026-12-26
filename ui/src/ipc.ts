@@ -1,14 +1,14 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import type { AppEvent } from "./bindings/AppEvent";
 import type { ErrorKind } from "./bindings/ErrorKind";
-import type { RiftError } from "./bindings/RiftError";
+import type { RecadraError } from "./bindings/RecadraError";
 
 /** A command failed. The message is written for the user. */
 export class CommandError extends Error {
   readonly kind: ErrorKind;
   readonly detail: string | null;
 
-  constructor(error: RiftError) {
+  constructor(error: RecadraError) {
     super(error.message);
     this.name = "CommandError";
     this.kind = error.kind;
@@ -16,7 +16,7 @@ export class CommandError extends Error {
   }
 }
 
-function isRiftError(value: unknown): value is RiftError {
+function isRecadraError(value: unknown): value is RecadraError {
   return typeof value === "object" && value !== null && "message" in value && "kind" in value;
 }
 
@@ -25,10 +25,10 @@ export async function call<T>(command: string, args: Record<string, unknown>): P
   try {
     return await invoke<T>("call", { command, arguments: args });
   } catch (error) {
-    if (isRiftError(error)) throw new CommandError(error);
+    if (isRecadraError(error)) throw new CommandError(error);
     throw new CommandError({
       kind: "internal",
-      message: "Rift Studio did not respond.",
+      message: "Recadra did not respond.",
       detail: `${command}: ${String(error)}`,
     });
   }

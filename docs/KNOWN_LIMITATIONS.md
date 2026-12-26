@@ -1,12 +1,12 @@
 # Known limitations
 
-Status of version 0.2.0. Everything here is known and explained in the program where it
+Status of version 0.3.0. Everything here is known and explained in the program where it
 matters.
 
 ## Not included
 
 - **OBS plugins.** They are native programs and are not supported.
-- **AMD encoders.** Rift Studio looks for them and tests them, but no AMD graphics card was
+- **AMD encoders.** Recadra looks for them and tests them, but no AMD graphics card was
   available. They count as untested.
 - **NDI, virtual camera, replay buffer, studio mode, several streams at once, remote control.**
   They were not part of the plan for this version.
@@ -24,7 +24,7 @@ matters.
 
 - **Desktop Duplication** fails when Windows assigns a display to the other graphics card of a
   notebook. "Automatic" uses Windows Graphics Capture first and is not affected.
-- **Games in exclusive fullscreen** may not be found, because Rift Studio puts no code into
+- **Games in exclusive fullscreen** may not be found, because Recadra puts no code into
   games. Borderless and windowed fullscreen work.
 - **Minimized windows** deliver no new pictures. Protected content stays black.
 - HDR content is captured with the standard range of colors.
@@ -49,7 +49,7 @@ matters.
 - The included FFmpeg contains no x264 and no x265, because their license (GPL) does not allow
   that in a program under other terms. Software encoding uses OpenH264, the encoder of Windows
   and SVT-AV1. At the same bit rate, x264 looks better than the first two.
-- **HEVC has no software encoder.** Without a suitable graphics card, Rift Studio uses H.264.
+- **HEVC has no software encoder.** Without a suitable graphics card, Recadra uses H.264.
 - **AV1 in software** reaches about 46 frames per second at 1080p on the development computer,
   too slow for 60. AV1 on graphics cards needs newer models than the one tested here.
 - OpenH264 and the Windows encoder have no speed presets. The Windows encoder follows the bit
@@ -59,7 +59,7 @@ matters.
 - Recording and stream are encoded separately, even with the same settings.
 - Recording is never free. How much it costs depends on the size, the frame rate and the
   encoder. [CAPABILITIES.md](CAPABILITIES.md) has measurements.
-- **A game that fills the graphics card on which Rift Studio works** makes the recording
+- **A game that fills the graphics card on which Recadra works** makes the recording
   stutter, because the recording has no priority. That happens on computers with one graphics
   card if the game has no frame limit. On notebooks with two cards, "Automatic" uses the one
   that drives the display, and the game usually runs on the other.
@@ -95,6 +95,6 @@ matters.
 - With several copies of the portable version, stream keys belong to the Windows user and are
   not copied to another computer.
 - While other programs change passwords in the Windows Credential Manager at the same moment,
-  Windows sometimes loses a change. Rift Studio checks and repeats it.
+  Windows sometimes loses a change. Recadra checks and repeats it.
 - Plugins can only be audio filters. They run in an interpreter, which limits how much they can
   compute. There is no catalog of plugins.

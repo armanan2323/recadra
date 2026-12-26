@@ -1,4 +1,4 @@
-Rift Studio uses FFmpeg to encode, decode, store and send video and sound.
+Recadra uses FFmpeg to encode, decode, store and send video and sound.
 
 FFmpeg is free software under the GNU Lesser General Public License, version 3
 (LGPL-3.0.txt), which adds permissions to the GNU General Public License, version 3
@@ -21,14 +21,14 @@ Source code
 
 Replacing FFmpeg
 
-Rift Studio loads these libraries when it starts and contains no part of them. You may
+Recadra loads these libraries when it starts and contains no part of them. You may
 replace them with your own build of FFmpeg 9 with shared libraries: put its files in the
 folder "ffmpeg", or choose another folder in Settings > Advanced.
 
 Libraries inside
 
 The files contain further libraries. "FFmpeg libraries.txt" lists them with their exact
-versions, sources and licenses. Rift Studio uses these three itself:
+versions, sources and licenses. Recadra uses these three itself:
 
   OpenH264  H.264 encoder       https://github.com/cisco/openh264 (BSD-2-Clause)
   SVT-AV1   AV1 encoder         https://gitlab.com/AOMediaCodec/SVT-AV1 (BSD-3-Clause-Clear

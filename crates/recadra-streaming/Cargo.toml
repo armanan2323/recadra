@@ -1,0 +1,37 @@
+[package]
+name = "recadra-streaming"
+description = "Live streaming over RTMP and RTMPS with reconnection, and storage of stream keys"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+recadra-core.workspace = true
+recadra-diagnostics.workspace = true
+recadra-encoding.workspace = true
+recadra-engine.workspace = true
+recadra-ffmpeg.workspace = true
+recadra-project.workspace = true
+parking_lot.workspace = true
+serde.workspace = true
+tracing.workspace = true
+ts-rs.workspace = true
+url.workspace = true
+windows.workspace = true
+
+[dev-dependencies]
+recadra-audio.workspace = true
+recadra-scenes.workspace = true
+crossbeam-channel.workspace = true
+rcgen = "0.14.12"
+rustls = { version = "0.23.41", default-features = false, features = ["ring", "std", "tls12"] }
+tempfile.workspace = true
+
+[lints]
+workspace = true

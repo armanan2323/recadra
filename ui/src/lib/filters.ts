@@ -51,7 +51,7 @@ const db = (key: string, label: string, min: number, max: number): FilterParam =
   unit: "dB",
 });
 
-/** Limits are those of `crates/rift-scenes/src/filter.rs`. */
+/** Limits are those of `crates/recadra-scenes/src/filter.rs`. */
 export const FILTERS: Record<BuiltInFilter, FilterInfo> = {
   chroma_key: {
     label: "Chroma key",

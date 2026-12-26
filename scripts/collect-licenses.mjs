@@ -1,5 +1,5 @@
 /**
- * Writes the licenses of everything that is part of the program into a folder: Rift Studio
+ * Writes the licenses of everything that is part of the program into a folder: Recadra
  * itself, the Rust components, the packages of the user interface and FFmpeg. It fails if a
  * component has a license that is not in the list of licenses.mjs, so that nobody adds one
  * without noticing.
@@ -21,7 +21,7 @@ function rustComponents() {
   const meta = JSON.parse(execFileSync("cargo", options, { cwd: ROOT, maxBuffer: 1 << 28 }));
   const packages = new Map(meta.packages.map((p) => [p.id, p]));
   const nodes = new Map(meta.resolve.nodes.map((n) => [n.id, n]));
-  const waiting = [meta.packages.find((p) => p.name === "rift-studio").id];
+  const waiting = [meta.packages.find((p) => p.name === "recadra").id];
   const seen = new Set();
   while (waiting.length > 0) {
     const id = waiting.pop();
@@ -72,8 +72,8 @@ const save = (name, text) => writeFileSync(join(out, name), text.replaceAll("\n"
 
 const rust = rustComponents();
 const packages = interfaceComponents();
-save("Rust components.txt", documentOf(`Components of Rift Studio ${version} that are written in Rust`, rust));
-save("Interface components.txt", documentOf(`Components of the user interface of Rift Studio ${version}`, packages));
+save("Rust components.txt", documentOf(`Components of Recadra ${version} that are written in Rust`, rust));
+save("Interface components.txt", documentOf(`Components of the user interface of Recadra ${version}`, packages));
 
 const ffmpeg = join(ROOT, "third_party", "ffmpeg");
 if (!existsSync(join(ffmpeg, "LICENSE.txt"))) throw new Error("Run scripts/fetch-ffmpeg.ps1 first.");
@@ -91,12 +91,12 @@ if (!notice.includes(tag) || !libraries.includes(tag)) {
 save("FFmpeg libraries.txt", libraries);
 save("FFmpeg.txt", `${notice.trimEnd()}\n\nConfiguration of the build\n\n${configuration.replaceAll("\r\n", "\n").trim()}\n`);
 copyFileSync(join(ROOT, "assets", "licenses", "WebView2.txt"), join(out, "WebView2.txt"));
-save("Rift Studio.txt", text("LICENSE"));
+save("Recadra.txt", text("LICENSE"));
 const compiler = execFileSync("rustc", ["--print", "sysroot"], { cwd: ROOT, encoding: "utf8" }).trim();
 copyFileSync(join(compiler, "share", "doc", "rust", "COPYRIGHT-library.html"), join(out, "Rust standard library.html"));
 save(
   "README.txt",
-  `Rift Studio ${version} is under the license in "Rift Studio.txt". It contains components of
+  `Recadra ${version} is under the license in "Recadra.txt". It contains components of
 other authors:
 
 Rust components.txt         ${rust.length} components with their licenses

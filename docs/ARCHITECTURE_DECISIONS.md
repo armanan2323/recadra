@@ -57,20 +57,20 @@ frames into a `<canvas>` (costs CPU time and adds latency).
 
 ## ADR-004: FFmpeg libraries, LGPL build, loaded at run time
 
-FFmpeg provides encoding, muxing, decoding and RTMP. Rift Studio uses a pinned
+FFmpeg provides encoding, muxing, decoding and RTMP. Recadra uses a pinned
 **LGPL** shared build (FFmpeg 9.1, from the BtbN builds linked by ffmpeg.org). It is
 verified by SHA-256 in `scripts/fetch-ffmpeg.ps1`. The DLLs are loaded at run time:
 
 - the application starts without them and can explain what is missing,
 - users can replace them, as the LGPL requires,
-- building Rift Studio needs no FFmpeg development files.
+- building Recadra needs no FFmpeg development files.
 
 Bindings are generated with bindgen for this major version and committed. A
 different major version is refused at load time, because structure layouts differ.
 
 GPL encoders such as x264 and x265 are not available in this build. Software
 encoding uses the Microsoft H.264 encoder included in Windows, OpenH264 and
-SVT-AV1. A user may point Rift Studio to their own FFmpeg build instead.
+SVT-AV1. A user may point Recadra to their own FFmpeg build instead.
 
 Rejected: running `ffmpeg.exe` as a child process (no access to per-packet timing,
 fragile error handling, raw video through pipes).
@@ -137,7 +137,7 @@ supported.
 
 ## ADR-012: The application without its window
 
-`rift-app` contains the whole application as one type, `Studio`. It knows nothing about Tauri.
+`recadra-app` contains the whole application as one type, `Studio`. It knows nothing about Tauri.
 The window, dialogs and the credential store are given to it from outside. Tests use the
 application through the same commands as the interface, without a web view.
 
@@ -228,7 +228,7 @@ A page that stands still causes no frames and almost no work.
   of the browser process could bring it into the mixer. That was not tried.
 
 Rejected: a copy of Chromium in the package, such as CEF (more than 100 MB, and every security
-update would need a new version of Rift Studio), capturing a real browser window (visible, without
+update would need a new version of Recadra), capturing a real browser window (visible, without
 transparency, stops when it is minimized), screenshots through WebView2 (encoded as PNG, far
 too slow), and local files as pages (they could load other files of the computer).
 
@@ -247,3 +247,21 @@ driver (32.0.101.6790) ended the whole program when the eleventh encoder for H.2
 hardware test repeats this with more encoders.
 
 Rejected: only keeping the driver loaded, because opening still took 1.5 s.
+
+## ADR-019: From Rift Studio to Recadra
+
+Up to version 0.2.0 the name was Rift Studio, which a music program for Windows has as well. The
+name was also part of the data folder, the stream keys, the files and the interface of plugins.
+
+- **Copy instead of move.** The old program may still be installed. A mark in the new folder shows
+  that a copy was interrupted, and the next start repeats it. Data that Recadra has stored itself is
+  never replaced.
+- **Stream keys once per profile.** A profile that was saved under the old name is the sign that its
+  key has to be copied. It is saved again right after that. A key that is deleted later therefore
+  does not come back, and portable copies need no other way.
+- **Files keep their versions.** Only the name in them has changed. Both names are read, the new
+  one is written.
+- **Plugins get a new version of their interface.** Its functions carried the old name, too. Only
+  the example was known to use them, so there is no second set of names.
+
+Rejected: keeping the old names inside, because they would have to be explained forever.

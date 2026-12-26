@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-    Downloads the pinned LGPL FFmpeg shared build used by Rift Studio.
+    Downloads the pinned LGPL FFmpeg shared build used by Recadra.
 
 .DESCRIPTION
-    Rift Studio loads FFmpeg at run time from DLLs. This script places a known
+    Recadra loads FFmpeg at run time from DLLs. This script places a known
     LGPL build in third_party/ffmpeg. The archive is verified against a pinned
     SHA-256 before anything is extracted, and nothing outside the repository is
     modified. No administrator rights are needed.
@@ -32,7 +32,7 @@ $Url     = "https://github.com/BtbN/FFmpeg-Builds/releases/download/$Tag/$Archiv
 $Root    = Split-Path -Parent $PSScriptRoot
 $Target  = Join-Path $Root 'third_party\ffmpeg'
 $Work    = Join-Path $Root 'target\ffmpeg-download'
-$Stamp   = Join-Path $Target 'RIFT_PIN.txt'
+$Stamp   = Join-Path $Target 'RECADRA_PIN.txt'
 
 if ((Test-Path -LiteralPath $Stamp) -and -not $Force) {
     if ((Get-Content -LiteralPath $Stamp -Raw).Trim() -eq $Sha256) {

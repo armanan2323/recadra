@@ -1,4 +1,4 @@
-//! Example of an audio plugin for Rift Studio.
+//! Example of an audio plugin for Recadra.
 //!
 //! It changes the volume periodically. The functions below are the complete interface,
 //! which is described in `docs/PLUGINS.md`.
@@ -24,7 +24,7 @@ struct State {
 
 struct Shared(UnsafeCell<State>);
 
-// SAFETY: a plugin has only one thread, and Rift Studio calls one function at a time.
+// SAFETY: a plugin has only one thread, and Recadra calls one function at a time.
 unsafe impl Sync for Shared {}
 
 static STATE: Shared = Shared(UnsafeCell::new(State {
@@ -42,20 +42,20 @@ fn state() -> &'static mut State {
     unsafe { &mut *STATE.0.get() }
 }
 
-#[link(wasm_import_module = "rift")]
+#[link(wasm_import_module = "recadra")]
 unsafe extern "C" {
     safe fn log(pointer: *const u8, len: usize);
 }
 
 /// The version of the interface this plugin was written for.
 #[unsafe(no_mangle)]
-pub extern "C" fn rift_api_version() -> i32 {
-    1
+pub extern "C" fn recadra_api_version() -> i32 {
+    2
 }
 
 /// Called once before anything else. Returns 0 when the format is supported.
 #[unsafe(no_mangle)]
-pub extern "C" fn rift_init(sample_rate: f32, channels: i32, max_frames: i32) -> i32 {
+pub extern "C" fn recadra_init(sample_rate: f32, channels: i32, max_frames: i32) -> i32 {
     if !(1..=MAX_CHANNELS as i32).contains(&channels) || max_frames > MAX_FRAMES as i32 {
         return 1;
     }
@@ -67,15 +67,15 @@ pub extern "C" fn rift_init(sample_rate: f32, channels: i32, max_frames: i32) ->
     0
 }
 
-/// Where Rift Studio puts the samples of a channel and reads them again.
+/// Where Recadra puts the samples of a channel and reads them again.
 #[unsafe(no_mangle)]
-pub extern "C" fn rift_buffer(channel: i32) -> *mut f32 {
+pub extern "C" fn recadra_buffer(channel: i32) -> *mut f32 {
     state().buffers[channel as usize].as_mut_ptr()
 }
 
 /// Changes a setting. The index is its position in `plugin.json`.
 #[unsafe(no_mangle)]
-pub extern "C" fn rift_set_param(index: i32, value: f32) {
+pub extern "C" fn recadra_set_param(index: i32, value: f32) {
     match index {
         0 => state().rate = value,
         1 => state().depth = value,
@@ -85,7 +85,7 @@ pub extern "C" fn rift_set_param(index: i32, value: f32) {
 
 /// Changes the samples in the buffers.
 #[unsafe(no_mangle)]
-pub extern "C" fn rift_process(frames: i32) {
+pub extern "C" fn recadra_process(frames: i32) {
     let state = state();
     let step = state.rate / state.sample_rate;
     for i in 0..(frames as usize).min(MAX_FRAMES) {
@@ -109,6 +109,6 @@ pub extern "C" fn rift_process(frames: i32) {
 
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
-    // Stops the plugin. Rift Studio then switches it off and explains it to the user.
+    // Stops the plugin. Recadra then switches it off and explains it to the user.
     core::arch::wasm32::unreachable()
 }

@@ -9,18 +9,18 @@ one display with 1920x1080 at 144 Hz that belongs to the Intel graphics.
 | Method | Used for | Pointer | Closing and new sizes | Limits |
 |---|---|---|---|---|
 | Windows Graphics Capture | Displays (first choice), windows, games | Optional | Noticed | Minimized windows deliver nothing |
-| Desktop Duplication | Displays, if chosen or if the first method fails | Drawn by Rift Studio | Noticed | Only on the graphics card that Windows assigned to the display |
+| Desktop Duplication | Displays, if chosen or if the first method fails | Drawn by Recadra | Noticed | Only on the graphics card that Windows assigned to the display |
 | Media Foundation | Cameras | | Noticed | One program at a time for many cameras |
 | WASAPI | Microphones, and playback devices as "desktop audio" | | Follows the default device if wanted | Shared mode only |
 
 Windows does not tell Windows Graphics Capture when a window was closed unless the thread
-handles messages, so Rift Studio asks for the window itself. After a change of the size, the
+handles messages, so Recadra asks for the window itself. After a change of the size, the
 capture starts again when the size has been stable for 100 ms.
 
 ## Encoders
 
 An encoder appears in the settings only after it has encoded a short test on this computer. The
-test runs in a separate process, so a faulty driver cannot stop Rift Studio. The results
+test runs in a separate process, so a faulty driver cannot stop Recadra. The results
 are kept until the driver, the graphics card or FFmpeg changes.
 
 | Encoder | FFmpeg name | On the development computer |
@@ -38,7 +38,7 @@ are kept until the driver, the graphics card or FFmpeg changes.
 | x264, x265 | `libx264`, `libx265` | Not part of the included FFmpeg. Used if you choose a build that has them |
 
 Every encoder in the list was tested by encoding, decoding and comparing the result
-(`crates/rift-encoding/tests/hardware.rs`).
+(`crates/recadra-encoding/tests/hardware.rs`).
 
 Order of preference with "Automatic": the graphics card that composes the picture, then NVIDIA,
 Intel, AMD and software. Encoders that were too slow in their test for the size and the frame
@@ -66,7 +66,7 @@ stutter.
 
 | Picture composed on | Encoder | Frame rate of the game | Repeated pictures |
 |---|---|---|---|
-| Rift Studio was closed | | 100 | |
+| Recadra was closed | | 100 | |
 | Intel | Intel | 100 | 2 to 4 % |
 | Intel | NVIDIA | 98 | 63 % |
 | NVIDIA | NVIDIA | 90 | 83 % |

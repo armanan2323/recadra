@@ -6,7 +6,7 @@ import { attempt } from "../state/notices";
 import { openDialog, selected, useView } from "../state/view";
 import { comboOf, isTyping } from "./keys";
 
-/** Shortcuts with a fixed meaning. `crates/rift-hotkeys/src/rules.rs` keeps hotkeys off them. */
+/** Shortcuts with a fixed meaning. `crates/recadra-hotkeys/src/rules.rs` keeps hotkeys off them. */
 const FIXED: Partial<Record<string, () => void>> = {
   "Ctrl+Z": () => void attempt(commands.undo()),
   "Ctrl+Y": () => void attempt(commands.redo()),
@@ -61,7 +61,7 @@ export const SHORTCUTS: { title: string; rows: { keys: string; text: string }[] 
   },
 ];
 
-/** Handles shortcuts and the hotkeys that only work inside Rift Studio. */
+/** Handles shortcuts and the hotkeys that only work inside Recadra. */
 export function useShortcuts(): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

@@ -88,7 +88,7 @@ function WindowForm({ settings, change }: FormProps<"window">) {
   return (
     <>
       <WindowPicker value={settings.target} onChange={(target) => change({ ...settings, target })} />
-      <Field label="Find it again" hint="Used after the window or Rift Studio was closed.">
+      <Field label="Find it again" hint="Used after the window or Recadra was closed.">
         <Select
           value={settings.matching}
           options={[
@@ -118,7 +118,7 @@ function GameForm({ settings, change }: FormProps<"game">) {
     <>
       <Field
         label="Capture"
-        hint="Set the game to borderless window mode if nothing appears. Rift Studio does not modify games."
+        hint="Set the game to borderless window mode if nothing appears. Recadra does not modify games."
       >
         <Select
           value={settings.mode}

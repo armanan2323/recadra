@@ -1,0 +1,26 @@
+[package]
+name = "recadra-ffmpeg"
+description = "Safe wrapper around FFmpeg, loaded at run time from shared libraries"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+recadra-core.workspace = true
+libloading.workspace = true
+parking_lot.workspace = true
+serde.workspace = true
+tracing.workspace = true
+ts-rs.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -132,7 +132,7 @@ $ready = Invoke-Checks $first
 Write-Host 'Build'
 $builds = @(
     New-Check 'build tests' 'cargo' @('test', '--workspace', '--no-run', '--message-format=json-render-diagnostics')
-    New-Check 'build program' 'cargo' @('build', '-p', 'rift-studio', '--features', 'tauri/custom-protocol')
+    New-Check 'build program' 'cargo' @('build', '-p', 'recadra', '--features', 'tauri/custom-protocol')
 )
 # One after the other, because both write to the same folder.
 $built = (Invoke-Checks $builds 1) -and ($ready -or -not ($script:Failed -contains 'interface build'))
@@ -149,7 +149,7 @@ if ($built) {
         New-Check $name $p.executable @() $folder
     }
     # The first two measure times, and the third starts many browsers. They would disturb each other.
-    $alone = 'rift-engine engine', 'rift-streaming streaming', 'rift-capture browser'
+    $alone = 'recadra-engine engine', 'recadra-streaming streaming', 'recadra-capture browser'
     [void](Invoke-Checks ($tests | Where-Object Name -notin $alone) ([Math]::Max(2, [Environment]::ProcessorCount)))
     [void](Invoke-Checks ($tests | Where-Object Name -in $alone) 1)
 
@@ -162,7 +162,7 @@ if ($built) {
         $devices = foreach ($t in $tests) {
             if (& $t.Program --ignored --list 2>$null | Select-String ': test$' -Quiet) {
                 # Apart from the encoders, they share devices and measure times.
-                $options = if ($t.Name -like 'rift-encoding*') { @('--ignored') } else { @('--ignored', '--test-threads=1') }
+                $options = if ($t.Name -like 'recadra-encoding*') { @('--ignored') } else { @('--ignored', '--test-threads=1') }
                 New-Check "$($t.Name) with devices" $t.Program $options $t.Folder
             }
         }

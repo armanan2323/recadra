@@ -105,7 +105,7 @@ describe("recording", () => {
     await app.button("Record video").click();
     await until("a second", async () => (await recorded(app)) >= 1000);
     await app.desktop("close");
-    const question = app.question("Close Rift Studio?");
+    const question = app.question("Close Recadra?");
     await question.getByText("A recording is running").waitFor();
     await question.getByRole("button", { name: "Keep it open" }).click();
     await question.waitFor({ state: "detached" });

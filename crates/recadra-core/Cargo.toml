@@ -1,0 +1,28 @@
+[package]
+name = "recadra-core"
+description = "Shared types for Recadra: errors, media clock, frame rates, geometry and ids"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+ts-rs.workspace = true
+uuid.workspace = true
+parking_lot.workspace = true
+windows-core.workspace = true
+windows.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+proptest.workspace = true
+
+[lints]
+workspace = true

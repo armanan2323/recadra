@@ -33,7 +33,7 @@ using System.Text;
 using System.Threading;
 
 public static class TestDesktop {
-    const string Name = "RiftStudioTests";
+    const string Name = "RecadraTests";
     const uint AllRights = 0x10000000;
     const uint WM_SETTEXT = 0x000C, WM_CLOSE = 0x0010, WM_QUERYENDSESSION = 0x0011, WM_ENDSESSION = 0x0016, WM_GETMINMAXINFO = 0x0024, WM_COMMAND = 0x0111;
 
@@ -192,7 +192,7 @@ public static class TestDesktop {
         return Find(process, w => {
             var title = new StringBuilder(256);
             GetWindowTextW(w, title, 256);
-            return title.ToString().EndsWith("Rift Studio") && ClassOf(w) != "#32770" && GetWindow(w, 4) == IntPtr.Zero;
+            return title.ToString().EndsWith("Recadra") && ClassOf(w) != "#32770" && GetWindow(w, 4) == IntPtr.Zero;
         });
     }
 

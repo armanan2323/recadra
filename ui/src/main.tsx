@@ -36,7 +36,7 @@ try {
 } catch (error) {
   root.render(
     <main className="fatal" role="alert">
-      <h1>Rift Studio could not start its user interface.</h1>
+      <h1>Recadra could not start its user interface.</h1>
       <p>{errorText(error)}</p>
     </main>,
   );

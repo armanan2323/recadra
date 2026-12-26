@@ -143,7 +143,7 @@ export function CloseDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog
       alert
-      title="Close Rift Studio?"
+      title="Close Recadra?"
       className="dialog-small"
       onClose={onClose}
       footer={
@@ -208,12 +208,12 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
 export function AboutDialog({ onClose }: { onClose: () => void }) {
   const { version, portable, ffmpeg } = useApp((a) => a.app);
   return (
-    <Dialog title="About Rift Studio" className="dialog-small" onClose={onClose}>
+    <Dialog title="About Recadra" className="dialog-small" onClose={onClose}>
       <div className="about">
         <Logo size={44} />
         <div>
           <p>
-            <strong>Rift Studio {version}</strong>
+            <strong>Recadra {version}</strong>
             {portable && " (portable)"}
           </p>
           <p>Records and streams what happens on your computer.</p>
@@ -224,8 +224,8 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
         statistics.
       </p>
       <p className="form-note">
-        Rift Studio is free software under the MIT License. New versions, help and the source
-        code are at github.com/armanan2323/rift-studio.
+        Recadra is free software under the MIT License. New versions, help and the source
+        code are at github.com/armanan2323/recadra.
       </p>
       {ffmpeg && (
         <p className="form-note">

@@ -40,6 +40,6 @@ Consequences for the design:
 Many FFmpeg packages for Windows are built with `--enable-gpl`. They are under the **GPL 3**
 and cannot be part of an application under other terms.
 
-Rift Studio therefore uses a pinned **LGPL** shared build (FFmpeg 9.1) in
+Recadra therefore uses a pinned **LGPL** shared build (FFmpeg 9.1) in
 `third_party/ffmpeg`. See `docs/ARCHITECTURE_DECISIONS.md` (ADR-004) and
 `scripts/fetch-ffmpeg.ps1`.

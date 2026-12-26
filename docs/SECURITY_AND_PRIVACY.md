@@ -1,6 +1,6 @@
 # Security, privacy and network
 
-## What Rift Studio captures
+## What Recadra captures
 
 Nothing before you add a source or finish the setup assistant. A source captures only while
 it is visible in the current scene, or while it is one of the sounds for all scenes. Cameras
@@ -21,7 +21,7 @@ No picture and no sound leaves the computer unless you stream.
 | The addresses of your browser sources, and everything that these pages load | While the page is open | The same as from every browser: your network address and cookies of earlier visits |
 | Microsoft, `go.microsoft.com` | Only the installer, and only if the WebView2 runtime is missing | A download request |
 
-Rift Studio has no telemetry, no crash upload, no accounts and no update check. The user
+Recadra has no telemetry, no crash upload, no accounts and no update check. The user
 interface is part of the program, and its content security policy allows no other addresses.
 WebView2 is a part of Windows and follows the privacy settings of Windows and Edge. In browser
 sources, its check of addresses by Microsoft (SmartScreen) is off, because addresses of overlays
@@ -33,8 +33,11 @@ way to switch that off.
 
 ## Stream keys
 
-- Keys are kept in the Windows Credential Manager, as `Rift Studio/stream-key/<profile>`. Windows
+- Keys are kept in the Windows Credential Manager, as `Recadra/stream-key/<profile>`. Windows
   encrypts them for your user account.
+- Up to version 0.2.0 they were called `Rift Studio/stream-key/<profile>`. Recadra copies them once,
+  at the first start with such a profile. The old entries belong to Rift Studio. Its uninstaller
+  deletes them if you let it delete the application data.
 - They are not in settings, profiles, exports, logs or reports. An automated test searches
   the whole data folder for the key.
 - The user interface can store and delete a key but never read it.
@@ -52,7 +55,7 @@ Pages come from strangers. They run in the sandbox of WebView2 and can do what a
 browser can do without asking: draw, run scripts and use the network. In addition:
 
 - They have a browser process and a data folder of their own (`browser`, next to the logs), apart
-  from the user interface. They cannot reach the commands of Rift Studio.
+  from the user interface. They cannot reach the commands of Recadra.
 - Camera, microphone, screen, location, notifications and reading the clipboard are refused
   without a question. So are downloads, new windows, printing, dialogs, other programs, sign-in
   windows and servers with a certificate that is not valid.
@@ -84,15 +87,15 @@ scenes and files, so read it before you share it.
 - Web pages in scenes are apart from everything else, see [above](#web-pages-in-scenes).
 - Names from imported files cannot point outside of the data folder.
 - Media files are decoded by FFmpeg inside of the program. Playlists that point to the network
-  are refused. Open only files from sources that you trust, and keep Rift Studio up to date.
+  are refused. Open only files from sources that you trust, and keep Recadra up to date.
 - Plugins run in a WebAssembly interpreter without access to anything but the sound of their
   source. See [PLUGINS.md](PLUGINS.md).
 - FFmpeg is loaded from the program folder. If you choose another folder or allow the `PATH`,
   the libraries there run with all rights of the program.
-- Rift Studio needs no administrator rights and changes no settings of Windows.
+- Recadra needs no administrator rights and changes no settings of Windows.
 
 ## Reporting a problem
 
-Open an [issue](https://github.com/armanan2323/rift-studio/issues). Everybody can read it, so leave
+Open an [issue](https://github.com/armanan2323/recadra/issues). Everybody can read it, so leave
 out stream keys and addresses of overlays. If others could abuse the problem, only write which
 part is affected, and ask for a private way to send the details.

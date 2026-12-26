@@ -216,7 +216,7 @@ function Report() {
     <div className="log">
       <div className="log-bar">
         <p className="form-note">
-          Describes this computer and the state of Rift Studio. It stays here unless you share it.
+          Describes this computer and the state of Recadra. It stays here unless you share it.
         </p>
         <span className="spacer" />
         <Button icon={RefreshCw} onClick={report.reload}>

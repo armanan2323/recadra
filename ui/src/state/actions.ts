@@ -116,7 +116,7 @@ export async function removeScene(scene: Scene): Promise<void> {
   const what = scene.items.length > 0 ? ` and its ${count(scene.items.length, "source")}` : "";
   const sure = await confirm({
     title: `Delete "${scene.name}"?`,
-    message: `The scene${what} will be removed. You can undo this until you close Rift Studio.`,
+    message: `The scene${what} will be removed. You can undo this until you close Recadra.`,
     action: "Delete scene",
     danger: true,
   });
@@ -131,7 +131,7 @@ export async function removeItem(item: SceneItem, source: Source): Promise<void>
   const shared = uses.length > 1 ? " It stays in the other scenes that use it." : "";
   const sure = await confirm({
     title: `Remove "${source.name}"?`,
-    message: `The source is removed from this scene.${shared} You can undo this until you close Rift Studio.`,
+    message: `The source is removed from this scene.${shared} You can undo this until you close Recadra.`,
     action: "Remove source",
     danger: true,
   });
@@ -144,7 +144,7 @@ export async function removeGlobalAudio(source: Source): Promise<void> {
   const sure = await confirm({
     title: `Remove "${source.name}"?`,
     message:
-      "The sound is removed from all scenes. You can undo this until you close Rift Studio.",
+      "The sound is removed from all scenes. You can undo this until you close Recadra.",
     action: "Remove source",
     danger: true,
   });

@@ -1,7 +1,7 @@
 /** Stands in for the application behind `@tauri-apps/api/core`. Only tests use it. */
 import type { AppEvent } from "../bindings/AppEvent";
 import type { Change } from "../bindings/Change";
-import type { RiftError } from "../bindings/RiftError";
+import type { RecadraError } from "../bindings/RecadraError";
 
 type Handler = (args: Record<string, unknown>) => unknown;
 
@@ -28,7 +28,7 @@ class Backend {
     this.handlers.set(command, handler);
   }
 
-  fail(command: string, error: RiftError): void {
+  fail(command: string, error: RecadraError): void {
     this.on(command, () => Promise.reject(error as unknown as Error));
   }
 

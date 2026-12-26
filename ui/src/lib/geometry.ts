@@ -1,6 +1,6 @@
 /**
  * Placement of sources on the canvas. The compositor does the same arithmetic in
- * `crates/rift-scenes/src/transform.rs`, and shared test vectors keep both in agreement.
+ * `crates/recadra-scenes/src/transform.rs`, and shared test vectors keep both in agreement.
  */
 import type { Align } from "../bindings/Align";
 import type { Bounds } from "../bindings/Bounds";

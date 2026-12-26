@@ -5,11 +5,9 @@
 .DESCRIPTION
     The results are in target/package, together with their checksums:
 
-      Rift-Studio-<version>-setup.exe      Installs for the current user, without
-                                           administrator rights.
-      Rift-Studio-<version>-portable.zip   Runs from any folder and keeps its data there.
-
-    The names have no blanks, because GitHub replaces them.
+      Recadra-<version>-setup.exe      Installs for the current user, without
+                                       administrator rights.
+      Recadra-<version>-portable.zip   Runs from any folder and keeps its data there.
 
     Both contain the same program, the FFmpeg libraries from scripts/fetch-ffmpeg.ps1 and
     the licenses of all components. The files are not signed, so Windows warns when they
@@ -56,7 +54,7 @@ if (-not $env:CARGO_BUILD_JOBS) {
 # on this computer.
 $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
 $separator = [string][char]0x1f
-$env:CARGO_ENCODED_RUSTFLAGS = @("--remap-path-prefix=$cargoHome=cargo", "--remap-path-prefix=$Root=rift-studio") -join $separator
+$env:CARGO_ENCODED_RUSTFLAGS = @("--remap-path-prefix=$cargoHome=cargo", "--remap-path-prefix=$Root=recadra") -join $separator
 try {
     Invoke-Step 'The program could not be built.' {
         node node_modules\@tauri-apps\cli\tauri.js build --config src-tauri\tauri.package.json
@@ -65,7 +63,7 @@ try {
     Remove-Item Env:\CARGO_ENCODED_RUSTFLAGS
 }
 
-$program = Join-Path $Root 'target\release\rift-studio.exe'
+$program = Join-Path $Root 'target\release\recadra.exe'
 $text = [Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes($program))
 foreach ($private in $env:USERPROFILE, $Root) {
     foreach ($spelling in $private, $private.Replace('\', '/'), $private.Replace('\', '\\')) {
@@ -78,23 +76,23 @@ if ($text.IndexOf('VCRUNTIME140', [StringComparison]::OrdinalIgnoreCase) -ge 0) 
     throw 'The program needs the Visual C++ runtime, which not every computer has.'
 }
 
-$setup = Join-Path $Out "Rift-Studio-$Version-setup.exe"
-Copy-Item "target\release\bundle\nsis\Rift Studio_${Version}_x64-setup.exe" $setup
+$setup = Join-Path $Out "Recadra-$Version-setup.exe"
+Copy-Item "target\release\bundle\nsis\Recadra_${Version}_x64-setup.exe" $setup
 
-$portable = Join-Path $Out 'portable\Rift Studio'
+$portable = Join-Path $Out 'portable\Recadra'
 New-Item -ItemType Directory -Force $portable | Out-Null
 Copy-Item $program, "$Files\ffmpeg", "$Files\licenses" $portable -Recurse
 Set-Content "$portable\portable.txt" -Encoding ascii -Value @'
-As long as this file exists, Rift Studio keeps settings, scenes, plugins and logs in the
+As long as this file exists, Recadra keeps settings, scenes, plugins and logs in the
 folder "portable-data" next to the program. Without it, they are stored in the folders of
 the Windows user.
 
 Stream keys are always stored by Windows for the current user. Enter them again on another
 computer.
 '@
-$zip = Join-Path $Out "Rift-Studio-$Version-portable.zip"
+$zip = Join-Path $Out "Recadra-$Version-portable.zip"
 Invoke-Step 'The portable package could not be created.' {
-    & "$env:SystemRoot\System32\tar.exe" -a -c -f $zip -C (Split-Path -Parent $portable) 'Rift Studio'
+    & "$env:SystemRoot\System32\tar.exe" -a -c -f $zip -C (Split-Path -Parent $portable) 'Recadra'
 }
 
 $sums = Get-FileHash $setup, $zip -Algorithm SHA256 | ForEach-Object { '{0}  {1}' -f $_.Hash.ToLower(), (Split-Path -Leaf $_.Path) }

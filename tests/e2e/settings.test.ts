@@ -104,7 +104,7 @@ describe("settings", () => {
     await settings.getByRole("button", { name: "Remove Ctrl+Shift+F7" }).last().click();
     await settings.getByText("is already used").waitFor({ state: "detached" });
     // Global hotkeys arrive through Windows. This one works inside the window.
-    await settings.getByRole("combobox", { name: /^Where/ }).selectOption({ label: "Only in Rift Studio" });
+    await settings.getByRole("combobox", { name: /^Where/ }).selectOption({ label: "Only in Recadra" });
     await settings.getByRole("button", { name: "Save and close" }).click();
     await settings.waitFor({ state: "detached" });
     assert.deepEqual((await app.snapshot()).hotkeys, []);

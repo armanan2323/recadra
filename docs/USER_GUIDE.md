@@ -3,16 +3,25 @@
 ## Installing
 
 Download one of the two packages from the
-[latest release](https://github.com/armanan2323/rift-studio/releases/latest).
+[latest release](https://github.com/armanan2323/recadra/releases/latest).
 
-**Installer.** Start `Rift-Studio-<version>-setup.exe`. It installs for your Windows user and
+**Installer.** Start `Recadra-<version>-setup.exe`. It installs for your Windows user and
 needs no administrator rights. Windows may warn about an unknown publisher, because the file
 is not signed. Choose "More info" and "Run anyway" if you trust where you got it.
 
-**Portable.** Unpack `Rift-Studio-<version>-portable.zip` and start `rift-studio.exe`.
+**Portable.** Unpack `Recadra-<version>-portable.zip` and start `recadra.exe`.
 Settings, scenes and logs stay in the folder `portable-data` next to it.
 
-Rift Studio needs Windows 11 (64 bit) and the WebView2 runtime, which is part of Windows 11.
+Recadra needs Windows 11 (64 bit) and the WebView2 runtime, which is part of Windows 11.
+
+## Coming from Rift Studio
+
+Up to version 0.2.0 the name of the program was Rift Studio. At its first start, Recadra copies
+settings, scenes, plugins and stream keys from there. Check that everything has arrived, and then
+uninstall Rift Studio in the Windows settings. If you choose "Delete the application data" there,
+only what Rift Studio has stored is deleted, not the copy.
+
+For the portable version, copy the folder `portable-data` next to `recadra.exe`.
 
 ## The first start
 
@@ -42,11 +51,11 @@ dropping pictures and videos onto the window. Sources at the top of the list lie
 
 | Source | Notes |
 |---|---|
-| Display | One monitor. While you capture a display, the window of Rift Studio is left out of the picture. You can change that in Settings > General. |
+| Display | One monitor. While you capture a display, the window of Recadra is left out of the picture. You can change that in Settings > General. |
 | Window | Works while other windows cover it. A minimized window delivers no new pictures. |
 | Game | The program that fills the screen, or one that you choose. See [Games](#games). |
 | Camera | Webcams and capture cards. The camera is only on while the source is visible. |
-| Image, media file | Rift Studio tells you if the file is missing. "Change" chooses its new place. |
+| Image, media file | Recadra tells you if the file is missing. "Change" chooses its new place. |
 | Browser | A web page, for example an overlay with alerts or chat. See [Web pages](#web-pages). |
 | Text, color | For titles and backgrounds |
 | Microphone, desktop audio | Sound without a picture |
@@ -78,8 +87,8 @@ field "Address". Treat it like a password, because it often contains a key.
   beginning when it is shown. Otherwise the page stays open and goes on.
 - **Load page again** below the settings helps when a page is stuck.
 
-Pages have no sound in Rift Studio and cannot be clicked. If a page cannot be loaded, the Source
-tab says why, and Rift Studio tries it again by itself.
+Pages have no sound in Recadra and cannot be clicked. If a page cannot be loaded, the Source
+tab says why, and Recadra tries it again by itself.
 
 ## Sound
 
@@ -93,7 +102,7 @@ top of the level turns red for a moment when the sound is too loud. Lower the vo
   from the game. Choose the recorded tracks in Settings > Recording and the tracks of a source
   in its sound settings.
 - **Monitoring**: the headphone button plays a source for you. Choose the playback device in
-  Settings > Audio. Rift Studio does not play sources that record the same device, because that
+  Settings > Audio. Recadra does not play sources that record the same device, because that
   would cause an echo.
 - **Sync offset**: moves the sound of a source from 0.5 seconds earlier to 2 seconds later.
 
@@ -107,10 +116,10 @@ You can pause, and the pause is cut out of the file.
 - "Also create an MP4 file afterwards" copies the MKV without encoding it again. You can do
   the same later from the menu of a recording.
 
-If the computer fails while recording, Rift Studio finds the file at the next start and
+If the computer fails while recording, Recadra finds the file at the next start and
 offers to repair it. Usually only the last one or two seconds are missing.
 
-Rift Studio warns when the disk is nearly full, and it completes the file before there is no
+Recadra warns when the disk is nearly full, and it completes the file before there is no
 space left. The limits are in Settings > Recording.
 
 ## Streaming
@@ -121,7 +130,7 @@ space left. The limits are in Settings > Recording.
 3. Press Go live.
 
 The Session tab shows the connection, bit rate and dropped frames. If the connection breaks,
-Rift Studio connects again after 2, 4, 8 and more seconds. "Connect now" does not wait.
+Recadra connects again after 2, 4, 8 and more seconds. "Connect now" does not wait.
 
 If frames are dropped, your connection is slower than the bit rate. Lower the bit rate in
 Settings > Streaming. It should be clearly below your upload speed.
@@ -130,13 +139,13 @@ You can record and stream at the same time, with separate sizes, encoders and bi
 
 ## Games
 
-"Game" finds the program that fills a monitor and captures its window. Rift Studio puts
+"Game" finds the program that fills a monitor and captures its window. Recadra puts
 nothing into other programs, so it does not disturb protection against cheating. Set the
 game to "borderless" or "windowed fullscreen". Some games in exclusive fullscreen can only be
 captured as a display.
 
 The recording needs some time of a graphics card. If your notebook has two, leave the graphics
-card and the encoder in the settings on "Automatic": Rift Studio then works on the card that
+card and the encoder in the settings on "Automatic": Recadra then works on the card that
 drives the display, and the game can have the fast one for itself. With one graphics card,
 limit the frame rate of the game to a value that it always reaches. Otherwise it leaves nothing
 for the recording, which then stutters.
@@ -144,7 +153,7 @@ for the recording, which then stutters.
 ## Hotkeys
 
 Settings > Hotkeys assigns keys to recording, streaming, muting, scenes and screenshots. A
-hotkey works everywhere in Windows or only while Rift Studio is in front. Rift Studio says if
+hotkey works everywhere in Windows or only while Recadra is in front. Recadra says if
 a combination is used twice, taken by another program or reserved by Windows.
 
 Help > Keyboard shortcuts (F1) lists the fixed keys.
@@ -165,13 +174,13 @@ access to your files and the network. [PLUGINS.md](PLUGINS.md) describes how to 
 
 | | Installed | Portable |
 |---|---|---|
-| Settings, scenes, plugins | `%APPDATA%\dev.riftstudio.desktop` | `portable-data\config` |
-| Logs and caches | `%LOCALAPPDATA%\dev.riftstudio.desktop` | `portable-data\local` |
+| Settings, scenes, plugins | `%APPDATA%\dev.recadra.desktop` | `portable-data\config` |
+| Logs and caches | `%LOCALAPPDATA%\dev.recadra.desktop` | `portable-data\local` |
 | Recordings | Your Videos folder, or the folder in Settings > Recording | the same |
 | Stream keys | Windows Credential Manager | the same |
 
 ## Removing it
 
-Uninstall Rift Studio in the Windows settings. "Delete the application data" also removes
+Uninstall Recadra in the Windows settings. "Delete the application data" also removes
 settings, scenes, logs and stream keys. Recordings are never deleted. For the portable
 version, delete the stream key in Settings > Streaming and then the folder.

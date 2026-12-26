@@ -11,7 +11,7 @@ describe("scenes and sources", () => {
   after(() => app.quit());
 
   it("welcomes new users and asks before anything is captured", async () => {
-    const welcome = app.dialog("Welcome to Rift Studio");
+    const welcome = app.dialog("Welcome to Recadra");
     await welcome.waitFor();
     assert.deepEqual(await app.items(), []);
     await app.button("Start with an empty scene").click();

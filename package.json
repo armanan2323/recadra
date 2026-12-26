@@ -1,11 +1,11 @@
 {
-  "name": "rift-studio",
+  "name": "recadra",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "Desktop recording and live streaming for Windows",
   "license": "MIT",
-  "repository": "github:armanan2323/rift-studio",
+  "repository": "github:armanan2323/recadra",
   "engines": { "node": ">=22.18" },
   "scripts": {
     "dev": "vite",

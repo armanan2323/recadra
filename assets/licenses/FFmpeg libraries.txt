@@ -1,4 +1,4 @@
-Libraries inside the FFmpeg files of Rift Studio
+Libraries inside the FFmpeg files of Recadra
 
 The folder "ffmpeg" contains five files of FFmpeg: avcodec, avformat, avutil, swresample and
 swscale. The libraries below are part of these files or were used to build them. Libraries

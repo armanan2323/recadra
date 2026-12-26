@@ -15,7 +15,7 @@ confirm_streaming: boolean,
  */
 confirm_stop_recording: boolean, 
 /**
- * Keep Rift Studio's own window out of display captures, which avoids an
+ * Keep Recadra's own window out of display captures, which avoids an
  * endless mirror effect.
  */
 hide_from_capture: boolean, preview_enabled: boolean, snapping: boolean, 

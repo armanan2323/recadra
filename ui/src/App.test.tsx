@@ -262,7 +262,7 @@ describe("the first start", () => {
 
   it("captures nothing without a choice", async () => {
     first();
-    expect(screen.getByRole("dialog", { name: "Welcome to Rift Studio" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Welcome to Recadra" })).toBeTruthy();
     await userEvent.click(button("Start with an empty scene"));
     expect(edits()).toEqual([]);
     expect(backend.sent("set_settings")[0]).toMatchObject({ settings: { setup_finished: true } });

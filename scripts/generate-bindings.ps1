@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Regenerates the FFmpeg FFI declarations in crates/rift-ffmpeg/src/ffi.
+    Regenerates the FFmpeg FFI declarations in crates/recadra-ffmpeg/src/ffi.
 
 .DESCRIPTION
     The generated files are committed, so normal builds need neither bindgen nor
@@ -28,8 +28,8 @@ if (-not $LibClangDir) { throw 'libclang.dll was not found. Pass -LibClangDir.' 
 
 $Include = Join-Path $Root 'third_party\ffmpeg\include'
 if (-not (Test-Path -LiteralPath $Include)) { throw 'Run scripts/fetch-ffmpeg.ps1 first.' }
-$Wrapper = Join-Path $Root 'crates\rift-ffmpeg\wrapper.h'
-$Out     = Join-Path $Root 'crates\rift-ffmpeg\src\ffi'
+$Wrapper = Join-Path $Root 'crates\recadra-ffmpeg\wrapper.h'
+$Out     = Join-Path $Root 'crates\recadra-ffmpeg\src\ffi'
 $env:LIBCLANG_PATH = $LibClangDir
 
 $common = @(

@@ -1,0 +1,37 @@
+[package]
+name = "recadra-engine"
+description = "Runs scenes: opens sources, composes pictures, mixes sound and feeds outputs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+recadra-audio.workspace = true
+recadra-capture.workspace = true
+recadra-core.workspace = true
+recadra-devices.workspace = true
+recadra-diagnostics.workspace = true
+recadra-encoding.workspace = true
+recadra-ffmpeg.workspace = true
+recadra-project.workspace = true
+recadra-scenes.workspace = true
+recadra-video.workspace = true
+crossbeam-channel.workspace = true
+image.workspace = true
+parking_lot.workspace = true
+serde.workspace = true
+time.workspace = true
+tracing.workspace = true
+ts-rs.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

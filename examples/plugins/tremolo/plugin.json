@@ -1,9 +1,9 @@
 {
-  "api": 1,
-  "id": "dev.riftstudio.tremolo",
+  "api": 2,
+  "id": "dev.recadra.tremolo",
   "name": "Tremolo",
   "version": "1.0.0",
-  "author": "Rift Studio",
+  "author": "Recadra",
   "description": "Changes the volume periodically. An example for plugin developers.",
   "license": "MIT",
   "kind": "audio_filter",

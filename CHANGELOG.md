@@ -1,8 +1,18 @@
 # Changes
 
+## 0.3.0 (2026-12-26)
+
+**Rift Studio is now called Recadra.** The old name also belongs to a music program for Windows.
+
+- At its first start, Recadra copies settings, scenes, plugins and stream keys from Rift Studio. What
+  Rift Studio has stored stays until you uninstall it. Only the sizes of the panels start again.
+- Exported profiles and scenes of Rift Studio can be imported.
+- Plugins need version 2 of the interface, because its functions carried the old name.
+  [docs/PLUGINS.md](docs/PLUGINS.md) says what to change.
+
 ## 0.2.0 (2026-12-24)
 
-The first public version.
+The first public version, still called Rift Studio.
 
 - **Web pages as sources.** Overlays, alerts and chat from the internet can be part of a scene.
 - **Less effect on games on notebooks with two graphics cards.** Rift Studio now works on the

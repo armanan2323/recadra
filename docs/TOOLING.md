@@ -1,6 +1,6 @@
 # Tools
 
-What it takes to build Rift Studio, and what it is made of.
+What it takes to build Recadra, and what it is made of.
 
 ## On the computer
 

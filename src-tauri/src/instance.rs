@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use rift_core::{Context, Result};
+use recadra_core::{Context, Result};
 use windows::Win32::Foundation::{CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HANDLE};
 use windows::Win32::System::Threading::{
     CreateEventW, CreateMutexW, INFINITE, SetEvent, WaitForSingleObject,
@@ -42,7 +42,7 @@ pub fn claim(folder: &Path) -> Result<Option<Instance>> {
     let folder = std::path::absolute(folder)?
         .to_string_lossy()
         .to_lowercase();
-    let name = |what: &str| HSTRING::from(format!(r"Local\Rift Studio {what} {:x}", hash(&folder)));
+    let name = |what: &str| HSTRING::from(format!(r"Local\Recadra {what} {:x}", hash(&folder)));
     let failed = "The program could not check whether it is already running.";
     // SAFETY: the names are terminated strings. The handles are owned by the result.
     unsafe {
@@ -90,7 +90,7 @@ mod tests {
 
     #[test]
     fn a_folder_is_used_only_once() {
-        let folder = std::env::temp_dir().join(format!("rift-instance-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("recadra-instance-{}", std::process::id()));
         let first = claim(&folder)
             .unwrap()
             .expect("nobody else uses this folder");

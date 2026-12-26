@@ -1,12 +1,12 @@
 # Feature matrix
 
-Version 0.2.0, 2026-12-24. **Tested** means that an automated test uses the real implementation
+Version 0.3.0, 2026-12-26. **Tested** means that an automated test uses the real implementation
 and checks its result. **Implemented** means that it works but at least one important part was
 only checked by hand or could not be checked here.
 
-Tests are named by their place: *app* is `crates/rift-app/tests`, *program* is `tests/e2e`,
+Tests are named by their place: *app* is `crates/recadra-app/tests`, *program* is `tests/e2e`,
 which drives the finished program with mouse and keyboard, *ui* is `ui/src/**/*.test.tsx`,
-and other names are crates without `rift-`. *Devices* are tests with real hardware
+and other names are crates without `recadra-`. *Devices* are tests with real hardware
 (`scripts/check.ps1 -Hardware`).
 
 ## Application and interface
@@ -124,6 +124,7 @@ and other names are crates without `rift-`. *Devices* are tests with real hardwa
 | Profiles, scene collections | Tested | project, app | Top bar | app, program `settings` | Yes | |
 | Import and export | Tested | project | File menu | app, program `files` | | |
 | Versions, atomic writes, backups, damaged files | Tested | project | Notices | project | | |
+| Taking over the data of Rift Studio | Tested | project, app, streaming | Notices | app: settings, scenes, two stream keys, second start, a key that cannot be copied | | The sizes of the panels start again |
 | List of recordings, open, show in folder | Tested | project, app | `Recordings` | app, program | Yes | Opening a player only by hand |
 
 ## Plugins and diagnostics

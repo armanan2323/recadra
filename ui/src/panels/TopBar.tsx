@@ -189,7 +189,7 @@ const MENUS: TopMenu[] = [
     entries: () => [
       { label: "Keyboard shortcuts", keys: "F1", run: () => openDialog({ type: "shortcuts" }) },
       { label: "Setup assistant…", run: () => openDialog({ type: "welcome" }) },
-      { label: "About Rift Studio", run: () => openDialog({ type: "about" }) },
+      { label: "About Recadra", run: () => openDialog({ type: "about" }) },
     ],
   },
 ];

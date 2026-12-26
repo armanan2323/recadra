@@ -6,6 +6,6 @@
 export type FfmpegInfo = { version: string, license: string, 
 /**
  * True when the build is covered by the GPL. Such a build may be used
- * locally but must not be redistributed with Rift Studio.
+ * locally but must not be redistributed with Recadra.
  */
 gpl: boolean, directory: string, configuration: string, };

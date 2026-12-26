@@ -1,6 +1,6 @@
 [package]
 name = "tremolo"
-description = "Example plugin for Rift Studio: changes the volume periodically"
+description = "Example plugin for Recadra: changes the volume periodically"
 version = "1.0.0"
 edition = "2024"
 license = "MIT"
@@ -15,5 +15,5 @@ lto = true
 panic = "abort"
 strip = true
 
-# Independent of the workspace of Rift Studio, so it can be copied as a starting point.
+# Independent of the workspace of Recadra, so it can be copied as a starting point.
 [workspace]

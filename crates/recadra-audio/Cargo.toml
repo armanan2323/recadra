@@ -1,0 +1,28 @@
+[package]
+name = "recadra-audio"
+description = "Audio capture, mixing, filters, meters and monitoring"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+recadra-core.workspace = true
+recadra-devices.workspace = true
+recadra-scenes.workspace = true
+crossbeam-channel.workspace = true
+nnnoiseless.workspace = true
+parking_lot.workspace = true
+serde.workspace = true
+tracing.workspace = true
+ts-rs.workspace = true
+windows.workspace = true
+windows-core.workspace = true
+
+[lints]
+workspace = true

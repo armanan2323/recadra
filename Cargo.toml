@@ -4,30 +4,30 @@ members = ["crates/*", "src-tauri"]
 exclude = ["examples"]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.92"
 license = "MIT"
-repository = "https://github.com/armanan2323/rift-studio"
+repository = "https://github.com/armanan2323/recadra"
 publish = false
 
 [workspace.dependencies]
 # Internal crates
-rift-core = { path = "crates/rift-core" }
-rift-ffmpeg = { path = "crates/rift-ffmpeg" }
-rift-devices = { path = "crates/rift-devices" }
-rift-capture = { path = "crates/rift-capture" }
-rift-video = { path = "crates/rift-video" }
-rift-audio = { path = "crates/rift-audio" }
-rift-encoding = { path = "crates/rift-encoding" }
-rift-streaming = { path = "crates/rift-streaming" }
-rift-scenes = { path = "crates/rift-scenes" }
-rift-project = { path = "crates/rift-project" }
-rift-hotkeys = { path = "crates/rift-hotkeys" }
-rift-plugins = { path = "crates/rift-plugins" }
-rift-diagnostics = { path = "crates/rift-diagnostics" }
-rift-engine = { path = "crates/rift-engine" }
-rift-app = { path = "crates/rift-app" }
+recadra-core = { path = "crates/recadra-core" }
+recadra-ffmpeg = { path = "crates/recadra-ffmpeg" }
+recadra-devices = { path = "crates/recadra-devices" }
+recadra-capture = { path = "crates/recadra-capture" }
+recadra-video = { path = "crates/recadra-video" }
+recadra-audio = { path = "crates/recadra-audio" }
+recadra-encoding = { path = "crates/recadra-encoding" }
+recadra-streaming = { path = "crates/recadra-streaming" }
+recadra-scenes = { path = "crates/recadra-scenes" }
+recadra-project = { path = "crates/recadra-project" }
+recadra-hotkeys = { path = "crates/recadra-hotkeys" }
+recadra-plugins = { path = "crates/recadra-plugins" }
+recadra-diagnostics = { path = "crates/recadra-diagnostics" }
+recadra-engine = { path = "crates/recadra-engine" }
+recadra-app = { path = "crates/recadra-app" }
 
 # Data and errors
 serde = { version = "1.0.230", features = ["derive"] }
@@ -169,7 +169,7 @@ debug = false
 
 # The application crate only wires things together. Compiling it without
 # optimisation makes rebuilds several times faster.
-[profile.dev.package.rift-studio]
+[profile.dev.package.recadra]
 opt-level = 0
 
 [profile.release]

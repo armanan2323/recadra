@@ -30,7 +30,7 @@ the page. Some pages have a picture or a box on top of it. Add
 `background: transparent !important` for that element, or look for a transparent version of
 the overlay in the settings of the service.
 
-**Other programs show the Rift Studio window as black or not at all.** While a display is
+**Other programs show the Recadra window as black or not at all.** While a display is
 captured, the window is hidden from captures to avoid an endless picture. Switch this off in
 Settings > General.
 
@@ -70,7 +70,7 @@ Settings > Recording.
 complete copy next to the original, which stays unchanged.
 
 **FFmpeg could not be loaded.** The folder `ffmpeg` next to the program is missing or
-incomplete. Install Rift Studio again, or unpack the portable package completely.
+incomplete. Install Recadra again, or unpack the portable package completely.
 
 ## Streaming
 
@@ -81,7 +81,7 @@ per key, so end the stream in other programs first.
 and school networks often block RTMP (port 1935). Try the address of your service that starts
 with `rtmps`, which usually uses port 443.
 
-**The certificate is not valid.** Check the date of your computer. Rift Studio does not
+**The certificate is not valid.** Check the date of your computer. Recadra does not
 connect to servers with an invalid certificate.
 
 **The stream breaks again and again.** Lower the bit rate, and use a cable instead of Wi-Fi.
@@ -89,10 +89,12 @@ connect to servers with an invalid certificate.
 ## The program
 
 **Nothing happens when I start it.** It is already running, and its window should have come to
-the front. If not, end `rift-studio.exe` in the Task Manager and look at the newest file in
+the front. If not, end `recadra.exe` in the Task Manager and look at the newest file in
 the log folder (see the [user guide](USER_GUIDE.md#where-things-are)).
 
-**It does not start any more.** Rename `settings.json` in the settings folder. Rift Studio then
+**It does not start any more.** Rename `settings.json` in the settings folder. Recadra then
 starts with standard settings and keeps scenes and profiles.
 
-**I want to start from the beginning.** Close Rift Studio and rename the settings folder.
+**I want to start from the beginning.** Close Recadra and rename the settings folder. If you have
+used Rift Studio, rename `%APPDATA%\dev.riftstudio.desktop` as well, because Recadra would copy
+everything from there again.

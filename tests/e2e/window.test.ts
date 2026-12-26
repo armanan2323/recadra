@@ -46,7 +46,7 @@ describe("the window", () => {
       ["Tools", "Diagnostics report…"],
       ["Help", "Keyboard shortcuts"],
       ["Help", "Setup assistant…"],
-      ["Help", "About Rift Studio"],
+      ["Help", "About Recadra"],
     ] as const;
     for (const [menu, entry] of windows) {
       await app.menu(menu, entry);

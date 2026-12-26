@@ -22,7 +22,7 @@ export const CONTAINERS: Record<Container, string> = {
   mov: "MOV",
 };
 
-/** What each kind of file can hold, as in `rift-project`. */
+/** What each kind of file can hold, as in `recadra-project`. */
 export const CONTAINER_VIDEO: Record<Container, VideoCodec[]> = {
   mkv: ["h264", "hevc", "av1"],
   mp4: ["h264", "hevc", "av1"],
@@ -43,7 +43,7 @@ export interface Pictures {
 }
 
 /**
- * The encoders that work, in the order in which `rift-encoding` tries them. Those that were
+ * The encoders that work, in the order in which `recadra-encoding` tries them. Those that were
  * too slow for these pictures in their test, which uses 1280 x 720, come last.
  */
 export function available(

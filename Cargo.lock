@@ -2730,6 +2730,289 @@ dependencies = [
 ]
 
 [[package]]
+name = "recadra"
+version = "0.3.0"
+dependencies = [
+ "parking_lot 0.13.0",
+ "recadra-app",
+ "recadra-core",
+ "recadra-devices",
+ "recadra-diagnostics",
+ "recadra-encoding",
+ "recadra-ffmpeg",
+ "recadra-project",
+ "recadra-streaming",
+ "rfd",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tracing",
+ "webview2-com",
+ "windows",
+ "windows-core",
+]
+
+[[package]]
+name = "recadra-app"
+version = "0.3.0"
+dependencies = [
+ "crossbeam-channel",
+ "image",
+ "parking_lot 0.13.0",
+ "recadra-audio",
+ "recadra-capture",
+ "recadra-core",
+ "recadra-devices",
+ "recadra-diagnostics",
+ "recadra-encoding",
+ "recadra-engine",
+ "recadra-ffmpeg",
+ "recadra-hotkeys",
+ "recadra-plugins",
+ "recadra-project",
+ "recadra-scenes",
+ "recadra-streaming",
+ "recadra-video",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tracing",
+ "ts-rs",
+ "windows",
+]
+
+[[package]]
+name = "recadra-audio"
+version = "0.3.0"
+dependencies = [
+ "crossbeam-channel",
+ "nnnoiseless",
+ "parking_lot 0.13.0",
+ "recadra-core",
+ "recadra-devices",
+ "recadra-scenes",
+ "serde",
+ "tracing",
+ "ts-rs",
+ "windows",
+ "windows-core",
+]
+
+[[package]]
+name = "recadra-capture"
+version = "0.3.0"
+dependencies = [
+ "image",
+ "parking_lot 0.13.0",
+ "recadra-core",
+ "recadra-devices",
+ "recadra-scenes",
+ "recadra-video",
+ "tempfile",
+ "tracing",
+ "webview2-com",
+ "windows",
+ "windows-core",
+ "windows-numerics",
+]
+
+[[package]]
+name = "recadra-core"
+version = "0.3.0"
+dependencies = [
+ "parking_lot 0.13.0",
+ "proptest",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.24",
+ "ts-rs",
+ "uuid",
+ "windows",
+ "windows-core",
+]
+
+[[package]]
+name = "recadra-devices"
+version = "0.3.0"
+dependencies = [
+ "recadra-core",
+ "recadra-scenes",
+ "serde",
+ "tracing",
+ "ts-rs",
+ "windows",
+ "windows-core",
+]
+
+[[package]]
+name = "recadra-diagnostics"
+version = "0.3.0"
+dependencies = [
+ "parking_lot 0.13.0",
+ "recadra-core",
+ "serde",
+ "tempfile",
+ "time",
+ "tracing",
+ "tracing-subscriber",
+ "ts-rs",
+ "windows",
+]
+
+[[package]]
+name = "recadra-encoding"
+version = "0.3.0"
+dependencies = [
+ "crossbeam-channel",
+ "parking_lot 0.13.0",
+ "recadra-audio",
+ "recadra-core",
+ "recadra-diagnostics",
+ "recadra-ffmpeg",
+ "recadra-project",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tracing",
+ "ts-rs",
+]
+
+[[package]]
+name = "recadra-engine"
+version = "0.3.0"
+dependencies = [
+ "crossbeam-channel",
+ "image",
+ "parking_lot 0.13.0",
+ "recadra-audio",
+ "recadra-capture",
+ "recadra-core",
+ "recadra-devices",
+ "recadra-diagnostics",
+ "recadra-encoding",
+ "recadra-ffmpeg",
+ "recadra-project",
+ "recadra-scenes",
+ "recadra-video",
+ "serde",
+ "tempfile",
+ "time",
+ "tracing",
+ "ts-rs",
+]
+
+[[package]]
+name = "recadra-ffmpeg"
+version = "0.3.0"
+dependencies = [
+ "libloading",
+ "parking_lot 0.13.0",
+ "recadra-core",
+ "serde",
+ "tempfile",
+ "tracing",
+ "ts-rs",
+]
+
+[[package]]
+name = "recadra-hotkeys"
+version = "0.3.0"
+dependencies = [
+ "crossbeam-channel",
+ "proptest",
+ "recadra-core",
+ "recadra-project",
+ "serde",
+ "tracing",
+ "ts-rs",
+ "windows",
+]
+
+[[package]]
+name = "recadra-plugins"
+version = "0.3.0"
+dependencies = [
+ "bytemuck",
+ "parking_lot 0.13.0",
+ "recadra-audio",
+ "recadra-core",
+ "recadra-scenes",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tracing",
+ "ts-rs",
+ "wasmi",
+ "wat",
+]
+
+[[package]]
+name = "recadra-project"
+version = "0.3.0"
+dependencies = [
+ "proptest",
+ "recadra-core",
+ "recadra-scenes",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "time",
+ "tracing",
+ "ts-rs",
+ "windows",
+]
+
+[[package]]
+name = "recadra-scenes"
+version = "0.3.0"
+dependencies = [
+ "proptest",
+ "recadra-core",
+ "serde",
+ "serde_json",
+ "ts-rs",
+]
+
+[[package]]
+name = "recadra-streaming"
+version = "0.3.0"
+dependencies = [
+ "crossbeam-channel",
+ "parking_lot 0.13.0",
+ "rcgen",
+ "recadra-audio",
+ "recadra-core",
+ "recadra-diagnostics",
+ "recadra-encoding",
+ "recadra-engine",
+ "recadra-ffmpeg",
+ "recadra-project",
+ "recadra-scenes",
+ "rustls",
+ "serde",
+ "tempfile",
+ "tracing",
+ "ts-rs",
+ "url",
+ "windows",
+]
+
+[[package]]
+name = "recadra-video"
+version = "0.3.0"
+dependencies = [
+ "recadra-core",
+ "recadra-devices",
+ "recadra-scenes",
+ "serde",
+ "tracing",
+ "ts-rs",
+ "windows",
+ "windows-core",
+ "windows-numerics",
+]
+
+[[package]]
 name = "redox_syscall"
 version = "0.5.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2842,289 +3125,6 @@ dependencies = [
  "wasm-bindgen-futures",
  "web-sys",
  "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "rift-app"
-version = "0.2.0"
-dependencies = [
- "crossbeam-channel",
- "image",
- "parking_lot 0.13.0",
- "rift-audio",
- "rift-capture",
- "rift-core",
- "rift-devices",
- "rift-diagnostics",
- "rift-encoding",
- "rift-engine",
- "rift-ffmpeg",
- "rift-hotkeys",
- "rift-plugins",
- "rift-project",
- "rift-scenes",
- "rift-streaming",
- "rift-video",
- "serde",
- "serde_json",
- "tempfile",
- "tracing",
- "ts-rs",
- "windows",
-]
-
-[[package]]
-name = "rift-audio"
-version = "0.2.0"
-dependencies = [
- "crossbeam-channel",
- "nnnoiseless",
- "parking_lot 0.13.0",
- "rift-core",
- "rift-devices",
- "rift-scenes",
- "serde",
- "tracing",
- "ts-rs",
- "windows",
- "windows-core",
-]
-
-[[package]]
-name = "rift-capture"
-version = "0.2.0"
-dependencies = [
- "image",
- "parking_lot 0.13.0",
- "rift-core",
- "rift-devices",
- "rift-scenes",
- "rift-video",
- "tempfile",
- "tracing",
- "webview2-com",
- "windows",
- "windows-core",
- "windows-numerics",
-]
-
-[[package]]
-name = "rift-core"
-version = "0.2.0"
-dependencies = [
- "parking_lot 0.13.0",
- "proptest",
- "serde",
- "serde_json",
- "thiserror 2.0.24",
- "ts-rs",
- "uuid",
- "windows",
- "windows-core",
-]
-
-[[package]]
-name = "rift-devices"
-version = "0.2.0"
-dependencies = [
- "rift-core",
- "rift-scenes",
- "serde",
- "tracing",
- "ts-rs",
- "windows",
- "windows-core",
-]
-
-[[package]]
-name = "rift-diagnostics"
-version = "0.2.0"
-dependencies = [
- "parking_lot 0.13.0",
- "rift-core",
- "serde",
- "tempfile",
- "time",
- "tracing",
- "tracing-subscriber",
- "ts-rs",
- "windows",
-]
-
-[[package]]
-name = "rift-encoding"
-version = "0.2.0"
-dependencies = [
- "crossbeam-channel",
- "parking_lot 0.13.0",
- "rift-audio",
- "rift-core",
- "rift-diagnostics",
- "rift-ffmpeg",
- "rift-project",
- "serde",
- "serde_json",
- "tempfile",
- "tracing",
- "ts-rs",
-]
-
-[[package]]
-name = "rift-engine"
-version = "0.2.0"
-dependencies = [
- "crossbeam-channel",
- "image",
- "parking_lot 0.13.0",
- "rift-audio",
- "rift-capture",
- "rift-core",
- "rift-devices",
- "rift-diagnostics",
- "rift-encoding",
- "rift-ffmpeg",
- "rift-project",
- "rift-scenes",
- "rift-video",
- "serde",
- "tempfile",
- "time",
- "tracing",
- "ts-rs",
-]
-
-[[package]]
-name = "rift-ffmpeg"
-version = "0.2.0"
-dependencies = [
- "libloading",
- "parking_lot 0.13.0",
- "rift-core",
- "serde",
- "tempfile",
- "tracing",
- "ts-rs",
-]
-
-[[package]]
-name = "rift-hotkeys"
-version = "0.2.0"
-dependencies = [
- "crossbeam-channel",
- "proptest",
- "rift-core",
- "rift-project",
- "serde",
- "tracing",
- "ts-rs",
- "windows",
-]
-
-[[package]]
-name = "rift-plugins"
-version = "0.2.0"
-dependencies = [
- "bytemuck",
- "parking_lot 0.13.0",
- "rift-audio",
- "rift-core",
- "rift-scenes",
- "serde",
- "serde_json",
- "tempfile",
- "tracing",
- "ts-rs",
- "wasmi",
- "wat",
-]
-
-[[package]]
-name = "rift-project"
-version = "0.2.0"
-dependencies = [
- "proptest",
- "rift-core",
- "rift-scenes",
- "serde",
- "serde_json",
- "tempfile",
- "time",
- "tracing",
- "ts-rs",
- "windows",
-]
-
-[[package]]
-name = "rift-scenes"
-version = "0.2.0"
-dependencies = [
- "proptest",
- "rift-core",
- "serde",
- "serde_json",
- "ts-rs",
-]
-
-[[package]]
-name = "rift-streaming"
-version = "0.2.0"
-dependencies = [
- "crossbeam-channel",
- "parking_lot 0.13.0",
- "rcgen",
- "rift-audio",
- "rift-core",
- "rift-diagnostics",
- "rift-encoding",
- "rift-engine",
- "rift-ffmpeg",
- "rift-project",
- "rift-scenes",
- "rustls",
- "serde",
- "tempfile",
- "tracing",
- "ts-rs",
- "url",
- "windows",
-]
-
-[[package]]
-name = "rift-studio"
-version = "0.2.0"
-dependencies = [
- "parking_lot 0.13.0",
- "rfd",
- "rift-app",
- "rift-core",
- "rift-devices",
- "rift-diagnostics",
- "rift-encoding",
- "rift-ffmpeg",
- "rift-project",
- "rift-streaming",
- "serde_json",
- "tauri",
- "tauri-build",
- "tracing",
- "webview2-com",
- "windows",
- "windows-core",
-]
-
-[[package]]
-name = "rift-video"
-version = "0.2.0"
-dependencies = [
- "rift-core",
- "rift-devices",
- "rift-scenes",
- "serde",
- "tracing",
- "ts-rs",
- "windows",
- "windows-core",
- "windows-numerics",
 ]
 
 [[package]]

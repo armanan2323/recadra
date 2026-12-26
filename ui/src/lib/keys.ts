@@ -1,4 +1,4 @@
-/** Names of keys as in `crates/rift-hotkeys/src/combo.rs`, by virtual key code. */
+/** Names of keys as in `crates/recadra-hotkeys/src/combo.rs`, by virtual key code. */
 const NAMED: Partial<Record<number, string>> = {
   0x08: "Backspace",
   0x09: "Tab",

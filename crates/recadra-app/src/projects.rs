@@ -1,0 +1,360 @@
+//! Profiles and scene collections.
+
+use std::sync::Arc;
+use std::sync::atomic::Ordering;
+
+use recadra_core::{CollectionId, Error, ErrorKind, ProfileId, Result};
+use recadra_project::store::free_name;
+use recadra_project::{AppPaths, NamedEntry, Profile, ProjectStore};
+use recadra_scenes::SceneCollection;
+use recadra_streaming::{SecretStore, ServerAddress, key_name};
+
+use crate::event::*;
+use crate::studio::{FileFilter, State, Studio};
+
+const JSON: &[&str] = &["json"];
+const PROFILE_FILE: FileFilter = FileFilter {
+    name: "Recadra profile",
+    extensions: JSON,
+};
+const SCENES_FILE: FileFilter = FileFilter {
+    name: "Recadra scenes",
+    extensions: JSON,
+};
+
+/// Deletes the stream keys of all profiles. The uninstaller asks for this together with the
+/// data folders, because Windows keeps the keys in another place.
+pub fn delete_stream_keys(paths: &AppPaths, secrets: &dyn SecretStore) -> Result<()> {
+    let mut result = Ok(());
+    for id in ProjectStore::new(paths.clone()).profile_ids() {
+        if let Err(e) = secrets.delete(&key_name(&id)) {
+            result = Err(e);
+        }
+    }
+    result
+}
+
+/// Trims a name and checks that no other entry uses it.
+fn check_name(name: &str, entries: &[NamedEntry], own_id: Option<&str>) -> Result<String> {
+    let name = name.trim();
+    if name.is_empty() || name.chars().count() > 120 || name.chars().any(char::is_control) {
+        return Err(Error::invalid("Enter a name of up to 120 characters."));
+    }
+    let taken =
+        |e: &&NamedEntry| Some(e.id.as_str()) != own_id && e.name.eq_ignore_ascii_case(name);
+    if let Some(other) = entries.iter().find(taken) {
+        return Err(Error::new(
+            ErrorKind::AlreadyExists,
+            format!("The name \"{}\" is already used.", other.name),
+        ));
+    }
+    Ok(name.to_owned())
+}
+
+impl Studio {
+    /// Saves before other data takes the place of the current one.
+    fn save_current(&self) -> Result<()> {
+        self.save();
+        if self.save_failed.load(Ordering::Acquire) {
+            return Err(Error::new(
+                ErrorKind::Io,
+                "The current changes could not be saved, so nothing else was opened.",
+            ));
+        }
+        Ok(())
+    }
+
+    fn show_notes(&self, notes: Vec<String>) {
+        notes
+            .into_iter()
+            .for_each(|note| self.events.tell(NoticeLevel::Warning, note));
+    }
+
+    fn exported(&self, path: std::path::PathBuf) {
+        let message = format!("Exported as {}.", crate::shell::file_name(&path));
+        let action = Some(NoticeAction::RevealFile {
+            file: self.remember_file(path),
+        });
+        self.events.notice(Notice {
+            level: NoticeLevel::Success,
+            message,
+            detail: None,
+            action,
+        });
+    }
+
+    // Profiles
+
+    /// Applies the video and audio settings of a profile, or none of them.
+    fn apply_profile(&self, state: &State, profile: &Profile) -> Result<()> {
+        self.engine.set_video(&profile.video)?;
+        self.engine.set_audio(&profile.audio).inspect_err(|_| {
+            let _ = self.engine.set_video(&state.profile.video);
+        })
+    }
+
+    /// Changes the settings of the current profile.
+    pub fn set_profile(&self, mut profile: Profile) -> Result<()> {
+        profile.validate()?;
+        let renamed = {
+            let mut state = self.state.lock();
+            if profile.id != state.profile.id {
+                return Err(Error::state("Another profile is active now."));
+            }
+            // Only a new address, so that an imported profile with a wrong one can be changed.
+            let server = &profile.streaming.server;
+            if *server != state.profile.streaming.server && !server.trim().is_empty() {
+                ServerAddress::parse(server)?;
+            }
+            let renamed = profile.name != state.profile.name;
+            if renamed {
+                let own = Some(profile.id.as_str());
+                profile.name = check_name(&profile.name, &self.store.profiles(), own)?;
+            }
+            self.apply_profile(&state, &profile)?;
+            state.profile = profile;
+            state.touch(|u| u.profile = true);
+            self.events.send(Change::Profile(state.profile_state()));
+            renamed
+        };
+        if renamed {
+            self.save();
+            self.events.send(Change::Profiles(self.store.profiles()));
+        }
+        Ok(())
+    }
+
+    fn require_no_outputs(&self) -> Result<()> {
+        if self.engine.is_busy() {
+            return Err(Error::state(
+                "Stop recording and streaming before switching profiles.",
+            ));
+        }
+        Ok(())
+    }
+
+    pub fn open_profile(&self, profile: ProfileId) -> Result<()> {
+        if self.state.lock().profile.id == profile {
+            return Ok(());
+        }
+        self.require_no_outputs()?;
+        self.save_current()?;
+        let mut notes = Vec::new();
+        let profile = self.store.open_profile(&profile, &mut notes)?;
+        let key = self.secrets.read(&key_name(profile.id.as_str()));
+        let key_saved = key
+            .inspect_err(|e| self.events.error(e))
+            .is_ok_and(|k| k.is_some());
+        {
+            let mut state = self.state.lock();
+            self.apply_profile(&state, &profile)?;
+            state.settings.active_profile = Some(profile.id.clone());
+            state.profile = profile;
+            state.key_saved = key_saved;
+            state.touch(|u| u.settings = true);
+            self.events.send(Change::Profile(state.profile_state()));
+        }
+        self.show_notes(notes);
+        Ok(())
+    }
+
+    fn add_profile(&self, profile: Profile) -> Result<()> {
+        self.require_no_outputs()?;
+        self.store.save_profile(&profile)?;
+        self.events.send(Change::Profiles(self.store.profiles()));
+        self.open_profile(profile.id)
+    }
+
+    /// Creates a profile with default settings and switches to it.
+    pub fn new_profile(&self, name: String) -> Result<()> {
+        self.add_profile(Profile::new(&check_name(
+            &name,
+            &self.store.profiles(),
+            None,
+        )?))
+    }
+
+    /// Copies the current profile and switches to the copy. The stream key is not copied.
+    pub fn duplicate_profile(&self, name: String) -> Result<()> {
+        let name = check_name(&name, &self.store.profiles(), None)?;
+        let current = self.state.lock().profile.clone();
+        self.add_profile(Profile {
+            id: ProfileId::new(),
+            name,
+            ..current
+        })
+    }
+
+    /// Deletes a profile and its stream key.
+    pub fn delete_profile(&self, profile: ProfileId) -> Result<()> {
+        let others = self
+            .store
+            .profiles()
+            .into_iter()
+            .find(|e| e.id != profile.as_str());
+        let Some(other) = others else {
+            return Err(Error::state("The last profile cannot be deleted."));
+        };
+        if self.state.lock().profile.id == profile {
+            self.open_profile(ProfileId(other.id))?;
+        }
+        self.store.delete_profile(&profile)?;
+        if let Err(e) = self.secrets.delete(&key_name(profile.as_str())) {
+            self.events.error(&e);
+        }
+        self.events.send(Change::Profiles(self.store.profiles()));
+        Ok(())
+    }
+
+    /// Asks for a file and writes the current profile to it, without the stream key.
+    pub fn export_profile(&self) -> Result<()> {
+        let profile = self.state.lock().profile.clone();
+        let name = format!(
+            "{}.json",
+            recadra_project::filename::sanitize(&profile.name)
+        );
+        if let Some(path) = self.host.save_file("Export profile", &name, PROFILE_FILE) {
+            self.store.export_profile(&profile, &path)?;
+            self.exported(path);
+        }
+        Ok(())
+    }
+
+    /// Asks for a file and adds its profile to the list.
+    pub fn import_profile(&self) -> Result<Option<NamedEntry>> {
+        let Some(path) = self.host.open_file("Import profile", PROFILE_FILE) else {
+            return Ok(None);
+        };
+        let profile = self.store.import_profile(&path)?;
+        self.events.send(Change::Profiles(self.store.profiles()));
+        Ok(Some(NamedEntry {
+            id: profile.id.0,
+            name: profile.name,
+        }))
+    }
+
+    // Scene collections
+
+    fn show_collection(&self, collection: SceneCollection) {
+        let mut state = self.state.lock();
+        state.settings.active_collection = Some(collection.id.clone());
+        state.collection = Arc::new(collection);
+        state.history.clear();
+        state.touch(|u| u.settings = true);
+        self.engine.set_collection(state.collection.clone());
+        self.events.send(Change::Scenes(state.scene_state()));
+    }
+
+    pub fn open_collection(&self, collection: CollectionId) -> Result<()> {
+        if self.state.lock().collection.id == collection {
+            return Ok(());
+        }
+        self.save_current()?;
+        let mut notes = Vec::new();
+        self.show_collection(self.store.open_collection(&collection, &mut notes)?);
+        self.show_notes(notes);
+        Ok(())
+    }
+
+    fn add_collection(&self, collection: SceneCollection) -> Result<()> {
+        self.save_current()?;
+        self.store.save_collection(&collection)?;
+        self.events
+            .send(Change::Collections(self.store.collections()));
+        self.show_collection(collection);
+        Ok(())
+    }
+
+    /// Creates an empty scene collection and switches to it.
+    pub fn new_collection(&self, name: String) -> Result<()> {
+        let name = check_name(&name, &self.store.collections(), None)?;
+        self.add_collection(SceneCollection::new(&name))
+    }
+
+    /// Copies the current scene collection and switches to the copy.
+    pub fn duplicate_collection(&self, name: String) -> Result<()> {
+        let name = check_name(&name, &self.store.collections(), None)?;
+        let current = (*self.state.lock().collection).clone();
+        self.add_collection(SceneCollection {
+            id: CollectionId::new(),
+            name,
+            ..current
+        })
+    }
+
+    pub fn rename_collection(&self, name: String) -> Result<()> {
+        {
+            let mut state = self.state.lock();
+            let mut collection = (*state.collection).clone();
+            let own = Some(collection.id.as_str());
+            let name = check_name(&name, &self.store.collections(), own)?;
+            collection.rename(&name)?;
+            self.replace_collection(&mut state, collection);
+        }
+        self.save();
+        self.events
+            .send(Change::Collections(self.store.collections()));
+        Ok(())
+    }
+
+    pub fn delete_collection(&self, collection: CollectionId) -> Result<()> {
+        let others = self
+            .store
+            .collections()
+            .into_iter()
+            .find(|e| e.id != collection.as_str());
+        let Some(other) = others else {
+            return Err(Error::state("The last scene collection cannot be deleted."));
+        };
+        if self.state.lock().collection.id == collection {
+            self.open_collection(CollectionId(other.id))?;
+        }
+        self.store.delete_collection(&collection)?;
+        self.events
+            .send(Change::Collections(self.store.collections()));
+        Ok(())
+    }
+
+    /// Asks for a file and writes the current scenes to it.
+    pub fn export_collection(&self) -> Result<()> {
+        let collection = self.state.lock().collection.clone();
+        let name = format!(
+            "{}.json",
+            recadra_project::filename::sanitize(&collection.name)
+        );
+        if let Some(path) = self
+            .host
+            .save_file("Export scene collection", &name, SCENES_FILE)
+        {
+            self.store.export_collection(&collection, &path)?;
+            self.exported(path);
+        }
+        Ok(())
+    }
+
+    /// Asks for a file and adds its scenes to the list.
+    pub fn import_collection(&self) -> Result<Option<NamedEntry>> {
+        let Some(path) = self.host.open_file("Import scene collection", SCENES_FILE) else {
+            return Ok(None);
+        };
+        let mut notes = Vec::new();
+        let collection = self.store.import_collection(&path, &mut notes)?;
+        self.show_notes(notes);
+        self.events
+            .send(Change::Collections(self.store.collections()));
+        Ok(Some(NamedEntry {
+            id: collection.id.0,
+            name: collection.name,
+        }))
+    }
+
+    /// A name for a new profile or collection that is not used yet.
+    pub fn suggest_name(&self, base: String, collection: bool) -> Result<String> {
+        let entries = if collection {
+            self.store.collections()
+        } else {
+            self.store.profiles()
+        };
+        Ok(free_name(base.trim(), &entries))
+    }
+}

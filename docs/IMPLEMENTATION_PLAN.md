@@ -6,28 +6,28 @@ pass before each one counts as finished. Current progress is in `FEATURE_MATRIX.
 ## Structure
 
 ```text
-ui/            React + TypeScript. Holds view state only.
+ui/               React + TypeScript. Holds view state only.
   |  typed commands and events (Tauri IPC)
-src-tauri/     Application shell: window, dialogs, one instance, packaging
+src-tauri/        Application shell: window, dialogs, one instance, packaging
   |
-rift-app       The application without its window: state, commands, events, undo
+recadra-app       The application without its window: state, commands, events, undo
   |
-rift-engine    The running session: graphics thread, sources, recorder, transitions
+recadra-engine    The running session: graphics thread, sources, recorder, transitions
   |
-  +-- rift-video      Direct3D 11 compositor, filters, transitions, preview
-  +-- rift-capture    Display, window, game and camera capture
-  +-- rift-audio      WASAPI capture, mixer, DSP, meters, monitoring
-  +-- rift-encoding   Encoder detection, encoder threads, recording files
-  +-- rift-streaming  RTMP output, reconnect, stream key storage
-  +-- rift-devices    Enumeration and change notifications
-  +-- rift-hotkeys    Global shortcuts
-  +-- rift-plugins    WebAssembly sandbox
-  +-- rift-project    Settings, profiles, scene files, recordings list
-  +-- rift-diagnostics  Logs, counters, reports
+  +-- recadra-video        Direct3D 11 compositor, filters, transitions, preview
+  +-- recadra-capture      Display, window, game and camera capture
+  +-- recadra-audio        WASAPI capture, mixer, DSP, meters, monitoring
+  +-- recadra-encoding     Encoder detection, encoder threads, recording files
+  +-- recadra-streaming    RTMP output, reconnect, stream key storage
+  +-- recadra-devices      Enumeration and change notifications
+  +-- recadra-hotkeys      Global shortcuts
+  +-- recadra-plugins      WebAssembly sandbox
+  +-- recadra-project      Settings, profiles, scene files, recordings list
+  +-- recadra-diagnostics  Logs, counters, reports
   |
-  +-- rift-scenes     Scene model (plain data, no I/O)
-  +-- rift-ffmpeg     Safe wrapper around the FFmpeg libraries
-  +-- rift-core       Errors, clock, geometry, ids
+  +-- recadra-scenes       Scene model (plain data, no I/O)
+  +-- recadra-ffmpeg       Safe wrapper around the FFmpeg libraries
+  +-- recadra-core         Errors, clock, geometry, ids
 ```
 
 ## Milestones

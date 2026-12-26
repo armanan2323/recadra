@@ -7,7 +7,7 @@ body:
       value: |
         You can write in English or Russian. Можно писать по-русски.
 
-        [Known limitations](https://github.com/armanan2323/rift-studio/blob/main/docs/KNOWN_LIMITATIONS.md) lists what is already known to be missing.
+        [Known limitations](https://github.com/armanan2323/recadra/blob/main/docs/KNOWN_LIMITATIONS.md) lists what is already known to be missing.
   - type: textarea
     id: goal
     attributes:

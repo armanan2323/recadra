@@ -85,7 +85,7 @@ export function WelcomeDialog({ onClose }: { onClose: () => void }) {
   };
   return (
     <Dialog
-      title={first ? "Welcome to Rift Studio" : "Setup assistant"}
+      title={first ? "Welcome to Recadra" : "Setup assistant"}
       className="dialog-welcome"
       onClose={() => void done().catch(onClose)}
       footer={

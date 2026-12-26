@@ -11,7 +11,7 @@ import { confirm } from "../state/view";
 import { Found } from "./parts";
 
 const PERMISSIONS: Record<PluginPermission, string> = {
-  log: "Write messages to the log of Rift Studio",
+  log: "Write messages to the log of Recadra",
 };
 
 function Permissions({ manifest }: { manifest: PluginManifest }) {

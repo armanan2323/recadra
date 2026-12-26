@@ -6,9 +6,9 @@ use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use parking_lot::Mutex;
-use rift_app::{Activity, AppEvent, Change, FileFilter, Host, Studio, on_session_end};
-use rift_core::APP_NAME;
-use rift_project::settings::{Theme, WindowPlacement};
+use recadra_app::{Activity, AppEvent, Change, FileFilter, Host, Studio, on_session_end};
+use recadra_core::APP_NAME;
+use recadra_project::settings::{Theme, WindowPlacement};
 use tauri::image::Image;
 use tauri::ipc::Channel;
 use tauri::webview::{NewWindowResponse, PermissionResponse};

@@ -18,7 +18,7 @@ export { sleep };
 export const ROOT = resolve(import.meta.dirname, "../../..");
 /** Everything that the tests write. */
 const OUTPUT = join(ROOT, "test-output", "e2e");
-const PROGRAM = process.env["RIFT_E2E_PROGRAM"] ?? join(ROOT, "target", "debug", "rift-studio.exe");
+const PROGRAM = process.env["RECADRA_E2E_PROGRAM"] ?? join(ROOT, "target", "debug", "recadra.exe");
 const TOOLS = join(ROOT, "third_party", "ffmpeg", "bin");
 export const FFMPEG = join(TOOLS, "ffmpeg.exe");
 const DESKTOP = join(import.meta.dirname, "desktop.ps1");
@@ -139,7 +139,7 @@ export class App {
     const app = new App(await App.connect(port), data, port, running);
     if (welcome && !(await app.snapshot()).settings.setup_finished) {
       await app.button("Start with an empty scene").click();
-      await app.dialog("Welcome to Rift Studio").waitFor({ state: "detached" });
+      await app.dialog("Welcome to Recadra").waitFor({ state: "detached" });
     }
     return app;
   }
@@ -157,7 +157,7 @@ export class App {
     const shell = spawn("powershell.exe", [...options, "-Program", PROGRAM, "-Cache", OUTPUT], {
       env: {
         ...process.env,
-        RIFT_STUDIO_DATA_DIR: data,
+        RECADRA_DATA_DIR: data,
         WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
       },
       stdio: ["pipe", "pipe", "inherit"],

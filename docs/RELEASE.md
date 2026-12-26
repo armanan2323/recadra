@@ -22,8 +22,8 @@ The results are in `target/package`:
 
 | File | Content |
 |---|---|
-| `Rift-Studio-<version>-setup.exe` | Installer for the current Windows user (NSIS) |
-| `Rift-Studio-<version>-portable.zip` | The same program with `portable.txt`, which keeps all data in its folder |
+| `Recadra-<version>-setup.exe` | Installer for the current Windows user (NSIS) |
+| `Recadra-<version>-portable.zip` | The same program with `portable.txt`, which keeps all data in its folder |
 | `SHA256SUMS.txt` | Checksums of both |
 
 `package.ps1` stops if the program contains names of folders on this computer, if it needs the
@@ -38,7 +38,7 @@ powershell -ExecutionPolicy Bypass -File scripts/check-package.ps1
 ```
 
 This compares both packages, installs the program into a temporary folder, runs all tests of
-the program with the installed copy and uninstalls it again. It stops if Rift Studio is
+the program with the installed copy and uninstalls it again. It stops if Recadra is
 installed for this user, because the test would replace that copy.
 
 Also try these by hand before a release, because they need the desktop or the internet:
@@ -49,10 +49,10 @@ Also try these by hand before a release, because they need the desktop or the in
 
 ## Installer
 
-- It installs to `%LOCALAPPDATA%\Rift Studio` without administrator rights. `/S` installs
+- It installs to `%LOCALAPPDATA%\Recadra` without administrator rights. `/S` installs
   without questions, `/D=C:\folder` (last, without quotes) chooses the folder, `/NS` creates no
   shortcuts.
-- If Rift Studio is running, it is closed first. A recording is completed before that.
+- If Recadra is running, it is closed first. A recording is completed before that.
 - WebView2 is only downloaded if it is missing, which should not happen on Windows 11.
 - "Delete the application data" in the uninstaller removes settings, scenes, logs and stream
   keys. Without it, they stay for the next installation. `/S /DELETEAPPDATA` does it without
@@ -79,7 +79,7 @@ The Tauri CLI then signs the program, the uninstaller and the installer. This wa
 
 ## Licenses
 
-Rift Studio is under the MIT License (`LICENSE`).
+Recadra is under the MIT License (`LICENSE`).
 
 H.264, HEVC and AAC are covered by patents in some countries. The software licenses do not
 include them. Ask for legal advice before a commercial release.
@@ -105,5 +105,5 @@ include them. Ask for legal advice before a commercial release.
 - **Rust standard library.** Its notices come from the installed Rust compiler.
 
 FFmpeg builds with `--enable-gpl` or `--enable-nonfree` must not be shipped together with
-Rift Studio, unless Rift Studio itself gets a matching license. Users may choose such a build
+Recadra, unless Recadra itself gets a matching license. Users may choose such a build
 on their own computer in Settings > Advanced.

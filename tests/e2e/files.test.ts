@@ -126,7 +126,7 @@ describe("files", () => {
     await settings.getByRole("button", { name: "Install plugin" }).click();
     await app.pickFile(PLUGIN);
     const offer = settings.getByRole("group", { name: "Install Tremolo" });
-    await offer.getByText("Write messages to the log of Rift Studio").waitFor();
+    await offer.getByText("Write messages to the log of Recadra").waitFor();
     assert.deepEqual((await app.snapshot()).plugins, []);
     await offer.getByRole("button", { name: "Install", exact: true }).click();
     const use = settings.getByRole("switch", { name: "Use Tremolo" });
@@ -174,7 +174,7 @@ describe("files", () => {
     await app.page.keyboard.press("Escape");
     for (const path of [file, log]) {
       const text = readFileSync(path, "utf8");
-      assert.match(text, /Rift Studio|rift/);
+      assert.match(text, /Recadra|recadra/);
       assert.ok(!text.toLowerCase().includes(homedir().toLowerCase()), `${path} names the user folder`);
     }
     assert.match(readFileSync(file, "utf8"), /Graphics cards[\s\S]*Encoders/);

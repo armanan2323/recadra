@@ -3,6 +3,6 @@ import type { CameraFormat } from "./CameraFormat";
 
 export type CameraSettings = { device_id: string, device_name: string, 
 /**
- * `None` lets Rift Studio choose a suitable format.
+ * `None` lets Recadra choose a suitable format.
  */
 format: CameraFormat | null, };

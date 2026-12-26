@@ -31,7 +31,7 @@ const MOVING = `<body><div id="box" style="position: absolute; width: 200px; hei
 </script>`;
 
 /** A file that no test may ever find in the folder of the user. */
-const DOWNLOAD = "rift-studio-e2e-must-not-exist.bin";
+const DOWNLOAD = "recadra-e2e-must-not-exist.bin";
 
 /**
  * Tries what a page from a stranger could try, and reports what has worked. Every attempt

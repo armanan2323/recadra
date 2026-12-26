@@ -9,7 +9,7 @@ body:
 
         Everybody can read this page. Leave out stream keys and private addresses of overlays.
 
-        [Troubleshooting](https://github.com/armanan2323/rift-studio/blob/main/docs/TROUBLESHOOTING.md) has answers to common problems.
+        [Troubleshooting](https://github.com/armanan2323/recadra/blob/main/docs/TROUBLESHOOTING.md) has answers to common problems.
   - type: textarea
     id: problem
     attributes:
@@ -28,9 +28,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: Version of Rift Studio
+      label: Version of Recadra
       description: Help > About shows it.
-      placeholder: 0.2.0
+      placeholder: 0.3.0
     validations:
       required: true
   - type: dropdown

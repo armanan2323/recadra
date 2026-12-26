@@ -1,21 +1,21 @@
-# Rift Studio
+# Recadra
 
 **English** | [Русский](README.ru.md)
 
-Rift Studio records and streams your screen on Windows 11. You arrange displays, windows,
+Recadra records and streams your screen on Windows 11. You arrange displays, windows,
 games, cameras, pictures, videos, web pages and text in scenes, mix the sound of every source,
 and record the result or send it to a streaming service.
 
-![Rift Studio changes scenes, moves a title and records](docs/images/demo.webp)
+![Recadra changes scenes, moves a title and records](docs/images/demo.webp)
 
 The core is written in Rust, the interface in TypeScript with React, in a Tauri 2 window.
-Rift Studio is an independent project. It is not related to OBS Studio and does not load
-OBS plugins.
+Recadra is an independent project. It is not related to OBS Studio and does not load
+OBS plugins. Up to version 0.2.0 its name was Rift Studio.
 
 ## Games on notebooks with two graphics cards
 
 Many gaming notebooks have two graphics cards: a slow one that drives the display, and a fast one
-for games. Rift Studio composes and encodes the recording on the card that drives the display, so
+for games. Recadra composes and encodes the recording on the card that drives the display, so
 the game can have the fast one for itself. This was measured on a notebook with Intel Iris Xe and
 NVIDIA RTX 3050. A test program took the place of a game and filled the NVIDIA card completely:
 
@@ -29,21 +29,24 @@ Real games were not measured yet. [docs/CAPABILITIES.md](docs/CAPABILITIES.md) h
 
 ## Download
 
-Get it from the [latest release](https://github.com/armanan2323/rift-studio/releases/latest):
+Get it from the [latest release](https://github.com/armanan2323/recadra/releases/latest):
 
 | File | |
 |---|---|
-| `Rift-Studio-<version>-setup.exe` | Installs for your Windows user, without administrator rights |
-| `Rift-Studio-<version>-portable.zip` | Runs from any folder and keeps its data there |
+| `Recadra-<version>-setup.exe` | Installs for your Windows user, without administrator rights |
+| `Recadra-<version>-portable.zip` | Runs from any folder and keeps its data there |
 
 You need Windows 11 on a 64-bit Intel or AMD processor.
+
+If you have used Rift Studio, Recadra copies your settings, scenes and stream keys at its first
+start. [The user guide](docs/USER_GUIDE.md#coming-from-rift-studio) says more.
 
 The files are not signed, so Windows warns before the first start. Choose "More info" and "Run
 anyway". To check that your download is complete and unchanged, compare the result of this
 command with `SHA256SUMS.txt` of the release:
 
 ```powershell
-Get-FileHash .\Rift-Studio-*
+Get-FileHash .\Recadra-*
 ```
 
 ## What works
@@ -59,7 +62,7 @@ Get-FileHash .\Rift-Studio-*
 - Audio plugins in a WebAssembly sandbox
 - Log, performance counters and a report without private data
 
-There are no accounts, no usage statistics and no uploads. Rift Studio only uses the network when
+There are no accounts, no usage statistics and no uploads. Recadra only uses the network when
 you start a stream or add a web page to a scene.
 
 ## What to expect
@@ -70,9 +73,9 @@ streaming services are not tested. The interface is in English only, and web pag
 
 [docs/FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md) lists every feature with its tests.
 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) says what does not work. If something else
-goes wrong, [open an issue](https://github.com/armanan2323/rift-studio/issues/new/choose) and add
+goes wrong, [open an issue](https://github.com/armanan2323/recadra/issues/new/choose) and add
 the text from Tools > Diagnostics report. Questions and ideas are welcome in the
-[discussions](https://github.com/armanan2323/rift-studio/discussions).
+[discussions](https://github.com/armanan2323/recadra/discussions).
 
 ## Using it
 
@@ -125,7 +128,7 @@ powershell -ExecutionPolicy Bypass -File scripts/package.ps1
 
 ## License
 
-Rift Studio is under the [MIT License](LICENSE).
+Recadra is under the [MIT License](LICENSE).
 
 The packages contain unchanged libraries of [FFmpeg](https://ffmpeg.org) under the LGPL 3 and
 components of other authors. Their licenses are in the folder `licenses` next to the program.

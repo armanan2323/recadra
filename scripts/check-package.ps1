@@ -7,7 +7,7 @@
     the program with the installed copy, uninstalls it and checks that nothing is left. The
     folder is outside of the project, so the program cannot find FFmpeg there by accident.
 
-    Stops if Rift Studio is installed for this user, because the test would replace that copy.
+    Stops if Recadra is installed for this user, because the test would replace that copy.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File scripts/check-package.ps1
@@ -18,8 +18,8 @@ param()
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
 $Packages = Join-Path $Root 'target\package'
-$Temp = Join-Path $env:TEMP "rift-studio-package-$PID"
-$Entry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Rift Studio'
+$Temp = Join-Path $env:TEMP "recadra-package-$PID"
+$Entry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Recadra'
 Set-Location $Root
 
 function Start-Silent([string]$Program, [string]$Arguments) {
@@ -42,7 +42,7 @@ function Get-Program([string]$Path) {
     $text -replace '__TAURI_BUNDLE_TYPE_VAR_...', ''
 }
 
-if (Test-Path $Entry) { throw 'Rift Studio is installed. Uninstall it before this test.' }
+if (Test-Path $Entry) { throw 'Recadra is installed. Uninstall it before this test.' }
 if (-not (Test-Path "$Packages\SHA256SUMS.txt")) { throw 'Run scripts\package.ps1 first.' }
 
 foreach ($line in Get-Content "$Packages\SHA256SUMS.txt") {
@@ -62,22 +62,22 @@ try {
     Start-Silent $setup "/S /NS /D=$installed"
     if (-not (Test-Path $Entry)) { throw 'The program is missing in the list of installed programs.' }
 
-    $portable = Join-Path $Temp 'Rift Studio'
-    $a = Get-Listing $portable '\portable.txt', '\rift-studio.exe'
-    $b = Get-Listing $installed '\uninstall.exe', '\rift-studio.exe'
+    $portable = Join-Path $Temp 'Recadra'
+    $a = Get-Listing $portable '\portable.txt', '\recadra.exe'
+    $b = Get-Listing $installed '\uninstall.exe', '\recadra.exe'
     $difference = Compare-Object $a $b
     if ($difference) { throw "The packages have different content:`n$($difference | Out-String)" }
-    $a, $b = $portable, $installed | ForEach-Object { Get-Program "$_\rift-studio.exe" }
+    $a, $b = $portable, $installed | ForEach-Object { Get-Program "$_\recadra.exe" }
     if (-not [string]::Equals($a, $b, [StringComparison]::Ordinal)) {
         throw 'The packages contain different programs.'
     }
 
     'Testing the installed program'
-    $env:RIFT_E2E_PROGRAM = "$installed\rift-studio.exe"
+    $env:RECADRA_E2E_PROGRAM = "$installed\recadra.exe"
     & npm.cmd run --silent e2e
     if ($LASTEXITCODE -ne 0) { throw 'The installed program did not pass its tests.' }
 } finally {
-    Remove-Item Env:\RIFT_E2E_PROGRAM -ErrorAction SilentlyContinue
+    Remove-Item Env:\RECADRA_E2E_PROGRAM -ErrorAction SilentlyContinue
     if (Test-Path "$installed\uninstall.exe") {
         'Uninstalling'
         Start-Silent "$installed\uninstall.exe" '/S'

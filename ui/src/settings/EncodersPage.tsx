@@ -35,7 +35,7 @@ export function EncodersPage() {
     <>
       <Found words="test encoders hardware nvenc quick sync amf">
         <p className="form-note">
-          Rift Studio offers an encoder only after it has encoded a short clip on this computer.
+          Recadra offers an encoder only after it has encoded a short clip on this computer.
           Another graphics card or a new driver can change the result.
         </p>
         <Button

@@ -13,10 +13,10 @@ describe("the setup assistant", () => {
   it("stays the same until it has closed", async () => {
     load(snapshot(false));
     render(<WelcomeDialog onClose={() => undefined} />);
-    await screen.findByRole("dialog", { name: "Welcome to Rift Studio" });
+    await screen.findByRole("dialog", { name: "Welcome to Recadra" });
     // This change arrives before the answer to the command, which closes the window.
     act(() => load(snapshot(true)));
-    screen.getByRole("dialog", { name: "Welcome to Rift Studio" });
+    screen.getByRole("dialog", { name: "Welcome to Recadra" });
     screen.getByRole("button", { name: "Start with an empty scene" });
   });
 

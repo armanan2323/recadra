@@ -114,7 +114,7 @@ export function HotkeysPage() {
           value={binding.scope}
           options={[
             { value: "global", label: "In all programs" },
-            { value: "application", label: "Only in Rift Studio" },
+            { value: "application", label: "Only in Recadra" },
           ]}
           onChange={(scope) => set(hotkeys.map((b, n) => (n === index ? { ...b, scope } : b)))}
         />
