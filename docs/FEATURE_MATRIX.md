@@ -124,7 +124,7 @@ and other names are crates without `recadra-`. *Devices* are tests with real har
 | Profiles, scene collections | Tested | project, app | Top bar | app, program `settings` | Yes | |
 | Import and export | Tested | project | File menu | app, program `files` | | |
 | Versions, atomic writes, backups, damaged files | Tested | project | Notices | project | | |
-| Taking over the data of Rift Studio | Tested | project, app, streaming | Notices | app: settings, scenes, two stream keys, second start, a key that cannot be copied | | The sizes of the panels start again |
+| Taking over the data of Rift Studio | Tested | project, app, streaming | Notices | app: settings, scenes, two stream keys, second start, a key that cannot be copied | Data and test keys that version 0.2.0 has made | The sizes of the panels start again |
 | List of recordings, open, show in folder | Tested | project, app | `Recordings` | app, program | Yes | Opening a player only by hand |
 
 ## Plugins and diagnostics
