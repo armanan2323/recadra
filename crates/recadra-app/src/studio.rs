@@ -17,16 +17,18 @@ use recadra_ffmpeg::SearchPaths;
 use recadra_hotkeys::{GlobalHotkeys, HotkeyProblem};
 use recadra_plugins::PluginHost;
 use recadra_project::settings::{Theme, WindowPlacement};
-use recadra_project::{AppPaths, AppSettings, Library, Profile, ProjectStore};
+use recadra_project::{AppPaths, AppSettings, Library, Profile, ProjectStore, StreamServer};
 use recadra_scenes::source::ImageSettings;
 use recadra_scenes::{MediaSettings, SceneCollection, SourceKind};
-use recadra_streaming::{SecretStore, Streamer, key_name};
+use recadra_streaming::{SecretStore, Streamer};
 
 use crate::background::Task;
+use crate::clips::Turns;
 use crate::edit::{Edit, Edited};
 use crate::event::*;
 use crate::history::History;
 use crate::outputs::RunningJob;
+use crate::projects::saved_keys;
 use crate::report::{IMAGES, MEDIA};
 use crate::shell;
 use crate::signal::Signal;
@@ -94,7 +96,7 @@ pub(crate) struct Unsaved {
 pub(crate) struct State {
     pub settings: AppSettings,
     pub profile: Profile,
-    pub key_saved: bool,
+    pub keys_saved: Vec<StreamServer>,
     pub collection: Arc<SceneCollection>,
     pub history: History,
     pub library: Library,
@@ -119,7 +121,7 @@ impl State {
     pub fn profile_state(&self) -> Box<ProfileState> {
         Box::new(ProfileState {
             profile: self.profile.clone(),
-            stream_key_saved: self.key_saved,
+            stream_keys_saved: self.keys_saved.clone(),
         })
     }
 
@@ -194,6 +196,7 @@ pub struct Studio {
     pub(crate) saving: Mutex<()>,
     pub(crate) save_failed: AtomicBool,
     pub(crate) jobs: Mutex<Vec<RunningJob>>,
+    pub(crate) pictures: Turns,
     pub(crate) hotkeys: Mutex<Option<GlobalHotkeys>>,
     pub(crate) tasks: Sender<Task>,
     pub(crate) stopping: AtomicBool,
@@ -304,14 +307,11 @@ impl Studio {
         })?);
         engine.set_monitor(monitor_target(&settings));
 
-        let key_saved = secrets
-            .read(&key_name(restored.profile.id.as_str()))
-            .inspect_err(|e| events.error(e))
-            .is_ok_and(|key| key.is_some());
+        let keys_saved = saved_keys(&restored.profile.id, secrets.as_ref(), &events);
         let mut state = State {
             settings,
             profile: restored.profile,
-            key_saved,
+            keys_saved,
             collection,
             history: History::default(),
             library,
@@ -373,6 +373,7 @@ impl Studio {
                 saving: Mutex::new(()),
                 save_failed: AtomicBool::new(false),
                 jobs: Mutex::default(),
+                pictures: Turns::default(),
                 hotkeys: Mutex::new(hotkeys),
                 tasks,
                 stopping: AtomicBool::new(false),

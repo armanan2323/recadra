@@ -5,23 +5,43 @@ use std::path::{Path, PathBuf};
 use recadra_core::{Error, ProfileId, RecordingId, Result};
 use recadra_encoding::detect::{choose, detect};
 use recadra_encoding::{
-    DiskLimits, EncoderFamily, EncoderReport, EncoderState, Job, JobState, remux_recording,
-    repair_recording, sort_by_preference,
+    ClipSettings, DiskLimits, EncoderFamily, EncoderReport, EncoderState, Job, JobState,
+    create_clip, remux_recording, repair_recording, sort_by_preference,
 };
 use recadra_engine::recorder::{recordings_folder, save_screenshot, screenshot_name};
 use recadra_engine::{RecordingEvent, RecordingRequest};
 use recadra_project::profile::VideoCodec;
-use recadra_project::{AppSettings, Container, Profile, RecordingEntry, RecordingState};
+use recadra_project::{
+    AppSettings, Container, Profile, RecordingEntry, RecordingState, StreamServer,
+};
 use recadra_streaming::{StreamEvent, StreamKey, StreamRequest, key_name};
 
+use crate::clips;
 use crate::event::*;
 use crate::shell;
 use crate::signal::Signal;
 use crate::studio::Studio;
 
+/// What a new file is made for.
+enum Task {
+    Convert,
+    Repair,
+    Clip(ClipSettings),
+}
+
+impl Task {
+    fn kind(&self) -> JobKind {
+        match self {
+            Self::Convert => JobKind::Convert,
+            Self::Repair => JobKind::Repair,
+            Self::Clip(_) => JobKind::Clip,
+        }
+    }
+}
+
 pub(crate) struct RunningJob {
     id: u32,
-    kind: JobKind,
+    task: Task,
     recording: RecordingId,
     job: Job,
 }
@@ -30,7 +50,7 @@ impl RunningJob {
     pub fn info(&self) -> JobInfo {
         JobInfo {
             id: self.id,
-            kind: self.kind,
+            kind: self.task.kind(),
             recording: self.recording.clone(),
             state: self.job.state(),
         }
@@ -158,7 +178,7 @@ impl Studio {
             settings.remux_to_mp4 && entry.path.to_lowercase().ends_with(".mkv")
         };
         if copy && !self.is_stopping() {
-            if let Err(e) = self.start_job(&entry.id, JobKind::Convert) {
+            if let Err(e) = self.start_job(&entry.id, Task::Convert) {
                 self.events.error(&e);
             }
             return;
@@ -312,27 +332,35 @@ impl Studio {
 
     /// Copies a recording into an MP4 file without encoding it again.
     pub fn convert_recording(&self, recording: RecordingId) -> Result<()> {
-        self.start_job(&recording, JobKind::Convert)
+        self.start_job(&recording, Task::Convert)
     }
 
     /// Creates a complete copy of a recording that was interrupted.
     pub fn repair_recording(&self, recording: RecordingId) -> Result<()> {
-        self.start_job(&recording, JobKind::Repair)
+        self.start_job(&recording, Task::Repair)
     }
 
-    fn start_job(&self, id: &RecordingId, kind: JobKind) -> Result<()> {
+    /// Creates a new file with a part of a recording. The recording stays as it is.
+    pub fn create_clip(&self, recording: RecordingId, clip: ClipSettings) -> Result<()> {
+        self.start_job(&recording, Task::Clip(clip))
+    }
+
+    fn start_job(&self, id: &RecordingId, task: Task) -> Result<()> {
         recadra_ffmpeg::require()?;
-        let entry = self.recording(id)?;
+        let entry = self.finished_recording(id)?;
         let path = Path::new(&entry.path);
-        if entry.state == RecordingState::Recording {
-            return Err(Error::state("The recording is still running."));
-        }
-        if !path.exists() {
-            return Err(Error::not_found("The file was moved or deleted."));
-        }
+        let encoders = {
+            let card = self.engine.status().graphics.encoders;
+            encoders(&self.state.lock().encoders, VideoCodec::H264, card)
+        };
         // The end of the job waits for this lock, so it always finds its entry.
         let mut jobs = self.jobs.lock();
-        if jobs.iter().any(|j| j.recording == *id) {
+        // Several clips can be made at the same time.
+        if task.kind() != JobKind::Clip
+            && jobs
+                .iter()
+                .any(|j| j.recording == *id && j.task.kind() == task.kind())
+        {
             return Err(Error::state("This recording is already being processed."));
         }
         let number = jobs.iter().map(|j| j.id).max().unwrap_or(0) + 1;
@@ -342,13 +370,14 @@ impl Studio {
                 studio.on_job(number, state);
             }
         };
-        let job = match kind {
-            JobKind::Convert => remux_recording(path, Container::Mp4, on_end)?,
-            JobKind::Repair => repair_recording(path, on_end)?,
+        let job = match &task {
+            Task::Convert => remux_recording(path, Container::Mp4, on_end)?,
+            Task::Repair => repair_recording(path, on_end)?,
+            Task::Clip(clip) => create_clip(path, clip, &encoders, on_end)?,
         };
         jobs.push(RunningJob {
             id: number,
-            kind,
+            task,
             recording: id.clone(),
             job,
         });
@@ -372,28 +401,33 @@ impl Studio {
         };
         match end {
             JobState::Done { path } => {
-                let id = RecordingId::new();
+                let mut id = RecordingId::new();
                 self.change_library(|library| {
                     let original = library.get(&job.recording)?.clone();
-                    library.add(RecordingEntry {
+                    let copy = |note: &str| RecordingEntry {
                         id: id.clone(),
                         path: path.clone(),
                         size_bytes: std::fs::metadata(path).map_or(0, |m| m.len()),
                         state: RecordingState::Complete,
-                        note: Some(match job.kind {
-                            JobKind::Convert => "Converted without encoding again".into(),
-                            JobKind::Repair => "Repaired copy".into(),
-                        }),
-                        ..original
-                    });
+                        note: Some(note.into()),
+                        ..original.clone()
+                    };
+                    let entry = match &job.task {
+                        Task::Convert => copy("Converted without encoding again"),
+                        Task::Repair => copy("Repaired copy"),
+                        Task::Clip(clip) => clips::entry(&original, clip, Path::new(path))?,
+                    };
+                    id = entry.id.clone();
+                    library.add(entry);
                     Ok(())
                 });
                 let name = shell::file_name(Path::new(path));
                 self.events.notice(Notice {
                     level: NoticeLevel::Success,
-                    message: match job.kind {
-                        JobKind::Convert => format!("Converted to {name}."),
-                        JobKind::Repair => format!("Repaired as {name}."),
+                    message: match job.task {
+                        Task::Convert => format!("Converted to {name}."),
+                        Task::Repair => format!("Repaired as {name}."),
+                        Task::Clip(_) => format!("Clip saved as {name}."),
                     },
                     detail: None,
                     action: Some(NoticeAction::RevealRecording { recording: id }),
@@ -401,9 +435,10 @@ impl Studio {
             }
             JobState::Failed { reason } => self.events.notice(Notice {
                 level: NoticeLevel::Error,
-                message: match job.kind {
-                    JobKind::Convert => format!("The conversion failed. {reason}"),
-                    JobKind::Repair => format!("The repair failed. {reason}"),
+                message: match job.task {
+                    Task::Convert => format!("The conversion failed. {reason}"),
+                    Task::Repair => format!("The repair failed. {reason}"),
+                    Task::Clip(_) => format!("The clip was not created. {reason}"),
                 },
                 detail: None,
                 action: Some(NoticeAction::RevealRecording {
@@ -416,7 +451,7 @@ impl Studio {
 
     // Streaming
 
-    /// Connects to the server. Returns when it has accepted the stream.
+    /// Connects to the servers. Returns when all have accepted the stream.
     pub fn start_streaming(&self) -> Result<()> {
         recadra_ffmpeg::require()?;
         let card = self.engine.status().graphics.encoders;
@@ -429,20 +464,41 @@ impl Studio {
                 encoders(&state.encoders, settings.video.codec, card),
             )
         };
-        if settings.server.trim().is_empty() {
-            return Err(Error::invalid(
-                "Enter the server in Settings > Streaming first.",
-            ));
-        }
-        let key = self
-            .secrets
-            .read(&key_name(profile.as_str()))?
-            .ok_or_else(|| Error::invalid("Enter the stream key in Settings > Streaming first."))?;
+        let keys = settings
+            .servers()
+            .into_iter()
+            .map(|(server, address)| self.stream_key(&profile, server, address))
+            .collect::<Result<_>>()?;
         self.streamer.start(&StreamRequest {
             settings,
-            key: StreamKey::new(&key)?,
+            keys,
             encoders,
         })
+    }
+
+    /// Reads the key for a server and says what is missing.
+    fn stream_key(
+        &self,
+        profile: &ProfileId,
+        server: StreamServer,
+        address: &str,
+    ) -> Result<StreamKey> {
+        let missing = |first: &str, second: &str| {
+            Err(Error::invalid(match server {
+                StreamServer::First => format!("Enter the {first} in Settings > Streaming first."),
+                StreamServer::Second => format!(
+                    "Enter the {second} of the second server in Settings > Streaming, or switch \
+                     it off there."
+                ),
+            }))
+        };
+        if address.is_empty() {
+            return missing("server", "address");
+        }
+        match self.secrets.read(&key_name(profile.as_str(), server))? {
+            Some(key) => StreamKey::new(&key),
+            None => missing("stream key", "stream key"),
+        }
     }
 
     /// Ends the stream, or stops connecting.
@@ -457,22 +513,18 @@ impl Studio {
 
     pub(crate) fn on_streaming(&self, event: StreamEvent) {
         match event {
-            StreamEvent::Started { server } => {
-                tracing::info!(server, "live");
-                self.signal(Signal::On, |s| s.output_sounds);
+            StreamEvent::Started { .. } => self.signal(Signal::On, |s| s.output_sounds),
+            StreamEvent::ServerLost { server, error } => {
+                self.signal(Signal::Failed, |s| s.output_sounds);
+                self.events.error(&Error {
+                    message: format!(
+                        "{server} no longer gets the stream, but the other server does. {}",
+                        error.message
+                    ),
+                    ..error
+                });
             }
-            StreamEvent::Ended {
-                status,
-                network,
-                error,
-            } => {
-                tracing::info!(
-                    seconds = status.duration_ms / 1000,
-                    sent = network.sent_bytes,
-                    dropped = network.dropped,
-                    interruptions = network.interruptions,
-                    "stream ended"
-                );
+            StreamEvent::Ended { error, .. } => {
                 let signal = if error.is_none() {
                     Signal::Off
                 } else {
@@ -489,28 +541,31 @@ impl Studio {
         }
     }
 
-    /// Stores the stream key of the current profile in Windows.
-    pub fn set_stream_key(&self, key: String) -> Result<()> {
+    /// Stores a stream key of the current profile in Windows.
+    pub fn set_stream_key(&self, server: StreamServer, key: String) -> Result<()> {
         let key = StreamKey::new(&key)?;
         let profile = self.state.lock().profile.id.clone();
         self.secrets
-            .write(&key_name(profile.as_str()), key.reveal())?;
-        self.key_changed(&profile, true);
+            .write(&key_name(profile.as_str(), server), key.reveal())?;
+        self.key_changed(&profile, server, true);
         Ok(())
     }
 
-    pub fn delete_stream_key(&self) -> Result<()> {
+    pub fn delete_stream_key(&self, server: StreamServer) -> Result<()> {
         let profile = self.state.lock().profile.id.clone();
-        self.secrets.delete(&key_name(profile.as_str()))?;
-        self.key_changed(&profile, false);
+        self.secrets.delete(&key_name(profile.as_str(), server))?;
+        self.key_changed(&profile, server, false);
         Ok(())
     }
 
-    fn key_changed(&self, profile: &ProfileId, saved: bool) {
+    fn key_changed(&self, profile: &ProfileId, server: StreamServer, saved: bool) {
         let mut state = self.state.lock();
         // Another profile may have been opened while Windows stored the key.
         if state.profile.id == *profile {
-            state.key_saved = saved;
+            state.keys_saved.retain(|s| *s != server);
+            if saved {
+                state.keys_saved.push(server);
+            }
             self.events.send(Change::Profile(state.profile_state()));
         }
     }

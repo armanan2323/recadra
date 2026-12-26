@@ -426,6 +426,8 @@ function Tally() {
   const replay = useStatus((s) => s?.replay);
   const recording = recorder?.recording;
   const stream = streamer?.stream;
+  const servers = stream?.servers ?? [];
+  const reached = servers.filter(({ network }) => network.phase === "live");
   return (
     <div className="tallies" role="status" aria-label="Recording, stream and replay">
       {recorder && recorder.phase !== "idle" && (
@@ -437,7 +439,9 @@ function Tally() {
       {streamer && streamer.phase !== "idle" && (
         <span className={streamer.phase === "live" ? "tally" : "tally tally-hold"}>
           {streamer.phase === "live"
-            ? "Live"
+            ? reached.length < servers.length
+              ? `Live on ${reached.length} of ${servers.length}`
+              : "Live"
             : streamer.phase === "reconnecting"
               ? "Reconnecting"
               : streamer.phase === "connecting"
@@ -445,7 +449,9 @@ function Tally() {
                 : "Ending"}{" "}
           {stream && <time aria-hidden>{duration(stream.output.duration_ms)}</time>}
           {stream && streamer.phase === "live" && (
-            <span className="tally-rate" aria-hidden>{kbps(stream.network.sent_kbps)}</span>
+            <span className="tally-rate" aria-hidden>
+              {kbps(reached.reduce((sum, { network }) => sum + network.sent_kbps, 0))}
+            </span>
           )}
         </span>
       )}

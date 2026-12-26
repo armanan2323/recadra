@@ -4,27 +4,41 @@ import { randomUUID } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
-import { App, assertColor, folder, freePort, pixel, playbackErrors, probe, until } from "./support/app.ts";
+import {
+  App,
+  assertColor,
+  folder,
+  freePort,
+  pixel,
+  playbackErrors,
+  played,
+  probe,
+  until,
+} from "./support/app.ts";
 import { Receiver } from "./support/receiver.ts";
 
-/** Not a key of any service. It only has to be recognizable. */
+/** Not keys of any service. They only have to be recognizable. */
 const KEY = `e2e-${randomUUID()}`;
+const SECOND_KEY = `e2e-${randomUUID()}`;
 
 describe("streaming", () => {
   let app: App;
   let files: string;
   let server: string;
+  let second: string;
   before(async () => {
     files = folder("streaming-received");
     server = `rtmp://127.0.0.1:${await freePort()}/live`;
+    second = `rtmp://127.0.0.1:${await freePort()}/other`;
     app = await App.start("streaming");
     await app.addSource("Red", "color", { color: "#c02020", size: { width: 1920, height: 1080 } });
     await until("the encoder tests", async () => !(await app.snapshot()).encoders.testing, 90_000);
   });
   after(async () => {
     await Receiver.failAll();
-    // Windows would keep the key after the test.
-    await app.call("delete_stream_key");
+    // Windows would keep the keys after the test.
+    await app.call("delete_stream_key", { server: "first" });
+    await app.call("delete_stream_key", { server: "second" });
     await app.quit();
   });
 
@@ -149,35 +163,120 @@ describe("streaming", () => {
     await goLive();
     await live(3000);
     const status = (await app.status()).streamer.stream;
-    assert.deepEqual([status?.encoder, status?.network.interruptions], ["Intel Quick Sync H.264", 0]);
+    assert.equal(status?.encoder, "Intel Quick Sync H.264");
+    assert.deepEqual(status.servers.map((s) => s.network.interruptions), [0]);
     await end();
     check(await receiver.received(), 1);
     await change(null);
   });
 
-  it("deletes the key", async () => {
+  describe("to two servers", () => {
+    const receiveBoth = (name: string) =>
+      Promise.all([
+        receive(name),
+        Receiver.start(`${second}/${SECOND_KEY}`, join(files, `${name}-second.mkv`)),
+      ]);
+
+    it("needs an address and a key for the second one", async () => {
+      await app.menu("File", "Settings…");
+      const settings = app.dialog("Settings");
+      await settings.getByRole("button", { name: "Streaming" }).click();
+      const group = settings.getByRole("region", { name: "Second server" });
+      await group.getByText("Stream to a second service at the same time").click();
+      await group.getByRole("textbox", { name: "Server" }).fill(second);
+      await group.scrollIntoViewIfNeeded();
+      await app.shot("second-server");
+      await settings.getByRole("button", { name: "Save and close" }).click();
+      await settings.waitFor({ state: "detached" });
+      await app.button("Go live").click();
+      await app.page.getByText("Enter the address and the stream key of the second server, or").waitFor();
+      await group.getByPlaceholder("Paste your stream key").fill(SECOND_KEY);
+      await group.getByRole("button", { name: "Save key" }).click();
+      await group.getByText("A key is saved.").waitFor();
+      await settings.getByRole("button", { name: "Close" }).last().click();
+      await app.page.getByText("Ready to stream to").getByText(second).waitFor();
+    });
+
+    it("sends the same to both", async () => {
+      const receivers = await receiveBoth("two");
+      await app.button("Go live").click();
+      const question = app.question("Go live?");
+      await question.getByText(`${server} and ${second}`).waitFor();
+      await question.getByRole("button", { name: "Go live" }).click();
+      await live(3000);
+      await app.shot("two-servers");
+      await end();
+      const received = await Promise.all(receivers.map((r) => r.received()));
+      received.forEach((file) => check(file, 1));
+      const [one = 0, two = 0] = received.map(played);
+      assert.ok(one > 3 && Math.abs(one - two) < 0.1, `${one} and ${two} seconds`);
+    });
+
+    it("goes on with one when the other is interrupted", async () => {
+      const { profile } = (await app.snapshot()).profile;
+      const reconnect = { ...profile.streaming.reconnect, enabled: false };
+      await app.call("set_profile", {
+        profile: { ...profile, streaming: { ...profile.streaming, reconnect } },
+      });
+      const [first, other] = await receiveBoth("one-of-two");
+      await goLive();
+      await live(1500);
+      await other.fail();
+      await app.page.locator(".topbar").getByText("Live on 1 of 2").waitFor();
+      const box = app.page.locator(".notice-error", { hasText: "no longer gets the stream" });
+      const text = await box.innerText();
+      assert.ok(text.includes(second) && !text.includes(SECOND_KEY), text);
+      await app.shot("one-of-two");
+      await box.getByRole("button", { name: "Dismiss" }).click();
+
+      const again = await Receiver.start(`${second}/${SECOND_KEY}`, join(files, "one-of-two-again.mkv"));
+      const part = app.panel("Stream").getByRole("region", { name: "Second server" });
+      await part.getByRole("button", { name: "Connect now" }).click();
+      await until("the connection", async () => {
+        const { stream } = (await app.status()).streamer;
+        return stream?.servers.every((s) => s.network.phase === "live") ?? false;
+      });
+      await live(2000);
+      const { stream } = (await app.status()).streamer;
+      assert.deepEqual(stream?.servers.map((s) => s.network.interruptions), [0, 1]);
+      assert.equal(stream.servers[0]?.network.dropped, 0);
+      await end();
+      // Nobody noticed anything there.
+      check(await first.received(), 1);
+      check(await again.received(), 1);
+    });
+  });
+
+  it("deletes the keys", async () => {
     const remove = async () => {
       await app.menu("File", "Settings…");
       const settings = app.dialog("Settings");
       await settings.getByRole("button", { name: "Streaming" }).click();
-      await settings.getByRole("button", { name: "Delete", exact: true }).click();
-      await app.question("Delete the stream key?").getByRole("button", { name: "Delete key" }).click();
-      await settings.getByPlaceholder("Paste your stream key").waitFor();
+      for (const name of ["Server", "Second server"]) {
+        const group = settings.getByRole("region", { name, exact: true });
+        await group.getByRole("button", { name: "Delete", exact: true }).click();
+        await app.question("Delete the stream key?").getByRole("button", { name: "Delete key" }).click();
+        await group.getByPlaceholder("Paste your stream key").waitFor();
+      }
       await settings.getByRole("button", { name: "Close" }).last().click();
     };
     await remove();
     await app.quit();
     app = await App.start("streaming", { keep: true });
-    // The server is still there, but not the key.
+    // The servers are still there, but not the keys.
     const { profile } = await app.snapshot();
-    assert.deepEqual([profile.stream_key_saved, profile.profile.streaming.server], [false, server]);
+    const { streaming } = profile.profile;
+    assert.deepEqual([streaming.server, streaming.second.server], [server, second]);
+    assert.deepEqual(profile.stream_keys_saved, []);
     await app.button("Set up streaming").waitFor();
     // Looks into everything that was written, also by the web view.
     const all = readdirSync(app.data, { recursive: true, withFileTypes: true }).filter((f) => f.isFile());
     const wrong = all.map((f) => join(f.parentPath, f.name)).filter((path) => {
       try {
         const content = readFileSync(path);
-        return content.includes(KEY) || content.includes(Buffer.from(KEY, "utf16le"));
+        return [KEY, SECOND_KEY].some(
+          (key) => content.includes(key) || content.includes(Buffer.from(key, "utf16le")),
+        );
       } catch {
         // The running program keeps a few files to itself.
         return false;

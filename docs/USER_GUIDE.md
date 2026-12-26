@@ -14,6 +14,15 @@ Settings, scenes and logs stay in the folder `portable-data` next to it.
 
 Recadra needs Windows 11 (64 bit) and the WebView2 runtime, which is part of Windows 11.
 
+## Updating
+
+Start the installer of the new version. It finds the older one and asks what to do with it. Choose
+"Do not uninstall", and the new version takes its place. Settings, scenes, the list of recordings
+and stream keys stay. They also stay with "Uninstall before installing", as long as you do not tick
+"Delete the application data" in the window that follows.
+
+For the portable version, copy the folder `portable-data` next to the new `recadra.exe`.
+
 ## Coming from Rift Studio
 
 Up to version 0.2.0 the name of the program was Rift Studio. At its first start, Recadra copies
@@ -152,6 +161,28 @@ Two rising notes mean that the replay is on, two falling ones that it is off, an
 that something went wrong. Recadra then shows a message. If you record the sound of the computer,
 these notes are part of it. Settings > General switches them off.
 
+## Clips
+
+A clip is a part of a recording as a file of its own. The recording does not change.
+
+1. Open File > Recordings and press the scissors next to a recording. The menu of a recording in
+   the Session tab has "Create a clip" as well.
+2. Play the recording and press "Start here" and "End here", or drag both ends in the strip of
+   pictures. The mouse wheel shows more or less of the recording, and with Shift it moves the
+   strip. The arrow keys move an end by 0.1 seconds, together with Shift by one second.
+3. Press "Create clip". The file is saved next to the recording and appears in the list.
+
+- **As recorded** keeps the shape of the picture.
+- **Vertical** is made for phones: 1080 x 1920, as TikTok, YouTube Shorts and similar services
+  want it. "Cut out a part" fills the whole height, and you drag the frame to what matters. It
+  stays there during the clip. "Show all" puts the whole picture in front of a blurred copy.
+- **Sound**: a clip gets the track that you choose, or none.
+- **Copy without encoding again** takes a moment and keeps the quality and all tracks. The clip can
+  then begin a few seconds before the start that you have chosen.
+
+Recadra does not upload clips. YouTube treats square and vertical videos of up to three minutes as
+Shorts.
+
 ## Streaming
 
 1. Open Settings > Streaming and enter the server and the stream key from your service.
@@ -166,6 +197,24 @@ If frames are dropped, your connection is slower than the bit rate. Lower the bi
 Settings > Streaming. It should be clearly below your upload speed.
 
 You can record and stream at the same time, with separate sizes, encoders and bit rates.
+
+### Two services at the same time
+
+Settings > Streaming > "Second server" sends the stream to another service as well, for example to
+Twitch and YouTube. It needs an address and a stream key of its own.
+
+- **Upload**: each service gets a copy of its own, so your connection has to send twice as much.
+  With 6000 kbit/s for the picture, that is 12.3 Mbit/s all the time. The settings show the number
+  for your bit rate. For the computer it is hardly more work than one stream.
+- **Start**: the stream begins when both services have accepted it. If one refuses, neither gets a
+  picture, and the message says which one it was.
+- **Interruptions**: if one connection breaks, the other goes on. The top of the window then says
+  "Live on 1 of 2". When Recadra has given up a service, a message tells you, and "Connect now" in
+  the Session tab tries it once more.
+- **Rules**: look at the terms of your services first. Twitch allows other streams at the same
+  time, but the one on Twitch must not be worse, it must not lead viewers to the other one, and it
+  must not show the chats of several services together. That was the state in December 2026. The
+  [guidelines of Twitch](https://help.twitch.tv/s/article/simulcasting-guidelines) have the details.
 
 ## Games
 

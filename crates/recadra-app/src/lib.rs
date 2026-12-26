@@ -6,6 +6,7 @@
 //! never builds up a backlog.
 
 mod background;
+mod clips;
 mod command;
 mod edit;
 mod event;

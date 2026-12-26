@@ -1,5 +1,6 @@
 import { bytes, count, fps, percent } from "../lib/format";
 import { cx } from "../lib/cx";
+import { lostPictures } from "../lib/streaming";
 import { useApp } from "../state/app";
 import { useLateNow, useStatus } from "../state/status";
 import { openDialog } from "../state/view";
@@ -16,7 +17,7 @@ export function StatusBar() {
   const { load, free_bytes: free } = status;
   const outputs = [status.recorder.recording?.output, status.streamer.stream?.output, status.replay.output];
   const encoder = outputs.reduce((sum, output) => sum + (output?.dropped ?? 0), 0);
-  const network = status.streamer.stream?.network.dropped ?? 0;
+  const network = lostPictures(status.streamer.stream);
   const wanted = target.num / target.den;
   const slow = graphics.problem === null && graphics.fps > 0 && graphics.fps < wanted * 0.95;
   return (

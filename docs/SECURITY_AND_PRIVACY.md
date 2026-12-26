@@ -23,12 +23,15 @@ No picture and no sound leaves the computer unless you stream.
 
 | Connection | When | What is sent |
 |---|---|---|
-| The streaming server that you entered, RTMP or RTMPS | While you stream | Picture, sound and stream key |
+| The streaming server that you entered, RTMP or RTMPS, and the second one if you have switched it on | While you stream | Picture, sound and the stream key for this server |
 | The addresses of your browser sources, and everything that these pages load | While the page is open | The same as from every browser: your network address and cookies of earlier visits |
 | Microsoft, `go.microsoft.com` | Only the installer, and only if the WebView2 runtime is missing | A download request |
 
 Recadra has no telemetry, no crash upload, no accounts and no update check. The user
 interface is part of the program, and its content security policy allows no other addresses.
+To cut clips, it asks the program for pieces of a recording at `recording.localhost`. That is no
+network connection. It names an entry in the list of recordings and never a path, so it cannot
+reach other files.
 WebView2 is a part of Windows and follows the privacy settings of Windows and Edge. In browser
 sources, its check of addresses by Microsoft (SmartScreen) is off, because addresses of overlays
 can contain keys.
@@ -39,8 +42,9 @@ way to switch that off.
 
 ## Stream keys
 
-- Keys are kept in the Windows Credential Manager, as `Recadra/stream-key/<profile>`. Windows
-  encrypts them for your user account.
+- Keys are kept in the Windows Credential Manager, as `Recadra/stream-key/<profile>`, and the one
+  for the second server as `Recadra/stream-key/<profile>/second`. Windows encrypts them for your
+  user account.
 - Up to version 0.2.0 they were called `Rift Studio/stream-key/<profile>`. Recadra copies them once,
   at the first start with such a profile. The old entries belong to Rift Studio. Its uninstaller
   deletes them if you let it delete the application data.
@@ -49,7 +53,7 @@ way to switch that off.
 - The user interface can store and delete a key but never read it.
 - Addresses with a user name, password or parameters are refused, because the address is part
   of the profile. A parameter belongs to the key.
-- Deleting a profile deletes its key. The uninstaller does the same if you let it delete the
+- Deleting a profile deletes its keys. The uninstaller does the same if you let it delete the
   application data.
 
 Other programs that run under your Windows account can read the Credential Manager. That

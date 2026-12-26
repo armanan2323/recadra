@@ -57,14 +57,23 @@ Get-FileHash .\Recadra-*
 - Audio mixer with levels, filters, monitoring, sync offset and up to six tracks
 - Recording to MKV, MP4 and MOV with pause, and repair of interrupted files
 - Replay: a key saves the last 5 to 300 seconds, after something has happened
+- Clips from recordings, also vertical ones for TikTok and YouTube Shorts
 - Encoding on NVIDIA and Intel graphics cards, and in software without them
-- Streaming over RTMP and RTMPS with automatic reconnection
+- Streaming over RTMP and RTMPS to one or two services at the same time, with automatic
+  reconnection
 - Transitions, global hotkeys, profiles, scene collections, import and export
 - Audio plugins in a WebAssembly sandbox
 - Log, performance counters and a report without private data
 
 There are no accounts, no usage statistics and no uploads. Recadra only uses the network when
 you start a stream or add a web page to a scene.
+
+## Clips for TikTok and YouTube Shorts
+
+Open a recording, choose the seconds that are worth showing and the part of the picture. Recadra
+creates a vertical video next to the recording, which itself stays as it is.
+
+![A frame marks the part of a recording that a vertical clip will show](docs/images/clip.png)
 
 ## What to expect
 

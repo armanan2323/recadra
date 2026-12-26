@@ -1,17 +1,17 @@
-import { Ellipsis, FolderOpen, X } from "lucide-react";
-import type { JobInfo } from "../bindings/JobInfo";
+import { Ellipsis, FolderOpen, Scissors } from "lucide-react";
 import type { RecordingEntry } from "../bindings/RecordingEntry";
 import * as commands from "../bindings/commands";
 import { Button, IconButton } from "../components/Button";
 import { Dialog } from "../components/Dialog";
+import { Jobs } from "../components/Jobs";
 import { MenuIconButton, openContextMenu } from "../components/Menu";
 import { cx } from "../lib/cx";
-import { bytes, count, dateTime, duration, fileName, percent, size } from "../lib/format";
+import { bytes, count, dateTime, duration, fileName, size } from "../lib/format";
 import { recordingMenu } from "../panels/Session";
 import { useApp } from "../state/app";
 import { useLoaded } from "../state/loaded";
 import { attempt } from "../state/notices";
-import { useStatus } from "../state/status";
+import { openDialog } from "../state/view";
 
 function state(entry: RecordingEntry, missing: boolean): { text: string; bad: boolean } | null {
   if (missing) return { text: "The file was moved or deleted.", bad: true };
@@ -27,24 +27,8 @@ function state(entry: RecordingEntry, missing: boolean): { text: string; bad: bo
   }
 }
 
-function Job({ job }: { job: JobInfo }) {
-  const progress = job.state.state === "running" ? job.state.progress : 1;
-  const text = job.kind === "convert" ? "Converting to MP4" : "Repairing";
-  return (
-    <div className="job">
-      <span>
-        {text}
-        {progress !== null && ` ${percent(progress * 100)}`}
-      </span>
-      <progress max={1} value={progress ?? undefined} aria-label={text} />
-      <IconButton icon={X} size={14} label="Cancel" onClick={() => void attempt(commands.cancelJob(job.id))} />
-    </div>
-  );
-}
-
 export function RecordingsDialog({ onClose }: { onClose: () => void }) {
   const entries = useApp((a) => a.library.entries);
-  const jobs = useStatus((s) => s?.jobs);
   const missing = useLoaded(commands.missingRecordings, entries).value ?? [];
   return (
     <Dialog
@@ -78,7 +62,6 @@ export function RecordingsDialog({ onClose }: { onClose: () => void }) {
           {entries.map((entry) => {
             const lost = missing.includes(entry.id);
             const note = state(entry, lost);
-            const job = jobs?.find((j) => j.recording === entry.id);
             const playable = !lost && entry.state !== "recording";
             return (
               <li
@@ -97,7 +80,7 @@ export function RecordingsDialog({ onClose }: { onClose: () => void }) {
                     {size(entry.video.size)} {entry.video.codec}
                   </p>
                   {note && <p className={cx("field-note", note.bad && "field-error")}>{note.text}</p>}
-                  {job && <Job job={job} />}
+                  <Jobs recording={entry.id} />
                 </div>
                 <Button
                   disabled={!playable}
@@ -105,6 +88,12 @@ export function RecordingsDialog({ onClose }: { onClose: () => void }) {
                 >
                   Play
                 </Button>
+                <IconButton
+                  icon={Scissors}
+                  label="Create a clip"
+                  disabled={!playable}
+                  onClick={() => openDialog({ type: "clip", recording: entry.id })}
+                />
                 <MenuIconButton
                   icon={Ellipsis}
                   label={`More for ${fileName(entry.path)}`}

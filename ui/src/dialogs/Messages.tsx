@@ -133,12 +133,12 @@ export function CloseDialog({ onClose }: { onClose: () => void }) {
   const work = [
     recording && `A recording is running${time === undefined ? "" : ` (${duration(time)})`}.`,
     streaming && "You are live.",
-    jobs > 0 && `${count(jobs, "file is", "files are")} being converted.`,
+    jobs > 0 && `${count(jobs, "new file is", "new files are")} being created.`,
   ].filter(Boolean);
   const effects = [
     streaming && "the stream ends",
     recording && "the recording is completed and saved",
-    jobs > 0 && "the conversion is cancelled",
+    jobs > 0 && `the new ${jobs === 1 ? "file is" : "files are"} not completed`,
   ].filter(Boolean);
   return (
     <Dialog

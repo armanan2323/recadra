@@ -7,6 +7,7 @@ import type { SceneItem } from "../bindings/SceneItem";
 import type { Source } from "../bindings/Source";
 import * as commands from "../bindings/commands";
 import { count } from "../lib/format";
+import { destinations } from "../lib/streaming";
 import { app } from "./app";
 import { attempt, showError, showNotice } from "./notices";
 import { currentStatus, refreshStatus } from "./status";
@@ -59,10 +60,15 @@ export async function toggleStreaming(): Promise<void> {
   if (phase === "stopping") return;
   const { settings, profile } = app();
   if (phase === "idle") {
-    if (!profile.profile.streaming.server.trim() || !profile.stream_key_saved) {
+    const servers = destinations(profile);
+    const incomplete = servers.find((server) => !server.ready);
+    if (incomplete) {
       showNotice({
         level: "info",
-        message: "Enter the server and the stream key first.",
+        message:
+          incomplete.id === "first"
+            ? "Enter the server and the stream key first."
+            : "Enter the address and the stream key of the second server, or switch it off.",
         detail: null,
         action: null,
       });
@@ -73,7 +79,7 @@ export async function toggleStreaming(): Promise<void> {
       !settings.confirm_streaming ||
       (await confirm({
         title: "Go live?",
-        message: `Your picture and sound will be sent to ${profile.profile.streaming.server}.`,
+        message: `Your picture and sound will be sent to ${servers.map((s) => s.address).join(" and ")}.`,
         action: "Go live",
       }));
     if (!sure) return;
@@ -118,11 +124,18 @@ export async function saveReplay(): Promise<void> {
 /** Whether something is running that must not end by accident. */
 export const isWorking = (): boolean => {
   const status = currentStatus();
-  return !!status && (status.recorder.phase !== "idle" || status.streamer.phase !== "idle");
+  if (!status) return false;
+  const { recorder, streamer, jobs } = status;
+  return recorder.phase !== "idle" || streamer.phase !== "idle" || jobs.length > 0;
 };
 
 /** Whether something needs the picture and sound as they are, so that their format is fixed. */
-export const isBusy = (): boolean => isWorking() || (currentStatus()?.replay.phase ?? "off") !== "off";
+export const isBusy = (): boolean => {
+  const status = currentStatus();
+  if (!status) return false;
+  const { recorder, streamer, replay } = status;
+  return recorder.phase !== "idle" || streamer.phase !== "idle" || replay.phase !== "off";
+};
 
 // Scenes
 

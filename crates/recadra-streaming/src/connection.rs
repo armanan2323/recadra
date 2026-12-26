@@ -51,6 +51,9 @@ pub enum NetworkPhase {
     Live,
     /// The connection was lost and will be established again.
     Reconnecting,
+    /// All attempts have failed. Another server still gets the stream, so that the user can
+    /// try it again.
+    Failed,
     Closed,
 }
 
@@ -254,9 +257,11 @@ impl Link {
         self.changed.notify_all();
     }
 
-    /// Takes a packet from the encoder. Never waits for the network.
+    /// Takes a packet from the encoder. Never waits for the network. Fails as long as no
+    /// further attempts to reconnect are made.
     pub fn push(&self, packet: Packet, stream: usize) -> Result<()> {
         let mut s = self.state.lock();
+        // Nobody expects pictures there any more, so none of them are lost.
         if let Some(error) = &s.failed {
             return Err(error.clone());
         }
@@ -457,7 +462,7 @@ impl Connection {
 pub(crate) struct Worker {
     pub link: Arc<Link>,
     pub target: Target,
-    pub streams: Vec<StreamInfo>,
+    pub streams: Arc<Vec<StreamInfo>>,
     pub backoff: Backoff,
 }
 
@@ -526,20 +531,21 @@ impl Worker {
             s.queue.clear();
         }
         loop {
-            let Some(delay) = self.backoff.next_delay() else {
-                let mut s = self.link.state.lock();
-                let attempts = self.backoff.attempt();
-                if attempts > 0 {
-                    last.message = format!(
-                        "The stream ended after {attempts} attempts to reconnect. {}",
-                        last.message
-                    );
-                }
-                s.failed = Some(last);
-                return None;
-            };
+            let delay = self.backoff.next_delay();
+            if delay.is_none() {
+                self.give_up(&mut last);
+            }
             if !self.wait(delay, &last) {
                 return None;
+            }
+            if delay.is_none() {
+                // The user wants to try it again.
+                self.backoff.reset();
+                self.backoff.next_delay();
+                let mut s = self.link.state.lock();
+                s.phase = NetworkPhase::Reconnecting;
+                s.failed = None;
+                s.attempt = self.backoff.attempt();
             }
             match Connection::open(&self.target, &self.streams, &self.link) {
                 Ok(connection) => {
@@ -562,17 +568,36 @@ impl Worker {
         }
     }
 
-    /// Waits before the next attempt. Returns false when the stream ends.
-    fn wait(&self, delay: Duration, error: &Error) -> bool {
-        let at = Instant::now() + delay;
+    /// The stream goes on without this server, or ends if there is no other one.
+    fn give_up(&self, error: &mut Error) {
+        let attempts = self.backoff.attempt();
+        if attempts > 0 {
+            let s = if attempts == 1 { "" } else { "s" };
+            error.message = format!(
+                "Reconnecting failed after {attempts} attempt{s}. {}",
+                error.message
+            );
+        }
+        tracing::warn!(server = %self.target.address, "no further attempts to reconnect");
+        let mut s = self.link.state.lock();
+        s.phase = NetworkPhase::Failed;
+        s.failed = Some(error.clone());
+    }
+
+    /// Waits before the next attempt, or until the user asks for one if there is no delay.
+    /// Returns false when the stream ends.
+    fn wait(&self, delay: Option<Duration>, error: &Error) -> bool {
+        let at = delay.map(|d| Instant::now() + d);
         let mut s = self.link.state.lock();
         s.attempt = self.backoff.attempt();
         s.problem = Some(error.message.clone());
-        s.retry_at = Some(at);
+        s.retry_at = at;
         s.retry_now = false;
         while !s.cancelled && s.closing.is_none() && !s.retry_now {
-            if self.link.changed.wait_until(&mut s, at).timed_out() {
-                break;
+            match at {
+                Some(at) if self.link.changed.wait_until(&mut s, at).timed_out() => break,
+                Some(_) => {}
+                None => self.link.changed.wait(&mut s),
             }
         }
         s.retry_at = None;

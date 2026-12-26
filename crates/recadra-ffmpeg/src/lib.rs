@@ -24,7 +24,7 @@ mod remux;
 mod resample;
 mod scale;
 
-pub use decoder::{Decoded, MediaDecoder, MediaDecoderOptions};
+pub use decoder::{Decoded, MediaDecoder, MediaDecoderOptions, SoundChoice};
 pub use encoder::{
     AudioEncoder, AudioEncoderParams, CodecParams, VideoEncoder, VideoEncoderParams, encoder_exists,
 };
@@ -34,8 +34,8 @@ pub use loader::{Ffmpeg, FfmpegInfo, SearchPaths, load, loaded, require};
 pub use log::{collect_errors, set_log_redactor};
 pub use muxer::{Interrupt, Muxer, MuxerStream, container_supports};
 pub use packet::Packet;
-pub use remux::{RemuxProgress, remux};
-pub use scale::Scaler;
+pub use remux::{RemuxProgress, remux, remux_part};
+pub use scale::{Area, Scaler};
 
 /// A time base as numerator and denominator, in seconds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

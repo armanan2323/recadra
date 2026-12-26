@@ -2,6 +2,7 @@
 //! else is in `recadra_app`.
 
 mod instance;
+mod media;
 mod window;
 
 use std::process::ExitCode;
@@ -90,10 +91,18 @@ fn start() -> Result<()> {
     })?;
 
     let (for_setup, for_exit) = (window.clone(), window.clone());
+    let for_media = studio.clone();
     let app = tauri::Builder::default()
         .manage(studio.clone())
         .manage(window)
         .invoke_handler(tauri::generate_handler![call, subscribe, show_window])
+        .register_asynchronous_uri_scheme_protocol(media::SCHEME, move |_, request, responder| {
+            let studio = for_media.clone();
+            // Files and decoders take time.
+            tauri::async_runtime::spawn_blocking(move || {
+                responder.respond(media::answer(&studio, &request));
+            });
+        })
         .setup(move |app| {
             for_setup.create(app.handle(), &studio)?;
             instance.on_repeated_start(move || for_setup.show())?;
@@ -124,5 +133,26 @@ mod tests {
         let config: serde_json::Value = serde_json::from_str(config).unwrap();
         assert_eq!(config["identifier"], recadra_core::APP_ID);
         assert_eq!(config["productName"], recadra_core::APP_NAME);
+    }
+
+    #[test]
+    fn the_page_may_only_load_its_own_files_and_recordings() {
+        let config = include_str!("../tauri.conf.json");
+        let config: serde_json::Value = serde_json::from_str(config).unwrap();
+        let policy = config["app"]["security"]["csp"].as_str().unwrap();
+        let recordings = format!("http://{}.localhost", crate::media::SCHEME);
+        for rule in policy.split(';') {
+            let mut words = rule.split_whitespace();
+            let kind = words.next().unwrap();
+            for source in words {
+                let allowed = match kind {
+                    "img-src" | "media-src" => source == recordings || source == "data:",
+                    "connect-src" => matches!(source, "ipc:" | "http://ipc.localhost"),
+                    "style-src" => source == "'unsafe-inline'",
+                    _ => false,
+                };
+                assert!(allowed || source == "'self'", "{kind} {source}");
+            }
+        }
     }
 }

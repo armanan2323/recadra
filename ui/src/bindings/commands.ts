@@ -8,6 +8,8 @@ import type { AudioDeviceInfo } from "./AudioDeviceInfo";
 import type { AudioFlow } from "./AudioFlow";
 import type { CameraFormat } from "./CameraFormat";
 import type { CameraInfo } from "./CameraInfo";
+import type { ClipSettings } from "./ClipSettings";
+import type { ClipSource } from "./ClipSource";
 import type { CollectionId } from "./CollectionId";
 import type { DisplayInfo } from "./DisplayInfo";
 import type { Edit } from "./Edit";
@@ -29,6 +31,7 @@ import type { SceneId } from "./SceneId";
 import type { Size } from "./Size";
 import type { Snapshot } from "./Snapshot";
 import type { SourceId } from "./SourceId";
+import type { StreamServer } from "./StreamServer";
 import type { WindowInfo } from "./WindowInfo";
 
 /**
@@ -95,7 +98,7 @@ export const saveReplay = (): Promise<null> =>
   call("save_replay", {});
 
 /**
- * Connects to the server. Returns when it has accepted the stream.
+ * Connects to the servers. Returns when all have accepted the stream.
  */
 export const startStreaming = (): Promise<null> =>
   call("start_streaming", {});
@@ -112,11 +115,11 @@ export const stopStreaming = (): Promise<null> =>
 export const retryStreaming = (): Promise<null> =>
   call("retry_streaming", {});
 
-export const setStreamKey = (key: string): Promise<null> =>
-  call("set_stream_key", { key });
+export const setStreamKey = (server: StreamServer, key: string): Promise<null> =>
+  call("set_stream_key", { server, key });
 
-export const deleteStreamKey = (): Promise<null> =>
-  call("delete_stream_key", {});
+export const deleteStreamKey = (server: StreamServer): Promise<null> =>
+  call("delete_stream_key", { server });
 
 /**
  * Tests all encoders again.
@@ -156,6 +159,18 @@ export const convertRecording = (recording: RecordingId): Promise<null> =>
  */
 export const repairRecording = (recording: RecordingId): Promise<null> =>
   call("repair_recording", { recording });
+
+/**
+ * What the user can choose from when cutting a clip.
+ */
+export const clipSource = (recording: RecordingId): Promise<ClipSource> =>
+  call("clip_source", { recording });
+
+/**
+ * Creates a new file with a part of a recording.
+ */
+export const createClip = (recording: RecordingId, clip: ClipSettings): Promise<null> =>
+  call("create_clip", { recording, clip });
 
 export const cancelJob = (job: number): Promise<null> =>
   call("cancel_job", { job });

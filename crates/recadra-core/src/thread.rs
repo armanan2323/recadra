@@ -4,7 +4,8 @@ use std::time::Duration;
 
 use windows::Win32::Foundation::HANDLE;
 use windows::Win32::System::Threading::{
-    AvRevertMmThreadCharacteristics, AvSetMmThreadCharacteristicsW,
+    AvRevertMmThreadCharacteristics, AvSetMmThreadCharacteristicsW, GetCurrentThread,
+    SetThreadPriority, THREAD_PRIORITY_BELOW_NORMAL,
 };
 use windows_core::{PCWSTR, w};
 
@@ -18,6 +19,13 @@ pub fn sleep_until(time: Timestamp) {
         // The standard library uses a high-resolution timer on Windows.
         std::thread::sleep(Duration::from_nanos(left as u64));
     }
+}
+
+/// Lets games, recordings and streams go first. For threads that only do work in the
+/// background and end with it.
+pub fn work_in_background() {
+    // SAFETY: only affects the current thread. Failure means normal priority.
+    let _ = unsafe { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL) };
 }
 
 /// Raises the priority of the current thread through the Windows multimedia

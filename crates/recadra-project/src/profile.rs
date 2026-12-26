@@ -505,6 +505,30 @@ pub struct StreamSettings {
     /// Zero-based index of the track that is streamed.
     pub audio_track: u8,
     pub reconnect: ReconnectSettings,
+    pub second: SecondServer,
+}
+
+/// Another service that gets the same stream at the same time.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(default)]
+#[ts(export)]
+pub struct SecondServer {
+    pub enabled: bool,
+    /// Address without the stream key, like that of the first server.
+    pub server: String,
+}
+
+/// Tells the servers of a profile apart. Each has a stream key of its own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum StreamServer {
+    First,
+    Second,
+}
+
+impl StreamServer {
+    pub const ALL: [Self; 2] = [Self::First, Self::Second];
 }
 
 impl Default for StreamSettings {
@@ -519,11 +543,23 @@ impl Default for StreamSettings {
             audio_kbps: 160,
             audio_track: 0,
             reconnect: ReconnectSettings::default(),
+            second: SecondServer::default(),
         }
     }
 }
 
 impl StreamSettings {
+    /// Where the stream goes, with the addresses that were entered.
+    pub fn servers(&self) -> Vec<(StreamServer, &str)> {
+        let second = self
+            .second
+            .enabled
+            .then_some((StreamServer::Second, self.second.server.trim()));
+        std::iter::once((StreamServer::First, self.server.trim()))
+            .chain(second)
+            .collect()
+    }
+
     pub fn validate(&self) -> Result<()> {
         self.video.validate()?;
         if let Some(size) = self.size {
@@ -618,7 +654,25 @@ mod tests {
                 .unwrap();
         assert_eq!(p.recording.container, Container::Mp4);
         assert_eq!(p.recording.audio_kbps, 192);
+        assert_eq!(p.streaming.servers(), [(StreamServer::First, "")]);
         p.validate().unwrap();
+    }
+
+    #[test]
+    fn a_second_server_is_only_used_when_it_is_switched_on() {
+        let mut s = StreamSettings {
+            server: " rtmps://one.example/app ".into(),
+            second: SecondServer {
+                enabled: false,
+                server: "rtmp://two.example/app".into(),
+            },
+            ..Default::default()
+        };
+        let first = (StreamServer::First, "rtmps://one.example/app");
+        assert_eq!(s.servers(), [first]);
+        s.second.enabled = true;
+        let second = (StreamServer::Second, "rtmp://two.example/app");
+        assert_eq!(s.servers(), [first, second]);
     }
 
     #[test]

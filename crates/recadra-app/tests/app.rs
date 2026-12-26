@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use parking_lot::Mutex;
 use recadra_app::*;
-use recadra_core::{Error, ErrorKind, ProfileId, Result};
+use recadra_core::{Error, ErrorKind, ProfileId, RecordingId, Result};
 use recadra_encoding::{EncoderInfo, EncoderState};
 use recadra_project::AppPaths;
 use recadra_streaming::SecretStore;
@@ -188,11 +188,12 @@ impl App {
         events.iter().filter_map(notice).collect()
     }
 
+    /// Clips and conversions let every other program go first, so they can take long.
     fn wait(&self, what: &str, mut done: impl FnMut() -> bool) {
         let start = Instant::now();
         while !done() {
             assert!(
-                start.elapsed() < Duration::from_secs(30),
+                start.elapsed() < Duration::from_secs(90),
                 "timed out: {what}"
             );
             std::thread::sleep(Duration::from_millis(10));
@@ -206,9 +207,17 @@ impl App {
             .to_owned()
     }
 
-    fn record(&self, time: Duration) {
+    /// Waits until the recording is that long. On a busy computer, it begins later.
+    fn recorded(&self, ms: u64) {
+        self.wait("the pictures of the recording", || {
+            let output = self.get("status", json!({}))["recorder"]["recording"]["output"].clone();
+            output["duration_ms"].as_u64() >= Some(ms)
+        });
+    }
+
+    fn record(&self, ms: u64) {
         self.get("start_recording", json!({}));
-        std::thread::sleep(time);
+        self.recorded(ms);
         self.get("stop_recording", json!({}));
         self.wait("the end of the recording", || {
             self.phase("recorder") == "idle"
@@ -250,7 +259,7 @@ fn a_recording_is_made_converted_and_listed() {
         app.snapshot()["profile"]["profile"]["video"]["fps"]["num"],
         30
     );
-    std::thread::sleep(Duration::from_millis(700));
+    app.recorded(700);
     app.get("pause_recording", json!({"paused": true}));
     app.wait("the pause", || app.phase("recorder") == "paused");
     app.get("pause_recording", json!({"paused": false}));
@@ -266,7 +275,7 @@ fn a_recording_is_made_converted_and_listed() {
         app.call("convert_recording", json!({"recording": id}))
             .is_err()
     );
-    std::thread::sleep(Duration::from_millis(500));
+    app.recorded(1200);
     app.get("stop_recording", json!({}));
 
     app.wait("the conversion", || {
@@ -287,13 +296,11 @@ fn a_recording_is_made_converted_and_listed() {
         assert!(info.duration_ms > 900, "{info:?}");
         assert!(entry["size_bytes"].as_u64().unwrap() > 1000);
     }
-    let notices = app.notices();
-    assert!(
-        notices
+    app.wait("the message", || {
+        app.notices()
             .iter()
-            .any(|n| n.level == NoticeLevel::Success && n.message.contains(".mp4")),
-        "{notices:?}"
-    );
+            .any(|n| n.level == NoticeLevel::Success && n.message.contains(".mp4"))
+    });
 
     // Files that disappear are found, and removing an entry keeps its file.
     std::fs::remove_file(entries[0]["path"].as_str().unwrap()).unwrap();
@@ -376,7 +383,7 @@ fn a_replay_is_saved_with_a_key() {
     (settings["replay_sounds"], settings["output_sounds"]) = (json!(false), json!(true));
     app.get("set_settings", json!({"settings": settings}));
     app.get("start_replay", json!({}));
-    app.record(Duration::from_millis(400));
+    app.record(400);
     app.wait("the signals", || app.window.signals.lock().len() == 2);
     assert_eq!(signals(), [Signal::On, Signal::Off]);
 
@@ -412,7 +419,10 @@ fn everything_is_there_after_a_restart() {
     // This is not a setting that the window may change.
     settings["enabled_plugins"] = json!(["com.example.evil"]);
     first.get("set_settings", json!({"settings": settings}));
-    first.get("set_stream_key", json!({"key": "abc-123"}));
+    first.get(
+        "set_stream_key",
+        json!({"server": "first", "key": "abc-123"}),
+    );
     first.get("quit", json!({}));
     assert!(*first.window.closed.lock());
     let secrets = first.secrets.clone();
@@ -434,7 +444,7 @@ fn everything_is_there_after_a_restart() {
     assert_eq!(snapshot["settings"]["theme"], "light");
     assert_eq!(snapshot["settings"]["snap_distance"], 25);
     assert_eq!(snapshot["settings"]["enabled_plugins"], json!([]));
-    assert_eq!(snapshot["profile"]["stream_key_saved"], true);
+    assert_eq!(snapshot["profile"]["stream_keys_saved"], json!(["first"]));
     // The key is neither in what the window gets nor in any file.
     assert!(!snapshot.to_string().contains("abc-123"));
     second.studio.shutdown();
@@ -458,7 +468,7 @@ fn everything_is_there_after_a_restart() {
 fn a_crash_leaves_a_repairable_recording() {
     let app = app();
     app.add_color();
-    app.record(Duration::from_millis(800));
+    app.record(800);
     let entry = app.snapshot()["library"]["entries"][0].clone();
     let path = PathBuf::from(entry["path"].as_str().unwrap());
     let folder = app.folder.clone();
@@ -494,6 +504,99 @@ fn a_crash_leaves_a_repairable_recording() {
     let repaired = next.snapshot()["library"]["entries"][0].clone();
     assert!(probe(repaired["path"].as_str().unwrap()).duration_ms > 200);
     assert!(path.exists(), "the original stays");
+}
+
+#[test]
+fn clips_are_cut_out_of_recordings() {
+    let app = app();
+    app.add_color();
+    app.get("start_recording", json!({}));
+    let entries = || {
+        app.snapshot()["library"]["entries"]
+            .as_array()
+            .unwrap()
+            .clone()
+    };
+    let id = entries()[0]["id"].clone();
+    let recording = RecordingId::from(id.as_str().unwrap());
+    assert!(app.call("clip_source", json!({"recording": id})).is_err());
+    assert!(app.studio.recording_file(&recording).is_err());
+    app.recorded(1500);
+    app.get("stop_recording", json!({}));
+    app.wait("the recording", || entries()[0]["state"] == "complete");
+
+    let source = app.get("clip_source", json!({"recording": id}));
+    assert_eq!(source["size"], json!({"width": 640, "height": 360}));
+    assert!(source["duration_ms"].as_u64().unwrap() > 1200, "{source}");
+    assert_eq!(source["tracks"].as_array().unwrap().len(), 1);
+
+    // What the window shows while the user chooses.
+    let file = app.studio.recording_file(&recording).unwrap();
+    assert_eq!(entries()[0]["path"], file.to_str().unwrap());
+    for exact in [false, true] {
+        let jpeg = app.studio.recording_picture(&recording, 700, 90, exact);
+        let picture = image::load_from_memory(&jpeg.unwrap()).unwrap().to_rgb8();
+        assert_eq!(picture.dimensions(), (160, 90));
+        let [r, g, b] = picture.get_pixel(80, 45).0;
+        assert!(r > 170 && g < 70 && b < 70, "{r} {g} {b}");
+    }
+    let unknown = RecordingId::from("../../secret");
+    assert_eq!(
+        app.studio.recording_file(&unknown).unwrap_err().kind,
+        ErrorKind::NotFound
+    );
+
+    // Two at the same time.
+    for picture in ["vertical_whole", "original"] {
+        let clip = json!({
+            "start_ms": 200, "end_ms": 1000, "picture": {"type": picture}, "track": 0
+        });
+        app.get("create_clip", json!({"recording": id, "clip": clip}));
+    }
+    app.wait("the clips", || entries().len() == 3);
+    let all = entries();
+    let named = |part: &str| {
+        let named = |e: &&Value| e["path"].as_str().unwrap().ends_with(part);
+        all.iter()
+            .find(named)
+            .unwrap_or_else(|| panic!("{part} in {all:?}"))
+    };
+    for (entry, size) in [
+        (named(" (vertical).mp4"), (1080, 1920)),
+        (named(" (clip).mp4"), (640, 360)),
+    ] {
+        assert_eq!(entry["state"], "complete");
+        assert_eq!(
+            entry["video"]["size"],
+            json!({"width": size.0, "height": size.1})
+        );
+        assert!(
+            entry["duration_ms"].as_u64().unwrap().abs_diff(800) < 40,
+            "{entry}"
+        );
+        assert!(entry["note"].as_str().unwrap().starts_with("Part of "));
+        let info = probe(entry["path"].as_str().unwrap());
+        assert_eq!(info.video().unwrap().height, size.1);
+    }
+    app.wait("the notices", || {
+        let saved = |n: &Notice| n.message.starts_with("Clip saved as ");
+        app.notices().into_iter().filter(saved).count() == 2
+    });
+    // Unusable values reach nothing.
+    let clip = json!({"start_ms": 900, "end_ms": 100, "picture": {"type": "copy"}, "track": null});
+    let refused = app.call("create_clip", json!({"recording": id, "clip": clip}));
+    assert_eq!(refused.unwrap_err().kind, ErrorKind::InvalidInput);
+
+    // Closing the program leaves nothing incomplete behind.
+    let files = || std::fs::read_dir(file.parent().unwrap()).unwrap().count();
+    let before = files();
+    let clip = json!({
+        "start_ms": 0, "end_ms": 1200, "picture": {"type": "vertical_whole"}, "track": 0
+    });
+    app.get("create_clip", json!({"recording": id, "clip": clip}));
+    assert_eq!(files(), before + 1);
+    app.studio.shutdown();
+    assert_eq!(files(), before);
 }
 
 #[test]
@@ -546,13 +649,20 @@ fn changes_can_be_undone() {
 #[test]
 fn the_uninstaller_can_delete_all_stream_keys() {
     let app = app();
-    app.get("set_stream_key", json!({"key": "first"}));
+    app.get("set_stream_key", json!({"server": "first", "key": "first"}));
+    app.get(
+        "set_stream_key",
+        json!({"server": "second", "key": "other"}),
+    );
     app.get("new_profile", json!({"name": "Second"}));
-    app.get("set_stream_key", json!({"key": "second"}));
+    app.get(
+        "set_stream_key",
+        json!({"server": "first", "key": "second"}),
+    );
     app.get("new_profile", json!({"name": "Third"}));
     let other = "Recadra/stream-key/of-another-copy";
     app.secrets.write(other, "stays").unwrap();
-    assert_eq!(app.secrets.0.lock().len(), 3);
+    assert_eq!(app.secrets.0.lock().len(), 4);
 
     let paths = AppPaths::in_folder(&app.folder.join("data"));
     // The key of a damaged profile must not be left behind either.
@@ -590,10 +700,16 @@ fn former_data() -> (tempfile::TempDir, PathBuf, Secrets, [ProfileId; 2], Value)
         )
     };
     let first = id(&app);
-    app.get("set_stream_key", json!({"key": "first-key"}));
+    app.get(
+        "set_stream_key",
+        json!({"server": "first", "key": "first-key"}),
+    );
     app.get("new_profile", json!({"name": "Second"}));
     let second = id(&app);
-    app.get("set_stream_key", json!({"key": "second-key"}));
+    app.get(
+        "set_stream_key",
+        json!({"server": "first", "key": "second-key"}),
+    );
     let scenes = app.collection();
     app.studio.shutdown();
 
@@ -637,7 +753,7 @@ fn everything_from_before_the_new_name_is_taken_over_once() {
     let app = run();
     let snapshot = app.snapshot();
     assert_eq!(snapshot["profile"]["profile"]["id"], json!(second));
-    assert_eq!(snapshot["profile"]["stream_key_saved"], true);
+    assert_eq!(snapshot["profile"]["stream_keys_saved"], json!(["first"]));
     assert_eq!(snapshot["profiles"].as_array().unwrap().len(), 2);
     assert_eq!(app.collection(), scenes);
     let notice = &snapshot["notices"][0];
@@ -658,17 +774,20 @@ fn everything_from_before_the_new_name_is_taken_over_once() {
             "the old one stays"
         );
     }
-    app.get("delete_stream_key", json!({}));
+    app.get("delete_stream_key", json!({"server": "first"}));
     app.studio.shutdown();
     assert!(files(&former) == before, "the old data must not change");
 
     // A key that was deleted must not come back.
     let again = run();
     let snapshot = again.snapshot();
-    assert_eq!(snapshot["profile"]["stream_key_saved"], false);
+    assert_eq!(snapshot["profile"]["stream_keys_saved"], json!([]));
     assert_eq!(snapshot["notices"], json!([]));
     again.get("open_profile", json!({"profile": first}));
-    assert_eq!(again.snapshot()["profile"]["stream_key_saved"], true);
+    assert_eq!(
+        again.snapshot()["profile"]["stream_keys_saved"],
+        json!(["first"])
+    );
 }
 
 #[test]
@@ -678,7 +797,7 @@ fn a_portable_copy_keeps_its_data_and_stream_keys() {
     secrets.write(&name(&first), "newer-key").unwrap();
     let app = start(dir.path(), secrets.clone());
     let snapshot = app.snapshot();
-    assert_eq!(snapshot["profile"]["stream_key_saved"], true);
+    assert_eq!(snapshot["profile"]["stream_keys_saved"], json!(["first"]));
     assert_eq!(
         snapshot["notices"],
         json!([]),
@@ -691,12 +810,49 @@ fn a_portable_copy_keeps_its_data_and_stream_keys() {
 }
 
 #[test]
+fn a_second_server_has_an_address_and_a_key_of_its_own() {
+    let app = app();
+    let change = |second: Value| {
+        let mut profile = app.snapshot()["profile"]["profile"].clone();
+        // Nobody listens there.
+        profile["streaming"]["server"] = json!("rtmp://127.0.0.1:1/first");
+        profile["streaming"]["second"] = second;
+        app.call("set_profile", json!({"profile": profile}))
+    };
+    let problem = || app.call("start_streaming", json!({})).unwrap_err().message;
+    app.get("set_stream_key", json!({"server": "first", "key": "1-key"}));
+    change(json!({"enabled": true, "server": " "})).unwrap();
+    assert!(problem().contains("address of the second server"));
+    let wrong = change(json!({"enabled": true, "server": "http://example.com/live"}));
+    assert_eq!(wrong.unwrap_err().kind, ErrorKind::InvalidInput);
+    change(json!({"enabled": true, "server": "rtmp://127.0.0.1:1/second"})).unwrap();
+    assert!(problem().contains("stream key of the second server"));
+
+    app.get(
+        "set_stream_key",
+        json!({"server": "second", "key": "2-key"}),
+    );
+    let saved = || app.snapshot()["profile"]["stream_keys_saved"].clone();
+    assert_eq!(saved(), json!(["first", "second"]));
+    let refused = problem();
+    assert!(refused.contains("rtmp://127.0.0.1:1/"), "{refused}");
+    assert!(!refused.contains("-key"), "{refused}");
+
+    app.get("delete_stream_key", json!({"server": "second"}));
+    assert_eq!(saved(), json!(["first"]));
+    assert_eq!(app.secrets.0.lock().values().collect::<Vec<_>>(), ["1-key"]);
+    // Without the second server, its key is not needed.
+    change(json!({"enabled": false, "server": "rtmp://127.0.0.1:1/second"})).unwrap();
+    assert!(!problem().contains("second"));
+}
+
+#[test]
 fn a_stream_key_that_cannot_be_copied_is_reported() {
     let (dir, _, secrets, ..) = former_data();
     *secrets.1.lock() = true;
     let app = start(dir.path(), secrets);
     let snapshot = app.snapshot();
-    assert_eq!(snapshot["profile"]["stream_key_saved"], false);
+    assert_eq!(snapshot["profile"]["stream_keys_saved"], json!([]));
     let notice = &snapshot["notices"][0];
     assert_eq!(notice["level"], "warning");
     let message = notice["message"].as_str().unwrap();
@@ -708,7 +864,14 @@ fn profiles_and_scenes_are_managed_and_exchanged() {
     let app = app();
     let export = app.folder.join("export");
     std::fs::create_dir(&export).unwrap();
-    app.get("set_stream_key", json!({"key": "first-key"}));
+    app.get(
+        "set_stream_key",
+        json!({"server": "first", "key": "first-key"}),
+    );
+    app.get(
+        "set_stream_key",
+        json!({"server": "second", "key": "second-key"}),
+    );
     let first = app.snapshot()["profile"]["profile"]["id"].clone();
     let name = app.get(
         "suggest_name",
@@ -718,7 +881,8 @@ fn profiles_and_scenes_are_managed_and_exchanged() {
     app.get("duplicate_profile", json!({"name": name}));
     let snapshot = app.snapshot();
     assert_eq!(
-        snapshot["profile"]["stream_key_saved"], false,
+        snapshot["profile"]["stream_keys_saved"],
+        json!([]),
         "keys are not copied"
     );
     assert_eq!(
@@ -750,7 +914,7 @@ fn profiles_and_scenes_are_managed_and_exchanged() {
         .push_back(Some(export.join("Default 2.json")));
     assert!(app.call("import_collection", json!({})).is_err());
 
-    // Deleting a profile also deletes its key.
+    // Deleting a profile also deletes its keys.
     app.get("delete_profile", json!({"profile": first}));
     assert!(app.secrets.0.lock().is_empty());
     let current = app.snapshot()["profile"]["profile"]["id"].clone();
@@ -846,7 +1010,7 @@ fn hotkeys_do_what_they_promise() {
     perform(json!({"type": "toggle_recording"}));
     app.wait("the recording", || app.phase("recorder") == "recording");
     perform(json!({"type": "start_recording"}));
-    std::thread::sleep(Duration::from_millis(300));
+    app.recorded(300);
     perform(json!({"type": "toggle_recording"}));
     app.wait("the end", || app.phase("recorder") == "idle");
     perform(json!({"type": "screenshot"}));
@@ -938,7 +1102,7 @@ fn the_window_closes_only_when_nothing_is_lost() {
     app.add_color();
     assert!(app.studio.may_close());
     app.get("start_recording", json!({}));
-    std::thread::sleep(Duration::from_millis(300));
+    app.recorded(300);
     assert!(!app.studio.may_close());
     assert!(
         app.window
@@ -960,12 +1124,19 @@ fn the_window_closes_only_when_nothing_is_lost() {
 fn the_report_helps_without_giving_secrets_away() {
     let app = app();
     app.add_color();
-    app.get("set_stream_key", json!({"key": "very-secret-key"}));
+    app.get(
+        "set_stream_key",
+        json!({"server": "first", "key": "very-secret-key"}),
+    );
     tracing::warn!("something with very-secret-key");
     app.wait("the encoder tests", || {
         app.snapshot()["encoders"]["testing"] == false
     });
-    let report = app.get("diagnostics", json!({}));
+    let report = || app.get("diagnostics", json!({}));
+    app.wait("the first pictures", || {
+        report().as_str().unwrap().contains("Color")
+    });
+    let report = report();
     let report = report.as_str().unwrap();
     println!("{report}");
     let activities = app.window.activities.lock().clone();

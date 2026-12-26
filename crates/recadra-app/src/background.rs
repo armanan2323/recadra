@@ -35,6 +35,8 @@ const SAVE_RETRY: Duration = Duration::from_secs(15);
 
 const FINISH_RECORDING: Duration = Duration::from_secs(60);
 const FINISH_STREAM: Duration = Duration::from_secs(8);
+/// Cancelled work removes its incomplete file.
+const FINISH_JOBS: Duration = Duration::from_secs(5);
 
 impl Studio {
     pub(crate) fn start_background(self: &Arc<Self>, tasks: Receiver<Task>) -> Result<()> {
@@ -211,6 +213,10 @@ impl Studio {
         }
         if !self.replay.finish(FINISH_RECORDING) {
             tracing::error!("the replay could not be saved in time");
+        }
+        let start = Instant::now();
+        while !self.jobs.lock().is_empty() && start.elapsed() < FINISH_JOBS {
+            std::thread::sleep(Duration::from_millis(10));
         }
         self.save();
         // Drivers can hang if they are in use when the process ends.

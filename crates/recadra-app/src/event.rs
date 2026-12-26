@@ -7,7 +7,7 @@ use recadra_engine::{EngineStatus, RecorderStatus, ReplayStatus};
 use recadra_ffmpeg::FfmpegInfo;
 use recadra_hotkeys::HotkeyProblem;
 use recadra_plugins::PluginInfo;
-use recadra_project::{AppSettings, Library, NamedEntry, Profile};
+use recadra_project::{AppSettings, Library, NamedEntry, Profile, StreamServer};
 use recadra_scenes::SceneCollection;
 use recadra_streaming::StreamerStatus;
 use serde::Serialize;
@@ -28,8 +28,8 @@ pub struct AppInfo {
 #[ts(export)]
 pub struct ProfileState {
     pub profile: Profile,
-    /// A stream key is stored in Windows. The key itself is never shown.
-    pub stream_key_saved: bool,
+    /// Servers whose stream key is stored in Windows. The keys themselves are never shown.
+    pub stream_keys_saved: Vec<StreamServer>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
@@ -141,6 +141,8 @@ pub enum JobKind {
     /// Copies a recording into an MP4 file.
     Convert,
     Repair,
+    /// Creates a file with a part of a recording.
+    Clip,
 }
 
 /// Work on a recording in the background.

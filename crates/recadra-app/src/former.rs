@@ -3,13 +3,13 @@
 
 use recadra_core::{APP_NAME, FORMER_NAME, Result};
 use recadra_diagnostics::register_secret;
-use recadra_project::ProjectStore;
+use recadra_project::{ProjectStore, StreamServer};
 use recadra_streaming::{SecretStore, former_key_name, key_name};
 
 use crate::event::{Notice, NoticeLevel};
 
 fn copy_key(profile: &str, secrets: &dyn SecretStore) -> Result<()> {
-    let name = key_name(profile);
+    let name = key_name(profile, StreamServer::First);
     if secrets.read(&name)?.is_some() {
         return Ok(()); // It is newer than the old one.
     }

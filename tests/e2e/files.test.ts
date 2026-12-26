@@ -91,14 +91,14 @@ describe("files", () => {
   it("exports a profile without the stream key", async () => {
     const key = "e2e-only-a-test-key";
     const file = join(files, "Profile.json");
-    await app.call("set_stream_key", { key });
+    await app.call("set_stream_key", { server: "first", key });
     try {
       await app.menu("File", "Export profile…");
       await app.pickFile(file);
       await app.notice("Exported as Profile.json");
       assert.ok(!readFileSync(file, "utf8").includes(key));
     } finally {
-      await app.call("delete_stream_key");
+      await app.call("delete_stream_key", { server: "first" });
     }
     await app.menu("File", "Import profile…");
     await app.pickFile(file);

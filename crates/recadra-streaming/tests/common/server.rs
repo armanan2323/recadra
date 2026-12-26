@@ -149,10 +149,14 @@ impl Server {
 
     pub fn wait_for_pictures(&self, connection: usize, count: usize) {
         let start = Instant::now();
-        while self.pictures(connection) < count {
+        loop {
+            let arrived = self.pictures(connection);
+            if arrived >= count {
+                return;
+            }
             assert!(
                 start.elapsed() < Duration::from_secs(20),
-                "no pictures arrive"
+                "only {arrived} of {count} pictures arrive"
             );
             std::thread::sleep(Duration::from_millis(10));
         }

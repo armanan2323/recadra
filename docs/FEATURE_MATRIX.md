@@ -1,6 +1,6 @@
 # Feature matrix
 
-Version 0.3.0, 2026-12-26. **Tested** means that an automated test uses the real implementation
+Version 0.4.0, 2026-12-26. **Tested** means that an automated test uses the real implementation
 and checks its result. **Implemented** means that it works but at least one important part was
 only checked by hand or could not be checked here.
 
@@ -81,6 +81,10 @@ and other names are crates without `recadra-`. *Devices* are tests with real har
 | Screenshots | Tested | engine | `Transport` | engine, program | Yes | |
 | Replay: keep the last seconds, save them with a button or a key | Tested | encoding, engine | `Transport`, `Session` | encoding, engine, app, ui, program `replay`; Devices: with NVIDIA and Intel encoders | | Not tried in a real game |
 | Replay next to a recording, changed length, limit of memory, full disk | Tested | encoding, engine | Settings > Recording | encoding, engine, program `replay` | | |
+| Clips: a part of a recording as a new file | Tested | encoding, app | `Clip` | encoding, app, ui, program `clips`; Devices: with NVIDIA and Intel encoders | | One part, no editing |
+| Vertical clips: a chosen part, or everything in front of a blurred copy | Tested | encoding | `Clip` | encoding compares pixels, program `clips` | | The part does not move. Not uploaded to a real service |
+| Clips without encoding | Tested | encoding | `Clip` | encoding, program `clips` | | Begin at a keyframe |
+| Playing recordings in the window | Tested | app | `Clip` | app, ui, program `clips` | | Unknown formats as single pictures |
 | Sounds that tell what a key has done | Tested | app | Settings > General | app; Devices: captured from the speakers | | |
 
 ## Encoding
@@ -105,6 +109,7 @@ and other names are crates without `recadra-`. *Devices* are tests with real har
 | Stream key in the Credential Manager | Tested | streaming | Settings > Streaming | streaming, program searches all files for it | Yes | |
 | Status, bit rate, dropped frames, attempts, duration | Tested | streaming | `Session` | streaming, program | Yes | |
 | Reconnection with growing pauses, "Connect now" | Tested | streaming | `Session` | streaming, program | Yes | |
+| Two servers at the same time | Tested | streaming, app | Settings > Streaming, `Session` | streaming: the same data for both, one interrupted, refused or given up; app; ui; program `streaming` | | Local servers |
 | Explanations without secrets | Tested | streaming | Notices | streaming | | |
 | AV1 stream | Tested | streaming | Settings | streaming | | Few services accept it |
 | HEVC stream | Implemented | streaming | Settings | | | Untested |

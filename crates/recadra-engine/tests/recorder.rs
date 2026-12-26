@@ -6,7 +6,7 @@ mod common;
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use common::{setup, temp, wait_for};
 use crossbeam_channel::{Receiver, unbounded};
@@ -165,9 +165,12 @@ fn a_recording_goes_through_all_states() {
     wait_for("the pause", || {
         recorder.status().phase == RecorderPhase::Paused
     });
+    // The last pictures before it may still be on their way.
+    std::thread::sleep(Duration::from_millis(400));
     let paused = recorded(&recorder.status());
     std::thread::sleep(Duration::from_millis(400));
     assert_eq!(recorded(&recorder.status()), paused);
+    let resumed = Instant::now();
     recorder.set_paused(false).unwrap();
     wait_for("another half second", || {
         recorded(&recorder.status()) > paused + 500
@@ -181,9 +184,11 @@ fn a_recording_goes_through_all_states() {
         (done.state, &done.id),
         (RecordingState::Complete, &entry.id)
     );
+    // The pause is not part of it, however long a busy computer needs for the rest.
+    let most = paused + resumed.elapsed().as_millis() as u64 + 100;
     assert!(
-        (paused + 500..paused + 1500).contains(&done.duration_ms),
-        "{done:?}"
+        (paused + 500..most).contains(&done.duration_ms),
+        "{paused} {most} {done:?}"
     );
     assert_eq!(
         done.size_bytes,
@@ -372,7 +377,12 @@ fn a_replay_saves_what_has_just_happened() {
 
     // Rare keyframes are fine for recordings, but would keep far too much here.
     replay.set_length(1);
-    assert!((900..3100).contains(&length()), "{}", length());
+    let shortened = Instant::now();
+    while !(900..3100).contains(&length()) {
+        // On a busy computer, pictures are left out, and the next keyframe comes later.
+        assert!(shortened.elapsed() < Duration::from_secs(8), "{}", length());
+        std::thread::sleep(Duration::from_millis(5));
+    }
     let second = save(&request).unwrap();
     assert!(second.path.ends_with("640x360 (2).mkv"), "{}", second.path);
     assert!(second.duration_ms < 3200, "{second:?}");
@@ -412,10 +422,12 @@ fn a_replay_saves_what_has_just_happened() {
 fn screenshots_are_saved_with_the_right_colors() {
     let (dir, _) = temp("");
     let engine = engine();
-    let shot = std::iter::repeat_with(|| engine.screenshot().unwrap())
-        .take(200)
-        .find(|s| s.pixels[2] == 200)
-        .expect("the color source is not visible");
+    let mut shot = None;
+    wait_for("the color source", || {
+        shot = engine.screenshot().ok().filter(|s| s.pixels[2] == 200);
+        shot.is_some()
+    });
+    let shot = shot.unwrap();
     let folder = dir.path().join("shots");
     let path = save_screenshot(&shot, &folder, &screenshot_name()).unwrap();
     let again = save_screenshot(&shot, &folder, path.file_stem().unwrap().to_str().unwrap());

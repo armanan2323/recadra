@@ -41,6 +41,8 @@ fn pauses_are_cut_out_and_sound_stays_in_sync() {
     assert_eq!(status.duration_ms, (63 + 84) * 1000 / 30);
     clip.stop(&session, 199);
     finish(&session);
+    // On a busy computer, the end can be known before the engine has counted up to it.
+    assert_eq!(session.status(190).duration_ms, (63 + 84) * 1000 / 30);
 
     let info = probe(&path).unwrap();
     let titles: Vec<_> = info.audio_streams().map(|s| s.title.as_str()).collect();

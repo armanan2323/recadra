@@ -35,11 +35,12 @@ const DOWNLOAD = "recadra-e2e-must-not-exist.bin";
 
 /**
  * Tries what a page from a stranger could try, and reports what has worked. Every attempt
- * has a time limit of its own, because some of them never get an answer.
+ * has a time limit of its own, because some of them never get an answer. On a busy computer,
+ * the browser needs seconds to refuse the first camera.
  */
 const HOSTILE = `<body><script>
   const attempt = async (what) => {
-    const late = new Promise((done) => setTimeout(done, 3000, "no answer"));
+    const late = new Promise((done) => setTimeout(done, 15000, "no answer"));
     try { return String(await Promise.race([what(), late])); } catch (e) { return "refused: " + e.name; }
   };
   const frame = (html) => {

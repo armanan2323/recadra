@@ -1,6 +1,7 @@
 import { SettingsDialog } from "../settings/SettingsDialog";
 import { type OpenDialog, closeDialog, useView } from "../state/view";
 import { AddSourceDialog } from "./AddSource";
+import { ClipDialog } from "./Clip";
 import { DiagnosticsDialog } from "./Diagnostics";
 import { AboutDialog, CloseDialog, ConfirmDialog, NameDialog, ShortcutsDialog } from "./Messages";
 import { RecordingsDialog } from "./Recordings";
@@ -15,6 +16,8 @@ function One({ dialog }: { dialog: OpenDialog }) {
       return <AddSourceDialog onClose={close} />;
     case "recordings":
       return <RecordingsDialog onClose={close} />;
+    case "clip":
+      return <ClipDialog recording={dialog.recording} onClose={close} />;
     case "diagnostics":
       return <DiagnosticsDialog tab={dialog.tab} onClose={close} />;
     case "shortcuts":

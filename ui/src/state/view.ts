@@ -35,6 +35,7 @@ export type DialogRequest =
   | { type: "settings"; page: SettingsPage }
   | { type: "add_source" }
   | { type: "recordings" }
+  | { type: "clip"; recording: string }
   | { type: "diagnostics"; tab: DiagnosticsTab }
   | { type: "shortcuts" }
   | { type: "about" }

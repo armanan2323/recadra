@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ChannelLayout } from "../bindings/ChannelLayout";
 import type { FrameRate } from "../bindings/FrameRate";
 import type { ScaleFilter } from "../bindings/ScaleFilter";
+import type { StreamServer } from "../bindings/StreamServer";
 import type { Theme } from "../bindings/Theme";
 import * as commands from "../bindings/commands";
 import { Button } from "../components/Button";
@@ -16,7 +17,8 @@ import {
   hasBitrate,
 } from "../lib/encoding";
 import { exampleName } from "../lib/filename";
-import { bytes, fps } from "../lib/format";
+import { bytes, fps, kbps } from "../lib/format";
+import { streamKbps } from "../lib/streaming";
 import { useApp } from "../state/app";
 import { useLoaded } from "../state/loaded";
 import { attempt } from "../state/notices";
@@ -297,13 +299,13 @@ export function RecordingPage() {
 }
 
 /** The stream key goes straight to Windows and is never shown again. */
-function StreamKeyField() {
-  const saved = useApp((a) => a.profile.stream_key_saved);
+function StreamKeyField({ server }: { server: StreamServer }) {
+  const saved = useApp((a) => a.profile.stream_keys_saved.includes(server));
   const [key, setKey] = useState("");
   const [editing, setEditing] = useState(false);
   const open = editing || !saved;
   const store = async () => {
-    if (await attempt(commands.setStreamKey(key.trim()))) {
+    if (await attempt(commands.setStreamKey(server, key.trim()))) {
       setKey("");
       setEditing(false);
     }
@@ -354,7 +356,7 @@ function StreamKeyField() {
                 message: "You need to enter it again before you can go live with this profile.",
                 action: "Delete key",
                 danger: true,
-              }).then((yes) => yes && attempt(commands.deleteStreamKey()))
+              }).then((yes) => yes && attempt(commands.deleteStreamKey(server)))
             }
           >
             Delete
@@ -378,36 +380,56 @@ function serverProblem(server: string): string | null {
   return null;
 }
 
+function ServerField({ value, onChange }: { value: string; onChange: (server: string) => void }) {
+  const text = value.trim();
+  const encrypted = text.toLowerCase().startsWith("rtmps://");
+  return (
+    <SettingField
+      label="Server"
+      words="url address rtmp rtmps ingest"
+      error={serverProblem(value)}
+      hint={
+        text && !encrypted
+          ? "This connection is not encrypted. Use rtmps:// if your service offers it."
+          : "Your streaming service shows the server address and the stream key in its settings."
+      }
+    >
+      <TextInput value={value} onChange={onChange} placeholder="rtmps://server/app" maxLength={500} />
+    </SettingField>
+  );
+}
+
 export function StreamingPage() {
   const { profile, setSection } = useSettingsDraft();
   const s = profile.streaming;
   const set = (change: Partial<typeof s>) => setSection("streaming", change);
-  const encrypted = s.server.trim().toLowerCase().startsWith("rtmps://");
-  const problem = serverProblem(s.server);
-  const { reconnect } = s;
+  const { reconnect, second } = s;
+  const setSecond = (change: Partial<typeof second>) => set({ second: { ...second, ...change } });
+  const copy = streamKbps(s);
   const setReconnect = (change: Partial<typeof reconnect>) =>
     set({ reconnect: { ...reconnect, ...change } });
   return (
     <>
       <Group title="Server">
-        <SettingField
-          label="Server"
-          words="url address rtmp rtmps ingest"
-          error={problem}
-          hint={
-            s.server.trim() && !encrypted
-              ? "This connection is not encrypted. Use rtmps:// if your service offers it."
-              : "Your streaming service shows the server address and the stream key in its settings."
-          }
-        >
-          <TextInput
-            value={s.server}
-            onChange={(server) => set({ server })}
-            placeholder="rtmps://server/app"
-            maxLength={500}
-          />
-        </SettingField>
-        <StreamKeyField />
+        <ServerField value={s.server} onChange={(server) => set({ server })} />
+        <StreamKeyField server="first" />
+      </Group>
+      <Group title="Second server">
+        <SettingToggle
+          label="Stream to a second service at the same time"
+          words="two both multistream simulcast"
+          hint={`Each server gets a copy of its own, so your internet connection has to send twice as much${
+            copy === null ? "" : `: up to ${kbps(copy * 2)}`
+          }.`}
+          checked={second.enabled}
+          onChange={(enabled) => setSecond({ enabled })}
+        />
+        {second.enabled && (
+          <>
+            <ServerField value={second.server} onChange={(server) => setSecond({ server })} />
+            <StreamKeyField server="second" />
+          </>
+        )}
       </Group>
       <Group title="Picture">
         <SettingField label="Size" words="resolution scale">

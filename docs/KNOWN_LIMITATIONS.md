@@ -1,6 +1,6 @@
 # Known limitations
 
-Status of version 0.3.0. Everything here is known and explained in the program where it
+Status of version 0.4.0. Everything here is known and explained in the program where it
 matters.
 
 ## Not included
@@ -8,7 +8,7 @@ matters.
 - **OBS plugins.** They are native programs and are not supported.
 - **AMD encoders.** Recadra looks for them and tests them, but no AMD graphics card was
   available. They count as untested.
-- **NDI, virtual camera, studio mode, several streams at once, remote control.**
+- **NDI, virtual camera, studio mode, more than two streams at once, remote control.**
   They were not part of the plan for this version.
 
 ## Not tested, because the devices were missing
@@ -74,6 +74,16 @@ matters.
 - A repeated video whose length is not a multiple of the frame time can be off by half a frame
   after the first repetition.
 
+## Clips
+
+- A clip is one part of one recording. Recadra does not join parts and adds no texts or music.
+- The frame of a vertical clip does not follow the picture. It stays where you have put it.
+- A vertical part of a recording in 1920 x 1080 is only 608 pixels wide. It is enlarged, so it looks
+  softer than the recording.
+- Except for copies, clips are always H.264 with AAC sound.
+- The window plays only the first track. Formats that WebView2 does not know, such as HEVC on many
+  computers, are shown as single pictures. The clip has moving pictures and sound nevertheless.
+
 ## Sound
 
 - Noise suppression (RNNoise) is made for speech and steady noise. A fan disappears within one
@@ -88,6 +98,8 @@ matters.
   Not every service accepts them. H.264 always works.
 - On Windows, a server that refuses the connection is noticed after about two seconds.
 - When the connection is too slow, pictures are dropped. The bit rate is not lowered by itself.
+- Two services get the same stream, with the same size, bit rate and sound. If the connection is too
+  slow for both copies, both can lose pictures.
 
 ## Program
 

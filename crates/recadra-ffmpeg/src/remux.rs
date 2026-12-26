@@ -1,6 +1,7 @@
 //! Moving streams to another container without re-encoding.
 
 use core::ffi::c_int;
+use std::ops::Range;
 use std::path::Path;
 use std::ptr;
 use std::sync::Arc;
@@ -12,22 +13,51 @@ use crate::error::check;
 use crate::ffi::types::*;
 use crate::input::{Input, as_c_int};
 use crate::muxer::{Interrupt, Muxer};
+use crate::packet::Packet;
 
 /// Progress of a remux, from 0 to 1. `None` when the length is unknown.
 pub type RemuxProgress = Option<f32>;
 
 /// Copies all audio and video streams of `source` into `target`.
 ///
-/// The target must not exist. On failure or cancellation the incomplete target is
-/// removed, and the source is never modified.
+/// The target must not exist, except as an empty file that keeps its name reserved. On
+/// failure or cancellation the incomplete target is removed, and the source is never
+/// modified.
 pub fn remux(
     source: &Path,
     target: &Path,
     format: &str,
     interrupt: Arc<Interrupt>,
+    on_progress: impl FnMut(RemuxProgress),
+) -> Result<()> {
+    copy(source, target, format, None, interrupt, on_progress)
+}
+
+/// Like [`remux`], but only for a part. Times are in nanoseconds from the start of the file.
+///
+/// The copy begins at the keyframe at or before the start of the part, because a picture
+/// cannot be shown without the ones it depends on.
+pub fn remux_part(
+    source: &Path,
+    target: &Path,
+    format: &str,
+    part: Range<i64>,
+    interrupt: Arc<Interrupt>,
+    on_progress: impl FnMut(RemuxProgress),
+) -> Result<()> {
+    copy(source, target, format, Some(part), interrupt, on_progress)
+}
+
+fn copy(
+    source: &Path,
+    target: &Path,
+    format: &str,
+    part: Option<Range<i64>>,
+    interrupt: Arc<Interrupt>,
     mut on_progress: impl FnMut(RemuxProgress),
 ) -> Result<()> {
-    if target.exists() {
+    // An empty file is a name that the caller has reserved.
+    if std::fs::metadata(target).is_ok_and(|file| file.len() > 0) {
         return Err(Error::new(
             ErrorKind::AlreadyExists,
             "The target file already exists.",
@@ -38,6 +68,7 @@ pub fn remux(
         source,
         target,
         format,
+        part,
         interrupt,
         &mut created,
         &mut on_progress,
@@ -49,10 +80,61 @@ pub fn remux(
     result
 }
 
+/// How much later than pictures the sound of the same time can be stored in a file.
+const PATIENCE_NS: i64 = 3_000_000_000;
+
+/// Chooses the packets of a part and moves them to the start of the new file.
+struct Cut {
+    end_ns: i64,
+    /// The stream whose first keyframe is the start, normally the pictures.
+    guide: usize,
+    base_ns: Option<i64>,
+    /// Streams that have nothing more for this part.
+    finished: Vec<bool>,
+}
+
+impl Cut {
+    /// Returns whether the packet belongs to the part.
+    fn place(&mut self, packet: &mut Packet, stream: usize) -> bool {
+        let Some(time) = packet.pts_ns().or(packet.dts_ns()) else {
+            return false;
+        };
+        // In the order of decoding, because pictures of the part can depend on a later one.
+        if packet.dts_ns().unwrap_or(time) >= self.end_ns {
+            self.finished[stream] = true;
+        }
+        if self.finished[stream] {
+            return false;
+        }
+        let base = match self.base_ns {
+            Some(base) => base,
+            None if stream == self.guide && packet.is_key() => *self.base_ns.insert(time),
+            None => return false,
+        };
+        if time < base {
+            return false;
+        }
+        packet.shift(-packet.time_base().from_ns(base));
+        true
+    }
+
+    /// Whether nothing more follows. A track can end before the others, so nobody waits for
+    /// it when the pictures are long past the end.
+    fn is_finished(&self, latest: usize, time_ns: i64) -> bool {
+        let long_past = latest == self.guide && time_ns >= self.end_ns + PATIENCE_NS;
+        long_past || self.finished.iter().all(|f| *f)
+    }
+}
+
+#[allow(
+    clippy::too_many_arguments,
+    reason = "only called by the function above"
+)]
 fn run(
     source: &Path,
     target: &Path,
     format: &str,
+    part: Option<Range<i64>>,
     interrupt: Arc<Interrupt>,
     created: &mut bool,
     on_progress: &mut dyn FnMut(RemuxProgress),
@@ -110,8 +192,28 @@ fn run(
     *created = true;
     muxer.write_header(&[], &options)?;
 
+    let mut cut = None;
+    if let Some(part) = &part {
+        let used = |kind| {
+            let is_used = |i: &usize| mapping[*i].is_some() && input.params(*i).codec_type == kind;
+            (0..mapping.len()).find(is_used)
+        };
+        cut = Some(Cut {
+            end_ns: start + part.end,
+            guide: used(AVMediaType::AVMEDIA_TYPE_VIDEO)
+                .or(used(AVMediaType::AVMEDIA_TYPE_AUDIO))
+                .unwrap_or(0),
+            base_ns: None,
+            finished: mapping.iter().map(Option::is_none).collect(),
+        });
+        input.seek(part.start)?;
+    }
+    let (begin, total) = match &part {
+        Some(part) => (start + part.start, Some(part.end - part.start)),
+        None => (start, duration),
+    };
     let mut last_percent = -1i32;
-    while let Some(packet) = input.read()? {
+    while let Some(mut packet) = input.read()? {
         if interrupt.is_cancelled() {
             return Err(Error::new(
                 ErrorKind::Cancelled,
@@ -122,15 +224,26 @@ fn run(
         let Some(Some(out)) = mapping.get(index).copied() else {
             continue;
         };
-        if let (Some(total), Some(now)) = (duration, packet.dts_ns()) {
-            let fraction = ((now - start) as f64 / total as f64).clamp(0.0, 1.0) as f32;
+        if let (Some(total), Some(now)) = (total, packet.dts_ns()) {
+            let fraction = ((now - begin) as f64 / total as f64).clamp(0.0, 1.0) as f32;
             let percent = (fraction * 100.0) as i32;
             if percent != last_percent {
                 last_percent = percent;
                 on_progress(Some(fraction));
             }
         }
+        if let Some(cut) = &mut cut
+            && !cut.place(&mut packet, index)
+        {
+            if cut.is_finished(index, packet.dts_ns().unwrap_or(0)) {
+                break;
+            }
+            continue;
+        }
         muxer.write(packet, out)?;
+    }
+    if cut.is_some_and(|cut| cut.base_ns.is_none()) {
+        return Err(Error::invalid("The recording has no picture in this part."));
     }
     muxer.finish()?;
     on_progress(Some(1.0));

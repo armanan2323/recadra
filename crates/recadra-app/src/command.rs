@@ -9,10 +9,13 @@ use recadra_core::{
 };
 use recadra_devices::{AudioDeviceInfo, AudioFlow, CameraInfo, DisplayInfo, WindowInfo};
 use recadra_diagnostics::LogEntry;
+use recadra_encoding::{ClipSettings, ClipSource};
 use recadra_engine::MediaControl;
 use recadra_hotkeys::HotkeyProblem;
 use recadra_plugins::PluginManifest;
-use recadra_project::{AppSettings, HotkeyAction, HotkeyBinding, NamedEntry, Profile};
+use recadra_project::{
+    AppSettings, HotkeyAction, HotkeyBinding, NamedEntry, Profile, StreamServer,
+};
 use recadra_scenes::CameraFormat;
 use recadra_video::AdapterInfo;
 use serde_json::Value;
@@ -112,14 +115,14 @@ commands! {
     stop_replay() -> ();
     /// Saves what was kept. Returns when the file is complete.
     save_replay() -> ();
-    /// Connects to the server. Returns when it has accepted the stream.
+    /// Connects to the servers. Returns when all have accepted the stream.
     start_streaming() -> ();
     /// Ends the stream, or stops connecting.
     stop_streaming() -> ();
     /// Connects again without waiting for the next attempt.
     retry_streaming() -> ();
-    set_stream_key(key: String) -> ();
-    delete_stream_key() -> ();
+    set_stream_key(server: StreamServer, key: String) -> ();
+    delete_stream_key(server: StreamServer) -> ();
     /// Tests all encoders again.
     retest_encoders() -> ();
 
@@ -134,6 +137,10 @@ commands! {
     convert_recording(recording: RecordingId) -> ();
     /// Creates a complete copy of a recording that was interrupted.
     repair_recording(recording: RecordingId) -> ();
+    /// What the user can choose from when cutting a clip.
+    clip_source(recording: RecordingId) -> ClipSource;
+    /// Creates a new file with a part of a recording.
+    create_clip(recording: RecordingId, clip: ClipSettings) -> ();
     cancel_job(job: u32) -> ();
     /// Shows a file in Explorer that a notice refers to.
     reveal_file(file: u32) -> ();

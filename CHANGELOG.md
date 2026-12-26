@@ -1,13 +1,23 @@
 # Changes
 
-## Not published yet
+## 0.4.0 (2026-12-26)
 
 - **Replay.** Recadra can keep the last seconds in memory. When something was worth keeping, a key
   or a button saves them as a video, also during a game. The replay is off until you switch it on,
   and nothing is written to the disk before you save it.
+- **Clips.** "Create a clip" cuts a part out of a recording, as it was recorded or as a vertical
+  video for TikTok, YouTube Shorts and similar services. For a phone you choose which part of the
+  picture is shown, or you show all of it in front of a blurred copy. The recording stays as it is.
+- **Two streaming services at the same time.** A stream can also go to a second server, with a
+  stream key of its own. If one connection breaks, the other goes on. Your internet connection has
+  to send everything twice.
 - **Sounds for keys.** During a game you hear whether the replay was switched on, saved or
   switched off, or whether something went wrong. The same is possible for recordings and streams,
   where it is off at first because the sound would be part of them. Settings > General has both.
+- **Fixed:** File > Exit asks first while a new file is being created, as the close button of the
+  window already did. Until now, a conversion that was still running was lost.
+- **Fixed:** If the computer was very busy at the end of a recording, the list could show a length
+  that was a little too short.
 
 ## 0.3.0 (2026-12-26)
 

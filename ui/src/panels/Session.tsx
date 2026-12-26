@@ -1,15 +1,18 @@
-import { Ellipsis, FolderOpen, Play, RotateCw } from "lucide-react";
+import { Ellipsis, FolderOpen, Play, RotateCw, Scissors } from "lucide-react";
 import type { ReactNode } from "react";
 import type { RecordingEntry } from "../bindings/RecordingEntry";
+import type { ServerStatus } from "../bindings/ServerStatus";
 import type { TransitionKind } from "../bindings/TransitionKind";
 import type { TransitionSettings } from "../bindings/TransitionSettings";
 import * as commands from "../bindings/commands";
 import { Button, IconButton } from "../components/Button";
+import { Jobs } from "../components/Jobs";
 import { type MenuEntry, MenuIconButton } from "../components/Menu";
 import { ColorInput, Field, NumberInput, Select } from "../components/fields";
 import { cx } from "../lib/cx";
 import { CONTAINERS, encoderLabel, encoderName, recordingTime } from "../lib/encoding";
 import { bytes, count, dateTime, duration, fileName, fps, kbps, roughTime, size } from "../lib/format";
+import { destinations } from "../lib/streaming";
 import { useApp } from "../state/app";
 import { useLive } from "../state/live";
 import { attempt } from "../state/notices";
@@ -98,64 +101,45 @@ function ReplayFacts() {
   );
 }
 
-function StreamFacts() {
-  const settings = useApp((a) => a.profile.profile.streaming);
-  const keySaved = useApp((a) => a.profile.stream_key_saved);
-  const encoders = useApp((a) => a.encoders);
-  const streamer = useStatus((s) => s?.streamer);
-  const stream = streamer?.stream;
-  if (!stream || streamer.phase === "idle") {
-    const ready = settings.server.trim() !== "" && keySaved;
-    return (
-      <div className="session-text">
-        {ready ? (
-          <p>
-            Ready to stream to <span className="wrap">{settings.server}</span>.
-          </p>
-        ) : (
-          <>
-            <p>Enter a server and a stream key to go live.</p>
-            <Button onClick={() => openDialog({ type: "settings", page: "streaming" })}>
-              Set up streaming
-            </Button>
-          </>
-        )}
-      </div>
-    );
-  }
-  const { network, output } = stream;
-  const waiting = streamer.phase === "reconnecting";
+/** One of the places that get the stream. */
+function ServerFacts({ label, server }: { label: string; server: ServerStatus }) {
+  const { address, network, secure } = server;
+  const waiting = network.phase === "reconnecting";
+  const interrupted = waiting || network.phase === "failed";
   return (
-    <>
+    <section className="stream-part" aria-label={label}>
+      <dl className="facts">
+        <Fact label={label}>
+          <span className="clip" data-tip={address}>
+            {address}
+          </span>
+        </Fact>
+      </dl>
       {network.problem && (
         <div className="problem" role="alert">
           <p>{network.problem}</p>
           {waiting && (
-            <>
-              <p>
-                Attempt {network.attempt} of {network.max_attempts}
-                {network.retry_in_ms !== null &&
-                  `, next in ${Math.ceil(network.retry_in_ms / 1000)} s`}
-              </p>
-              <Button icon={RotateCw} onClick={() => void attempt(commands.retryStreaming())}>
-                Connect now
-              </Button>
-            </>
+            <p>
+              Attempt {network.attempt} of {network.max_attempts}
+              {network.retry_in_ms !== null &&
+                `, next in ${Math.ceil(network.retry_in_ms / 1000)} s`}
+            </p>
+          )}
+          {interrupted && (
+            <Button icon={RotateCw} onClick={() => void attempt(commands.retryStreaming())}>
+              Connect now
+            </Button>
           )}
         </div>
       )}
       <dl className="facts">
-        <Fact label="Server">
-          <span className="clip" data-tip={stream.server}>
-            {stream.server}
-          </span>
+        <Fact label="Connection" bad={interrupted}>
+          {interrupted
+            ? "Interrupted"
+            : `${secure ? "Encrypted" : "Not encrypted"}, ${kbps(network.sent_kbps)}`}
         </Fact>
-        <Fact label="Connection">
-          {stream.secure ? "Encrypted" : "Not encrypted"}, {kbps(network.sent_kbps)}
-        </Fact>
-        <Fact label="Encoder">{encoderLabel(stream.encoder, encoders)}</Fact>
-        <Fact label="Dropped" bad={network.dropped + output.dropped > 0}>
-          {count(network.dropped, "frame")} by the network, {output.dropped} by the encoder
+        <Fact label="Dropped" bad={network.dropped > 0}>
+          {count(network.dropped, "frame")} by the network
         </Fact>
         {network.interruptions > 0 && (
           <Fact label="Interruptions" bad>
@@ -166,6 +150,58 @@ function StreamFacts() {
           <meter min={0} max={1} high={0.5} optimum={0} value={network.congestion}>
             {Math.round(network.congestion * 100)}%
           </meter>
+        </Fact>
+      </dl>
+    </section>
+  );
+}
+
+function StreamFacts() {
+  const profile = useApp((a) => a.profile);
+  const encoders = useApp((a) => a.encoders);
+  const streamer = useStatus((s) => s?.streamer);
+  const stream = streamer?.stream;
+  if (!stream || streamer.phase === "idle") {
+    const [first, second] = destinations(profile);
+    const ready = first?.ready && (!second || second.ready);
+    return (
+      <div className="session-text">
+        {ready ? (
+          <p>
+            Ready to stream to <span className="wrap">{first.address}</span>
+            {second && (
+              <>
+                {" "}
+                and <span className="wrap">{second.address}</span>
+              </>
+            )}
+            .
+          </p>
+        ) : (
+          <>
+            <p>
+              {first?.ready
+                ? "Enter the address and the stream key of the second server to go live."
+                : "Enter a server and a stream key to go live."}
+            </p>
+            <Button onClick={() => openDialog({ type: "settings", page: "streaming" })}>
+              Set up streaming
+            </Button>
+          </>
+        )}
+      </div>
+    );
+  }
+  const { output } = stream;
+  return (
+    <>
+      {stream.servers.map((server, n) => (
+        <ServerFacts key={n} label={n === 0 ? "Server" : "Second server"} server={server} />
+      ))}
+      <dl className="facts stream-part">
+        <Fact label="Encoder">{encoderLabel(stream.encoder, encoders)}</Fact>
+        <Fact label="Dropped" bad={output.dropped > 0}>
+          {count(output.dropped, "frame")} by the encoder
         </Fact>
       </dl>
     </>
@@ -236,6 +272,12 @@ export const recordingMenu = (entry: RecordingEntry, missing = false): MenuEntry
       run: () => void attempt(commands.openRecording(entry.id)),
     },
     {
+      label: "Create a clip…",
+      icon: Scissors,
+      disabled: running || missing,
+      run: () => openDialog({ type: "clip", recording: entry.id }),
+    },
+    {
       label: "Show in folder",
       icon: FolderOpen,
       disabled: missing,
@@ -303,6 +345,7 @@ function Recent() {
           ))}
         </ul>
       )}
+      <Jobs />
       {entries.length > 0 && (
         <Button
           kind="quiet"

@@ -3,6 +3,7 @@
 use std::time::{Duration, Instant};
 
 use recadra_core::{APP_NAME, Context, Error, ErrorKind, FORMER_NAME, Result};
+use recadra_project::StreamServer;
 use windows::Win32::Foundation::{ERROR_NOT_FOUND, FILETIME};
 use windows::Win32::Security::Credentials::{
     CRED_FLAGS, CRED_PERSIST_LOCAL_MACHINE, CRED_TYPE_GENERIC, CREDENTIALW, CredDeleteW, CredFree,
@@ -29,12 +30,17 @@ pub trait SecretStore: Send + Sync {
     fn delete(&self, name: &str) -> Result<()>;
 }
 
-/// Name under which the key of a profile is stored.
-pub fn key_name(profile: &str) -> String {
-    format!("{APP_NAME}/stream-key/{profile}")
+/// Name under which a key of a profile is stored.
+pub fn key_name(profile: &str, server: StreamServer) -> String {
+    let name = format!("{APP_NAME}/stream-key/{profile}");
+    match server {
+        // As it was before there could be a second one.
+        StreamServer::First => name,
+        StreamServer::Second => name + "/second",
+    }
 }
 
-/// The same until version 0.2.0, when the program had another name.
+/// The same until version 0.2.0, when the program had another name and only one server.
 pub fn former_key_name(profile: &str) -> String {
     format!("{FORMER_NAME}/stream-key/{profile}")
 }

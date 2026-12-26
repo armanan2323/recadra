@@ -6,10 +6,12 @@ import type { AppSettings } from "./bindings/AppSettings";
 import type { Edit } from "./bindings/Edit";
 import type { HotkeyScope } from "./bindings/HotkeyScope";
 import type { InputStatus } from "./bindings/InputStatus";
+import type { NetworkStatus } from "./bindings/NetworkStatus";
 import type { Profile } from "./bindings/Profile";
 import type { RecorderPhase } from "./bindings/RecorderPhase";
 import type { ReplayStatus } from "./bindings/ReplayStatus";
 import type { Snapshot } from "./bindings/Snapshot";
+import type { StreamServer } from "./bindings/StreamServer";
 import { defaultKind } from "./lib/sources";
 import { load } from "./state/app";
 import { useNotices } from "./state/notices";
@@ -112,7 +114,7 @@ describe("the window", () => {
 
   it("asks before it goes live", async () => {
     start(({ profile }) => {
-      profile.stream_key_saved = true;
+      profile.stream_keys_saved = ["first"];
       profile.profile.streaming.server = "rtmps://live.example/app";
     });
     await userEvent.click(button("Go live"));
@@ -121,6 +123,85 @@ describe("the window", () => {
     expect(backend.sent("start_streaming")).toEqual([]);
     await userEvent.click(within(question).getByRole("button", { name: "Go live" }));
     expect(backend.sent("start_streaming")).toHaveLength(1);
+  });
+
+  /** A profile that streams to two servers. */
+  const both = (keys: StreamServer[]) => ({ profile }: Snapshot) => {
+    profile.stream_keys_saved = keys;
+    profile.profile.streaming.server = "rtmps://one.example/app";
+    profile.profile.streaming.second = { enabled: true, server: "rtmp://two.example/app" };
+  };
+
+  it("names both servers before it goes live", async () => {
+    start(both(["first", "second"]));
+    expect(screen.getByText(/^Ready to stream to/).textContent).toBe(
+      "Ready to stream to rtmps://one.example/app and rtmp://two.example/app.",
+    );
+    await userEvent.click(button("Go live"));
+    expect(screen.getByRole("alertdialog", { name: "Go live?" }).textContent).toContain(
+      "sent to rtmps://one.example/app and rtmp://two.example/app.",
+    );
+  });
+
+  it("does not go live without the key of the second server", async () => {
+    start(both(["first"]));
+    await userEvent.click(button("Go live"));
+    expect(screen.getByText(/^Enter the address and the stream key of the second server, or/)).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Settings" })).toBeTruthy();
+    expect(backend.sent("start_streaming")).toEqual([]);
+  });
+
+  it("shows how each of two servers is reached", async () => {
+    start(both(["first", "second"]));
+    const status = sampleStatus();
+    const network = {
+      phase: "live" as const,
+      sent_bytes: 1_000_000,
+      sent_kbps: 6000,
+      dropped: 0,
+      congestion: 0,
+      interruptions: 0,
+      attempt: 0,
+      max_attempts: 20,
+      retry_in_ms: null,
+      problem: null,
+    };
+    const problem = "The connection to the server was lost.";
+    const show = (second: Partial<NetworkStatus>) => {
+      status.streamer = {
+        phase: "live",
+        stream: {
+          encoder: "OpenH264",
+          output: session(65_000),
+          servers: [
+            { address: "rtmps://one.example:443/app", secure: true, network },
+            { address: "rtmp://two.example:1935/app", secure: false, network: { ...network, ...second } },
+          ],
+        },
+      };
+      act(() => setStatus({ ...status }));
+    };
+    const tally = () => screen.getByRole("status", { name: "Recording, stream and replay" }).textContent;
+    const second = () => within(screen.getByRole("region", { name: "Second server" }));
+
+    show({});
+    expect(tally()).toMatch(/^Live .*1:05.*12\.0 Mbit\/s$/);
+    expect(second().getByText("rtmp://two.example:1935/app")).toBeTruthy();
+    expect(second().getByText("Not encrypted, 6,000 kbit/s")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    show({ phase: "reconnecting", dropped: 40, interruptions: 1, attempt: 2, problem });
+    expect(tally()).toMatch(/^Live on 1 of 2 .*1:05.*6,?000 kbit\/s$/);
+    expect(second().getByText("Attempt 2 of 20")).toBeTruthy();
+    expect(second().getByText("Interrupted")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Server" })).queryByRole("alert")).toBeNull();
+    expect(screen.getByText("40 dropped by network")).toBeTruthy();
+
+    // After the last attempt, only the user can try it again.
+    show({ phase: "failed", sent_kbps: 0, dropped: 400, interruptions: 1, attempt: 20, problem });
+    expect(second().queryByText(/^Attempt/)).toBeNull();
+    await userEvent.click(second().getByRole("button", { name: "Connect now" }));
+    expect(backend.sent("retry_streaming")).toHaveLength(1);
   });
 
   it("says that it records only when the encoder is ready", () => {
@@ -158,6 +239,22 @@ describe("the window", () => {
     await userEvent.click(button("Save and close"));
     expect(backend.sent("quit")).toHaveLength(1);
     expect(screen.getByText(/Completing your recording/)).toBeTruthy();
+  });
+
+  it("asks before it closes while a clip is being created", async () => {
+    start();
+    const status = sampleStatus();
+    const state = { state: "running", progress: 0.5 } as const;
+    status.jobs = [{ id: 1, kind: "clip", recording: "r", state }];
+    act(() => setStatus(status));
+    await userEvent.click(screen.getByRole("menuitem", { name: "File" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Exit" }));
+    expect(backend.sent("quit")).toEqual([]);
+    expect(screen.getByRole("alertdialog").textContent).toContain(
+      "1 new file is being created.If you close now, the new file is not completed.",
+    );
+    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Close" }));
+    expect(backend.sent("quit")).toHaveLength(1);
   });
 });
 

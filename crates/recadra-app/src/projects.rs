@@ -5,12 +5,12 @@ use std::sync::atomic::Ordering;
 
 use recadra_core::{CollectionId, Error, ErrorKind, ProfileId, Result};
 use recadra_project::store::free_name;
-use recadra_project::{AppPaths, NamedEntry, Profile, ProjectStore};
+use recadra_project::{AppPaths, NamedEntry, Profile, ProjectStore, StreamServer};
 use recadra_scenes::SceneCollection;
 use recadra_streaming::{SecretStore, ServerAddress, key_name};
 
 use crate::event::*;
-use crate::studio::{FileFilter, State, Studio};
+use crate::studio::{Events, FileFilter, State, Studio};
 
 const JSON: &[&str] = &["json"];
 const PROFILE_FILE: FileFilter = FileFilter {
@@ -25,13 +25,46 @@ const SCENES_FILE: FileFilter = FileFilter {
 /// Deletes the stream keys of all profiles. The uninstaller asks for this together with the
 /// data folders, because Windows keeps the keys in another place.
 pub fn delete_stream_keys(paths: &AppPaths, secrets: &dyn SecretStore) -> Result<()> {
-    let mut result = Ok(());
-    for id in ProjectStore::new(paths.clone()).profile_ids() {
-        if let Err(e) = secrets.delete(&key_name(&id)) {
-            result = Err(e);
-        }
-    }
-    result
+    let profiles = ProjectStore::new(paths.clone()).profile_ids();
+    let deleted = profiles.iter().map(|id| delete_keys(id, secrets));
+    // One that cannot be deleted must not prevent the others.
+    deleted.fold(Ok(()), Result::and)
+}
+
+/// Deletes the stream keys of a profile, as many as possible.
+fn delete_keys(profile: &str, secrets: &dyn SecretStore) -> Result<()> {
+    StreamServer::ALL
+        .map(|server| secrets.delete(&key_name(profile, server)))
+        .into_iter()
+        .collect()
+}
+
+/// Finds out for which servers of a profile a stream key is stored.
+pub(crate) fn saved_keys(
+    profile: &ProfileId,
+    secrets: &dyn SecretStore,
+    events: &Events,
+) -> Vec<StreamServer> {
+    let find = |server| secrets.read(&key_name(profile.as_str(), server));
+    // It takes a moment to be sure that there is none, so both are looked for together.
+    let (first, second) = std::thread::scope(|scope| {
+        let second = scope.spawn(|| find(StreamServer::Second));
+        let lost = |_| Err(Error::internal("The thread that looks for a key stopped."));
+        (
+            find(StreamServer::First),
+            second.join().unwrap_or_else(lost),
+        )
+    });
+    [(StreamServer::First, first), (StreamServer::Second, second)]
+        .into_iter()
+        .filter_map(|(server, key)| match key {
+            Ok(key) => key.map(|_| server),
+            Err(e) => {
+                events.error(&e);
+                None
+            }
+        })
+        .collect()
 }
 
 /// Trims a name and checks that no other entry uses it.
@@ -102,9 +135,14 @@ impl Studio {
                 return Err(Error::state("Another profile is active now."));
             }
             // Only a new address, so that an imported profile with a wrong one can be changed.
-            let server = &profile.streaming.server;
-            if *server != state.profile.streaming.server && !server.trim().is_empty() {
-                ServerAddress::parse(server)?;
+            let (new, old) = (&profile.streaming, &state.profile.streaming);
+            for (new, old) in [
+                (&new.server, &old.server),
+                (&new.second.server, &old.second.server),
+            ] {
+                if new != old && !new.trim().is_empty() {
+                    ServerAddress::parse(new)?;
+                }
             }
             let renamed = profile.name != state.profile.name;
             if renamed {
@@ -142,16 +180,13 @@ impl Studio {
         self.save_current()?;
         let mut notes = Vec::new();
         let profile = self.store.open_profile(&profile, &mut notes)?;
-        let key = self.secrets.read(&key_name(profile.id.as_str()));
-        let key_saved = key
-            .inspect_err(|e| self.events.error(e))
-            .is_ok_and(|k| k.is_some());
+        let keys_saved = saved_keys(&profile.id, self.secrets.as_ref(), &self.events);
         {
             let mut state = self.state.lock();
             self.apply_profile(&state, &profile)?;
             state.settings.active_profile = Some(profile.id.clone());
             state.profile = profile;
-            state.key_saved = key_saved;
+            state.keys_saved = keys_saved;
             state.touch(|u| u.settings = true);
             self.events.send(Change::Profile(state.profile_state()));
         }
@@ -175,7 +210,7 @@ impl Studio {
         )?))
     }
 
-    /// Copies the current profile and switches to the copy. The stream key is not copied.
+    /// Copies the current profile and switches to the copy. Stream keys are not copied.
     pub fn duplicate_profile(&self, name: String) -> Result<()> {
         let name = check_name(&name, &self.store.profiles(), None)?;
         let current = self.state.lock().profile.clone();
@@ -186,7 +221,7 @@ impl Studio {
         })
     }
 
-    /// Deletes a profile and its stream key.
+    /// Deletes a profile and its stream keys.
     pub fn delete_profile(&self, profile: ProfileId) -> Result<()> {
         let others = self
             .store
@@ -200,14 +235,14 @@ impl Studio {
             self.open_profile(ProfileId(other.id))?;
         }
         self.store.delete_profile(&profile)?;
-        if let Err(e) = self.secrets.delete(&key_name(profile.as_str())) {
+        if let Err(e) = delete_keys(profile.as_str(), self.secrets.as_ref()) {
             self.events.error(&e);
         }
         self.events.send(Change::Profiles(self.store.profiles()));
         Ok(())
     }
 
-    /// Asks for a file and writes the current profile to it, without the stream key.
+    /// Asks for a file and writes the current profile to it, without the stream keys.
     pub fn export_profile(&self) -> Result<()> {
         let profile = self.state.lock().profile.clone();
         let name = format!(

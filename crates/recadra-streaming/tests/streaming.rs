@@ -19,8 +19,8 @@ use recadra_core::{ErrorKind, FrameRate, Size};
 use recadra_encoding::{EncoderReport, EncoderState, detect};
 use recadra_engine::{Engine, EngineOptions};
 use recadra_project::{
-    AudioCodec, AudioMixSettings, Container, RateControl, ReconnectSettings, StreamSettings,
-    VideoCodec, VideoSettings,
+    AudioCodec, AudioMixSettings, Container, RateControl, ReconnectSettings, SecondServer,
+    StreamSettings, VideoCodec, VideoSettings,
 };
 use recadra_scenes::{MediaSettings, SceneCollection, SourceKind, Transform};
 use recadra_streaming::*;
@@ -97,9 +97,22 @@ fn request(server: &str, reconnect: ReconnectSettings) -> StreamRequest {
     settings.video.rate_control = RateControl::Cbr { kbps: 1000 };
     StreamRequest {
         settings,
-        key: StreamKey::new(KEY).unwrap(),
+        keys: vec![StreamKey::new(KEY).unwrap()],
         encoders: reports(),
     }
+}
+
+const SECOND_KEY: &str = "second_4712";
+
+/// The same stream for two servers.
+fn request_both(servers: [&str; 2], reconnect: ReconnectSettings) -> StreamRequest {
+    let mut request = request(servers[0], reconnect);
+    request.settings.second = SecondServer {
+        enabled: true,
+        server: servers[1].into(),
+    };
+    request.keys.push(StreamKey::new(SECOND_KEY).unwrap());
+    request
 }
 
 fn streamer(engine: &Arc<Engine>) -> (Arc<Streamer>, Receiver<StreamEvent>) {
@@ -108,6 +121,11 @@ fn streamer(engine: &Arc<Engine>) -> (Arc<Streamer>, Receiver<StreamEvent>) {
         let _ = tx.send(event);
     });
     (Arc::new(streamer), rx)
+}
+
+fn networks(streamer: &Streamer) -> Vec<NetworkStatus> {
+    let servers = streamer.status().stream.unwrap().servers;
+    servers.into_iter().map(|s| s.network).collect()
 }
 
 fn quick(max_attempts: u32) -> ReconnectSettings {
@@ -119,14 +137,24 @@ fn quick(max_attempts: u32) -> ReconnectSettings {
     }
 }
 
+/// Waits for the end of a stream to a single server.
 fn ended(events: &Receiver<StreamEvent>) -> (NetworkStatus, Option<recadra_core::Error>) {
+    let (mut servers, error) = all_ended(events);
+    assert_eq!(servers.len(), 1);
+    (servers.remove(0).network, error)
+}
+
+fn all_ended(events: &Receiver<StreamEvent>) -> (Vec<ServerStatus>, Option<recadra_core::Error>) {
     loop {
         match events
             .recv_timeout(Duration::from_secs(20))
             .expect("the stream does not end")
         {
-            StreamEvent::Started { server } => assert!(!server.contains("4711")),
-            StreamEvent::Ended { network, error, .. } => return (network, error),
+            StreamEvent::Started { servers } => {
+                assert!(servers.iter().all(|s| !s.contains("471")), "{servers:?}");
+            }
+            StreamEvent::ServerLost { server, .. } => panic!("{server} was given up"),
+            StreamEvent::Ended { servers, error, .. } => return (servers, error),
         }
     }
 }
@@ -169,8 +197,12 @@ fn stream_a_clip() -> (Found, u64) {
     assert_eq!(status.phase, StreamPhase::Live);
     let stream = status.stream.unwrap();
     assert!(!format!("{stream:?}").contains("4711"));
+    let [server_status] = &stream.servers[..] else {
+        panic!("{stream:?}");
+    };
+    assert_eq!(server_status.address, server.url());
     assert!(
-        stream.network.sent_bytes > 10_000 && !stream.secure,
+        server_status.network.sent_bytes > 10_000 && !server_status.secure,
         "{stream:?}"
     );
     streamer.stop().unwrap();
@@ -260,7 +292,7 @@ fn interrupt_a_stream() -> (Found, u64) {
     wait_for("the interruption", || {
         streamer.status().phase == StreamPhase::Reconnecting
     });
-    let network = streamer.status().stream.unwrap().network;
+    let network = networks(&streamer).remove(0);
     assert_eq!(
         (network.attempt, network.max_attempts, network.interruptions),
         (1, 5, 1)
@@ -270,9 +302,8 @@ fn interrupt_a_stream() -> (Found, u64) {
     std::thread::sleep(Duration::from_millis(400));
     streamer.retry_now().unwrap();
     server.wait_for_pictures(1, 60);
-    let status = streamer.status();
-    assert_eq!(status.phase, StreamPhase::Live);
-    let network = status.stream.unwrap().network;
+    assert_eq!(streamer.status().phase, StreamPhase::Live);
+    let network = networks(&streamer).remove(0);
     assert_eq!((network.attempt, network.problem), (0, None));
     assert!(network.dropped > 5, "{}", network.dropped);
     streamer.stop().unwrap();
@@ -306,11 +337,8 @@ fn it_gives_up_after_the_last_attempt() {
     streamer.start(&request(&server.url(), quick(2))).unwrap();
     let (network, error) = ended(&events);
     let error = error.expect("the stream must fail");
-    assert!(
-        error.message.contains("after 2 attempts"),
-        "{}",
-        error.message
-    );
+    let start = "Reconnecting failed after 2 attempts. ";
+    assert!(error.message.starts_with(start), "{}", error.message);
     assert!(!error.log_line().contains("4711"));
     assert_eq!(network.interruptions, 1);
     assert!(streamer.is_idle() && !engine.is_busy());
@@ -378,4 +406,189 @@ fn problems_while_connecting_are_explained() {
     assert_eq!(error.kind, ErrorKind::Cancelled, "{}", error.log_line());
     assert!(time.elapsed() < Duration::from_secs(2));
     assert!(streamer.is_idle() && !engine.is_busy() && events.is_empty());
+}
+
+/// Times of the pictures of a connection, which must not have a gap.
+fn steady(received: &server::Received) -> usize {
+    let times: Vec<_> = received.pictures().map(|t| t.time_ms).collect();
+    assert!(
+        times.windows(2).all(|t| (32..=35).contains(&(t[1] - t[0]))),
+        "{times:?}"
+    );
+    times.len()
+}
+
+#[test]
+fn a_stream_goes_to_two_servers_at_the_same_time() {
+    let found = undisturbed(stream_to_both);
+    assert!(
+        found.flashes.len() >= 2 && found.beeps.len() >= 2,
+        "{found:?}"
+    );
+}
+
+fn stream_to_both() -> (Found, u64) {
+    let (dir, saved) = temp("received.flv");
+    let engine = engine(dir.path());
+    let servers = [(); 2].map(|()| Server::start(&[Behaviour::Accept]));
+    let urls = [&servers[0].url()[..], &servers[1].url()];
+    let (streamer, events) = streamer(&engine);
+    streamer.start(&request_both(urls, quick(3))).unwrap();
+    servers.iter().for_each(|s| s.wait_for_pictures(0, 90));
+    let stream = streamer.status().stream.unwrap();
+    assert!(!format!("{stream:?}").contains("471"), "{stream:?}");
+    assert_eq!([0, 1].map(|n| &stream.servers[n].address[..]), urls);
+    streamer.stop().unwrap();
+    let (ended, error) = all_ended(&events);
+    assert!(error.is_none() && ended.len() == 2, "{error:?}");
+    assert!(ended.iter().all(|s| s.network.dropped == 0), "{ended:?}");
+    for (server, key) in servers.iter().zip([KEY, SECOND_KEY]) {
+        wait_for("the goodbye", || server.connections.lock()[0].finished);
+        let connections = server.connections.lock();
+        assert_eq!(connections[0].key, key);
+        steady(&connections[0]);
+    }
+    // Both got the same.
+    let [first, second] = servers.map(|s| std::mem::take(&mut s.connections.lock()[0]));
+    assert_eq!(first.pictures().count(), second.pictures().count());
+    let all = |r: &server::Received| -> Vec<u8> {
+        r.pictures().flat_map(|t| t.data.iter().copied()).collect()
+    };
+    assert!(all(&first) == all(&second));
+    second.save(&saved);
+    (analyse(&saved), late(&engine))
+}
+
+#[test]
+fn one_server_can_be_interrupted_while_the_other_goes_on() {
+    let (dir, _) = temp("");
+    let engine = engine(dir.path());
+    let good = Server::start(&[Behaviour::Accept]);
+    let bad = Server::start(&[Behaviour::CutAfter(40), Behaviour::Accept]);
+    let (streamer, events) = streamer(&engine);
+    let request = request_both([&good.url(), &bad.url()], quick(5));
+    streamer.start(&request).unwrap();
+    let mut seen = false;
+    wait_for("the interruption", || {
+        let network = networks(&streamer);
+        assert_eq!(network[0].phase, NetworkPhase::Live);
+        seen |= network[1].phase == NetworkPhase::Reconnecting;
+        seen
+    });
+    // Viewers of the first one see it all the time.
+    assert_eq!(streamer.status().phase, StreamPhase::Live);
+    bad.wait_for_pictures(1, 30);
+    let status = networks(&streamer);
+    assert_eq!((status[0].interruptions, status[1].interruptions), (0, 1));
+    assert_eq!(status[0].dropped, 0);
+    assert!(status[1].dropped > 5);
+    streamer.stop().unwrap();
+    assert!(all_ended(&events).1.is_none());
+    assert!(steady(&good.connections.lock()[0]) > 60);
+    let again = &bad.connections.lock()[1];
+    assert_eq!(again.key, SECOND_KEY);
+    let first = again.pictures().next().unwrap();
+    assert_eq!((first.time_ms, first.data[0] >> 4), (0, 1));
+}
+
+#[test]
+fn a_server_that_was_given_up_can_be_tried_again() {
+    let (dir, _) = temp("");
+    let engine = engine(dir.path());
+    let good = Server::start(&[Behaviour::CutAfter(200)]);
+    let bad = Server::start(&[Behaviour::CutAfter(10), Behaviour::CutAfter(30)]);
+    let (streamer, events) = streamer(&engine);
+    let off = ReconnectSettings {
+        enabled: false,
+        ..Default::default()
+    };
+    let request = request_both([&good.url(), &bad.url()], off);
+    streamer.start(&request).unwrap();
+    let started = events.recv_timeout(Duration::from_secs(5)).unwrap();
+    assert!(matches!(started, StreamEvent::Started { .. }));
+    // It is reported once.
+    let given_up = |what: &str| match events.recv_timeout(Duration::from_secs(10)) {
+        Ok(StreamEvent::ServerLost { server, error }) => {
+            assert_eq!(server, bad.url());
+            assert!(error.message.contains("lost"), "{}", error.message);
+        }
+        other => panic!("{what}: {other:?}"),
+    };
+    given_up("the second connection");
+    let problem = networks(&streamer)[1].problem.clone().unwrap();
+    assert!(problem.contains("lost"), "{problem}");
+    assert_eq!(networks(&streamer)[1].phase, NetworkPhase::Failed);
+    assert_eq!(streamer.status().phase, StreamPhase::Live);
+    // It does not get the stream any more, so it does not lose pictures either.
+    let lost = networks(&streamer)[1].dropped;
+    good.wait_for_pictures(0, good.pictures(0) + 20);
+    assert_eq!(networks(&streamer)[1].dropped, lost);
+
+    streamer.retry_now().unwrap();
+    bad.wait_for_pictures(1, 10);
+    let status = networks(&streamer);
+    assert_eq!(status[1].phase, NetworkPhase::Live);
+    assert_eq!((&status[1].problem, status[0].interruptions), (&None, 0));
+
+    // The stream only fails when nobody gets it any more.
+    given_up("the third connection");
+    let (ended, error) = all_ended(&events);
+    let error = error.expect("the stream must fail");
+    assert!(error.message.contains("lost"), "{}", error.message);
+    assert_eq!(ended[1].network.interruptions, 2);
+    assert!(streamer.is_idle() && !engine.is_busy());
+}
+
+#[test]
+fn a_stream_starts_on_both_servers_or_on_none() {
+    let (dir, _) = temp("");
+    let engine = engine(dir.path());
+    let (streamer, events) = streamer(&engine);
+    for (other, swapped) in [
+        (Behaviour::Accept, false),
+        (Behaviour::Accept, true),
+        (Behaviour::Silent, false),
+    ] {
+        let good = Server::start(&[other]);
+        let bad = Server::start(&[Behaviour::Reject("Unknown stream key")]);
+        let mut urls = [good.url(), bad.url()];
+        if swapped {
+            urls.swap(0, 1);
+        }
+        let time = Instant::now();
+        let request = request_both([&urls[0], &urls[1]], quick(3));
+        let error = streamer.start(&request).unwrap_err();
+        let text = &error.message;
+        assert!(text.contains("Unknown stream key"), "{text}");
+        assert!(text.contains(&bad.url()), "{text}");
+        assert!(!error.log_line().contains("471"), "{}", error.log_line());
+        // Nobody waits for the other one, and it gets no picture.
+        assert!(time.elapsed() < Duration::from_secs(5));
+        assert_eq!(good.pictures(0), 0);
+        assert!(streamer.is_idle() && !engine.is_busy() && events.is_empty());
+    }
+
+    let silent = [(); 2].map(|()| Server::start(&[Behaviour::Silent]));
+    let request = request_both([&silent[0].url(), &silent[1].url()], quick(3));
+    let other = streamer.clone();
+    let start = std::thread::spawn(move || other.start(&request));
+    wait_for("connecting", || {
+        silent.iter().all(|s| s.connections.lock().len() == 1)
+    });
+    streamer.stop().unwrap();
+    let error = start.join().unwrap().unwrap_err();
+    assert_eq!(error.kind, ErrorKind::Cancelled, "{}", error.log_line());
+}
+
+#[test]
+fn the_same_stream_cannot_go_to_the_same_place_twice() {
+    let (dir, _) = temp("");
+    let engine = engine(dir.path());
+    let (streamer, _) = streamer(&engine);
+    let url = "rtmp://127.0.0.1:1/live";
+    let mut twice = request_both([url, url], quick(3));
+    twice.keys[1] = twice.keys[0].clone();
+    let error = streamer.start(&twice).unwrap_err();
+    assert_eq!(error.kind, ErrorKind::InvalidInput);
+    assert!(error.message.contains("same"), "{}", error.message);
 }

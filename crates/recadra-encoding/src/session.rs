@@ -159,9 +159,12 @@ pub struct Session {
     writer: Arc<AtomicBool>,
 }
 
-fn open_video(config: &VideoConfig) -> Result<(VideoEncoder, VideoEncoderParams)> {
+/// Opens the first encoder that works.
+pub(crate) fn open_video(
+    candidates: &[VideoEncoderParams],
+) -> Result<(VideoEncoder, VideoEncoderParams)> {
     let mut first_error = None;
-    for params in &config.candidates {
+    for params in candidates {
         match VideoEncoder::open(params) {
             Ok(encoder) => return Ok((encoder, params.clone())),
             Err(e) => {
@@ -223,7 +226,7 @@ impl Session {
         mut sink: Box<dyn PacketSink>,
         on_end: impl FnOnce(&Outcome) + Send + 'static,
     ) -> Result<Self> {
-        let (video, params) = open_video(&config.video)?;
+        let (video, params) = open_video(&config.video.candidates)?;
         let audio = config.audio.map(open_audio).transpose()?;
         let mut streams = vec![StreamInfo {
             params: video.params()?,
@@ -395,7 +398,8 @@ impl Session {
         let s = &self.shared;
         let (duration_ms, paused) = match &*s.schedule.lock() {
             Some((schedule, fps)) => {
-                let frames = schedule.frames_until(tick);
+                let total = schedule.total_frames();
+                let frames = total.unwrap_or_else(|| schedule.frames_until(tick));
                 (
                     fps.frame_time_ns(frames as i64) as u64 / 1_000_000,
                     schedule.is_paused(),

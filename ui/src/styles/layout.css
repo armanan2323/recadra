@@ -708,6 +708,15 @@
   margin-bottom: 8px;
 }
 
+.session .facts + .problem,
+.stream-part + .stream-part {
+  margin-top: 8px;
+}
+
+.stream-part > .facts + .facts {
+  margin-top: 3px;
+}
+
 .session .field + .field {
   margin-top: 6px;
 }

@@ -91,6 +91,13 @@ connect to servers with an invalid certificate.
 
 **The stream breaks again and again.** Lower the bit rate, and use a cable instead of Wi-Fi.
 
+**Frames are dropped since I stream to two services.** Your connection has to send twice as much.
+Lower the bit rate, or switch the second server off. A speed test on the internet shows your
+upload, which is often much lower than the download.
+
+**Only one of two services gets the stream.** The Session tab shows the reason for each server.
+"Connect now" tries it again without ending the other stream.
+
 ## The program
 
 **Nothing happens when I start it.** It is already running, and its window should have come to

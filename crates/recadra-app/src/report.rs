@@ -286,18 +286,14 @@ impl Studio {
             r.audio_codec.label()
         )?;
         let s = &profile.streaming;
+        // An address can say more about somebody than a report should.
+        let servers = s.servers().iter().filter(|(_, a)| !a.is_empty()).count();
         writeln!(
             out,
-            "  Streaming {}, encoder {}, {:?}, server {}",
+            "  Streaming {}, encoder {}, {:?}, {servers} servers",
             s.video.codec.label(),
             s.video.encoder.as_deref().unwrap_or("automatic"),
             s.video.rate_control,
-            // The address can say more about somebody than a report should.
-            if s.server.is_empty() {
-                "not set"
-            } else {
-                "set"
-            }
         )?;
         writeln!(
             out,

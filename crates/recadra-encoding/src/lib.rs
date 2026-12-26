@@ -5,6 +5,7 @@
 //! [`ReplayBuffer`], which keeps the last seconds in memory.
 
 pub mod catalog;
+pub mod clip;
 pub mod detect;
 pub mod jobs;
 pub mod recording;
@@ -14,8 +15,9 @@ pub mod session;
 pub mod settings;
 
 pub use catalog::{ENCODERS, EncoderFamily, EncoderInfo, find_encoder};
+pub use clip::{ClipPicture, ClipSettings, ClipSource, StillPicture, clip_source, still_picture};
 pub use detect::{EncoderReport, EncoderState, detect, probe_encoder, sort_by_preference};
-pub use jobs::{Job, JobState, remux_recording, repair_recording};
+pub use jobs::{Job, JobState, create_clip, remux_recording, repair_recording};
 pub use recording::{DiskLimits, FileSink, FileSinkConfig, FileState};
 pub use replay::{ReplayBuffer, ReplayContent, ReplayLimits};
 pub use schedule::Schedule;

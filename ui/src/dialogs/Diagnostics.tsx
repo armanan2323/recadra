@@ -9,6 +9,7 @@ import { Tabs } from "../components/Tabs";
 import { Select, TextInput, Toggle } from "../components/fields";
 import { cx } from "../lib/cx";
 import { bytes, count, kbps, percent, size } from "../lib/format";
+import { lostPictures } from "../lib/streaming";
 import { useLoaded } from "../state/loaded";
 import { attempt, showError, showNotice } from "../state/notices";
 import { useLateNow, useStatus } from "../state/status";
@@ -31,13 +32,13 @@ function Performance() {
   const { graphics, mixer } = status.engine;
   const { load } = status;
   const outputs = [
-    { title: "Recording", output: status.recorder.recording?.output, network: null },
+    { title: "Recording", output: status.recorder.recording?.output, lost: null },
     {
       title: "Stream",
       output: status.streamer.stream?.output,
-      network: status.streamer.stream?.network ?? null,
+      lost: lostPictures(status.streamer.stream),
     },
-    { title: "Replay", output: status.replay.output ?? undefined, network: null },
+    { title: "Replay", output: status.replay.output ?? undefined, lost: null },
   ];
   return (
     <div className="performance">
@@ -84,7 +85,7 @@ function Performance() {
         )}
       </Facts>
       {outputs.map(
-        ({ title, output, network }) =>
+        ({ title, output, lost }) =>
           output && (
             <Facts key={title} title={title}>
               <Fact label="Encoder">{output.encoder}</Fact>
@@ -98,9 +99,9 @@ function Performance() {
               <Fact label="Dropped" bad={output.dropped > 0}>
                 {count(output.dropped, "frame")}
               </Fact>
-              {network && (
-                <Fact label="Dropped by network" bad={network.dropped > 0}>
-                  {count(network.dropped, "frame")}
+              {lost !== null && (
+                <Fact label="Dropped by network" bad={lost > 0}>
+                  {count(lost, "frame")}
                 </Fact>
               )}
             </Facts>

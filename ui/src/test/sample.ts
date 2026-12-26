@@ -68,7 +68,7 @@ export function sampleSnapshot(): Snapshot {
       last_crash_report: null,
     },
     profile: {
-      stream_key_saved: false,
+      stream_keys_saved: [],
       profile: {
         id: "p1",
         name: "Default",
@@ -116,6 +116,7 @@ export function sampleSnapshot(): Snapshot {
           audio_kbps: 160,
           audio_track: 0,
           reconnect: { enabled: true, initial_delay_s: 2, max_delay_s: 60, max_attempts: 20 },
+          second: { enabled: false, server: "" },
         },
       },
     },

@@ -12,7 +12,7 @@ use crate::encoder::CodecContext;
 use crate::error::{AVERROR_EAGAIN, AVERROR_EOF, check, make};
 use crate::ffi::types::*;
 use crate::frame::{PixelFormat, VideoFrame};
-use crate::input::{Input, MediaInfo};
+use crate::input::{Input, MediaInfo, StreamKind};
 use crate::muxer::Interrupt;
 use crate::packet::{NO_PTS, Packet};
 use crate::resample::AudioConverter;
@@ -23,6 +23,16 @@ use crate::scale::Scaler;
 pub struct MediaDecoderOptions {
     pub audio_rate: u32,
     pub audio_channels: u32,
+}
+
+/// The sound that a decoder produces.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SoundChoice {
+    /// The track that players choose, too.
+    Best,
+    /// A track by its number, starting with zero.
+    Track(usize),
+    None,
 }
 
 /// One decoded piece of media. Times are relative to the start of the file.
@@ -43,7 +53,7 @@ struct StreamDecoder {
 }
 
 impl StreamDecoder {
-    fn open(input: &Input, index: usize) -> Result<Self> {
+    fn open(input: &Input, index: usize, threads: u32) -> Result<Self> {
         let ff = input.ff;
         let params = input.params(index);
         // SAFETY: looks up a static descriptor.
@@ -59,8 +69,7 @@ impl StreamDecoder {
         check(ff, ret, "The file's codec settings could not be read.")?;
         let time_base = input.time_base(index);
         ctx.get_mut().pkt_timebase = time_base.raw();
-        // Zero lets FFmpeg choose the number of decoding threads.
-        ctx.get_mut().thread_count = 0;
+        ctx.get_mut().thread_count = threads as i32;
         // SAFETY: the context matches `codec`.
         let ret = unsafe { ff.codec.avcodec_open2(ctx.as_ptr(), codec, ptr::null_mut()) };
         check(ff, ret, "The file's codec could not be started.")?;
@@ -128,7 +137,7 @@ impl StreamDecoder {
     }
 }
 
-/// Decodes the best video and audio stream of a local file.
+/// Decodes the best video stream and one audio stream of a local file.
 pub struct MediaDecoder {
     input: Input,
     video: Option<StreamDecoder>,
@@ -147,16 +156,41 @@ impl MediaDecoder {
         options: MediaDecoderOptions,
         interrupt: Arc<Interrupt>,
     ) -> Result<Self> {
+        Self::open_with(path, options, SoundChoice::Best, 0, interrupt)
+    }
+
+    /// Zero lets FFmpeg choose the number of threads. Every thread keeps pictures in memory
+    /// and only helps when several of them are decoded.
+    pub fn open_with(
+        path: &Path,
+        options: MediaDecoderOptions,
+        sound: SoundChoice,
+        threads: u32,
+        interrupt: Arc<Interrupt>,
+    ) -> Result<Self> {
         let input = Input::open(path, interrupt)?;
         let info = input.info();
-        let open = |kind| {
-            input
-                .best_stream(kind)
-                .map(|index| StreamDecoder::open(&input, index))
+        let sound = match sound {
+            SoundChoice::Best => input.best_stream(AVMediaType::AVMEDIA_TYPE_AUDIO),
+            SoundChoice::Track(number) => {
+                let tracks = info.streams.iter().enumerate();
+                let track = tracks
+                    .filter(|(_, s)| s.kind == StreamKind::Audio)
+                    .nth(number)
+                    .ok_or_else(|| {
+                        Error::not_found(format!("The file has no track {}.", number + 1))
+                    })?;
+                Some(track.0)
+            }
+            SoundChoice::None => None,
+        };
+        let open = |stream: Option<usize>| {
+            stream
+                .map(|index| StreamDecoder::open(&input, index, threads))
                 .transpose()
         };
-        let video = open(AVMediaType::AVMEDIA_TYPE_VIDEO)?;
-        let audio = open(AVMediaType::AVMEDIA_TYPE_AUDIO)?;
+        let video = open(input.best_stream(AVMediaType::AVMEDIA_TYPE_VIDEO))?;
+        let audio = open(sound)?;
         if video.is_none() && audio.is_none() {
             return Err(Error::unsupported("The file contains no audio or video."));
         }

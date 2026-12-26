@@ -301,3 +301,54 @@ off at first for that reason.
 Rejected: keeping pictures (memory), writing short files all the time and joining them (writes
 on the disk without end, and files that remain after a crash), and pictures above the game (needs
 code inside of the game or a window above it, which can cost it its direct way to the display).
+
+## ADR-021: Clips are cut in the program and encoded again
+
+A clip is what people show to others, mostly on phones. It should not need a second program.
+
+- **Encoded again.** Only that lets a clip begin and end where the user wants it, and only that
+  changes its shape. The best encoder of the computer does it. Copying the packets is offered as a
+  quick alternative. It has to begin at a keyframe.
+- **Always H.264 and AAC in MP4.** That plays practically everywhere. A choice of formats would only
+  be another question.
+- **In the background.** One thread encodes while others decode and scale the next pictures. On the
+  development computer that made 69 to 105 vertical pictures per second out of a recording with 60.
+  All of them have a low priority, because a game or a recording can run at the same time.
+- **The window plays the file itself.** WebView2 gets it through a protocol of its own, `recording`,
+  in pieces of up to 4 MB. The page names an entry in the list of recordings and never a path. The
+  protocol of Tauri for files would have needed rights for folders.
+- **Single pictures when WebView2 does not know the format.** FFmpeg decodes them, and the window
+  gets a JPEG. So every recording can be cut, whatever it contains. A video element that knows the
+  sound but not the picture reports no error. It then has a width of zero, which is checked.
+- **One place after the other.** Dragging asks for many places. If WebView2 is interrupted while it
+  reads the index at the end of a file, it goes on without one and reads everything up to each
+  place, which took minutes in a long recording. So the window waits until a place is reached. In a
+  recording of 40 minutes with 3.5 GB, every place is now shown in less than a second. The event
+  about a place can come when the player is already on the way to the next one. It then says
+  nothing about that one and is ignored.
+- **Three decoders for the strip.** The window asks for up to twenty pictures at once. With a
+  recording in 4K, decoding all of them together needed 3 GB for a moment. Now they take turns, with
+  one thread each. That needs about 70 MB and is quicker as well.
+
+Rejected: a frame that follows the action by itself, because it would have to recognize what
+matters, and several parts in one clip, because that is a video editor.
+
+## ADR-022: One stream for two servers
+
+- **Encoded once.** Both servers get the same packets by reference. Different bit rates would need a
+  second encoder, which a graphics card with a game on it often cannot spare.
+- **A connection of its own for each.** `StreamSink` has a queue, a network thread and attempts to
+  reconnect for every server. If one is slow or breaks, the other loses no pictures as long as the
+  line is fast enough. A keyframe that one of them needs after a gap goes to both.
+- **Both or none at the start.** Recadra connects to both at the same time and sends pictures only
+  when both have accepted. Otherwise somebody could stream for hours and find out later that one
+  service never got anything. When one refuses, the other attempt is cancelled at once.
+- **Afterwards each on its own.** The stream ends by itself only when no server gets it any more.
+  One that was given up is reported and waits until the user wants another attempt.
+- **Two and not any number.** Every further copy needs the full bit rate of the line. The code keeps
+  a list, so more would be a question of the settings.
+- **Two keys.** The second one has a name of its own in the Credential Manager and the same
+  protection. The interface can store and delete both, but never read them.
+
+Rejected: sending one copy to a service that distributes it. It would save bandwidth, but it needs
+an account there, and the keys would leave the computer.

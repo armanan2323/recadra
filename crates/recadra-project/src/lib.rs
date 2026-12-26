@@ -19,8 +19,8 @@ pub use library::{Library, RecordingEntry, RecordingState, RecordingVideo};
 pub use paths::{AppPaths, default_recordings_dir};
 pub use profile::{
     AudioCodec, AudioMixSettings, ChannelLayout, ColorRangeSetting, ColorSpaceSetting, Container,
-    EncoderPreset, Profile, RateControl, ReconnectSettings, RecordingSettings, StreamSettings,
-    VideoCodec, VideoEncoderSettings, VideoSettings,
+    EncoderPreset, Profile, RateControl, ReconnectSettings, RecordingSettings, SecondServer,
+    StreamServer, StreamSettings, VideoCodec, VideoEncoderSettings, VideoSettings,
 };
 pub use settings::{AppSettings, HotkeyAction, HotkeyBinding, HotkeyScope, Theme, WindowPlacement};
 pub use store::{NamedEntry, ProjectStore};
