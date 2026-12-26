@@ -66,6 +66,11 @@ card that the game does not use. Tools > Performance shows which one is in use.
 **A player shows no picture.** Older players know neither HEVC nor AV1. Choose H.264 in
 Settings > Recording.
 
+**The key for the replay does nothing.** The top of the window has to say "Replay on", because
+the replay is off after every start. The key has to work "In all programs", and Settings >
+Hotkeys says if another program has taken it. Two low notes mean that the key has arrived but
+nothing was saved. The message in the window says why.
+
 **A recording was interrupted.** Open File > Recordings and choose Repair. This creates a
 complete copy next to the original, which stays unchanged.
 

@@ -76,6 +76,28 @@ function RecordingFacts() {
   );
 }
 
+/** What is in memory. Nothing while the replay is off. */
+function ReplayFacts() {
+  const encoders = useApp((a) => a.encoders);
+  const replay = useStatus((s) => s?.replay);
+  const output = replay?.output;
+  if (!output) return null;
+  return (
+    <section aria-label="Replay">
+      <h3>Replay</h3>
+      <dl className="facts">
+        <Fact label="In memory">
+          {duration(replay.length_ms)}, {bytes(replay.memory_bytes)}
+        </Fact>
+        <Fact label="Encoder">{encoderLabel(output.encoder, encoders)}</Fact>
+        <Fact label="Dropped" bad={output.dropped > 0}>
+          {count(output.dropped, "frame")}
+        </Fact>
+      </dl>
+    </section>
+  );
+}
+
 function StreamFacts() {
   const settings = useApp((a) => a.profile.profile.streaming);
   const keySaved = useApp((a) => a.profile.stream_key_saved);
@@ -301,6 +323,7 @@ export function Session() {
         <h3>Recording</h3>
         <RecordingFacts />
       </section>
+      <ReplayFacts />
       <section aria-label="Stream">
         <h3>Stream</h3>
         <StreamFacts />

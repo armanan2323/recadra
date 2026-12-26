@@ -3,7 +3,7 @@
 use recadra_core::RecordingId;
 use recadra_diagnostics::SystemLoad;
 use recadra_encoding::{EncoderReport, JobState};
-use recadra_engine::{EngineStatus, RecorderStatus};
+use recadra_engine::{EngineStatus, RecorderStatus, ReplayStatus};
 use recadra_ffmpeg::FfmpegInfo;
 use recadra_hotkeys::HotkeyProblem;
 use recadra_plugins::PluginInfo;
@@ -160,6 +160,7 @@ pub struct AppStatus {
     pub engine: EngineStatus,
     pub recorder: RecorderStatus,
     pub streamer: StreamerStatus,
+    pub replay: ReplayStatus,
     pub load: Option<SystemLoad>,
     /// Free space on the drive for recordings.
     pub free_bytes: Option<u64>,

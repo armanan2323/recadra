@@ -4,9 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import type { AppSettings } from "./bindings/AppSettings";
 import type { Edit } from "./bindings/Edit";
+import type { HotkeyScope } from "./bindings/HotkeyScope";
 import type { InputStatus } from "./bindings/InputStatus";
 import type { Profile } from "./bindings/Profile";
 import type { RecorderPhase } from "./bindings/RecorderPhase";
+import type { ReplayStatus } from "./bindings/ReplayStatus";
 import type { Snapshot } from "./bindings/Snapshot";
 import { defaultKind } from "./lib/sources";
 import { load } from "./state/app";
@@ -131,7 +133,7 @@ describe("the window", () => {
         recording: phase === "idle" || phase === "starting" ? null : recording,
       } as typeof status.recorder;
       act(() => setStatus(status));
-      return screen.getByRole("status", { name: "Recording and stream" }).textContent.trim();
+      return screen.getByRole("status", { name: "Recording, stream and replay" }).textContent.trim();
     };
     expect(shown("idle")).toBe("");
     expect(shown("starting")).toBe("Starting");
@@ -156,6 +158,102 @@ describe("the window", () => {
     await userEvent.click(button("Save and close"));
     expect(backend.sent("quit")).toHaveLength(1);
     expect(screen.getByText(/Completing your recording/)).toBeTruthy();
+  });
+});
+
+describe("the replay", () => {
+  const shown = (change: Partial<ReplayStatus>) => {
+    const status = sampleStatus();
+    status.replay = { ...status.replay, phase: "on", ...change };
+    act(() => setStatus(status));
+  };
+  const save = () => screen.getByRole<HTMLButtonElement>("button", { name: /^Save last|^Saving$/ });
+  const state = () => screen.getByRole("status", { name: "Recording, stream and replay" }).textContent;
+
+  it("is switched on by the user and says how much can be saved", async () => {
+    start();
+    expect(state()).toBe("");
+    expect([save().textContent, save().disabled]).toEqual(["Save last 30 s", true]);
+    await userEvent.click(screen.getByRole("switch", { name: "Replay" }));
+    expect(backend.sent("start_replay")).toHaveLength(1);
+
+    shown({ phase: "starting" });
+    expect(screen.getByRole<HTMLInputElement>("switch", { name: "Replay" }).disabled).toBe(true);
+    shown({ length_ms: 700 });
+    expect([save().textContent, save().disabled]).toEqual(["Save last 30 s", true]);
+    shown({ length_ms: 12_400, memory_bytes: 90 * 1024 ** 2, output: session(12_400) });
+    expect(state()).toBe("Replay on");
+    expect(save().textContent).toBe("Save last 12 s");
+    const facts = screen.getByRole("region", { name: "Replay" }).textContent;
+    expect(facts).toContain("00:12, 90.0 MB");
+    await userEvent.click(save());
+    expect(backend.sent("save_replay")).toHaveLength(1);
+
+    // It begins with a complete picture and is a little longer than it has to be.
+    shown({ length_ms: 31_600 });
+    expect(save().textContent).toBe("Save last 30 s");
+    shown({ length_ms: 31_600, saving: true });
+    expect([state(), save().disabled]).toEqual(["Saving replay", true]);
+    shown({});
+    await userEvent.click(screen.getByRole("switch", { name: "Replay" }));
+    expect(backend.sent("stop_replay")).toHaveLength(1);
+  });
+
+  it("names the key for it, or offers to set one", async () => {
+    const snapshot = start();
+    shown({});
+    const set = (scope: HotkeyScope, problem = false) => {
+      snapshot.settings.hotkeys = [{ action: { type: "save_replay" }, keys: "Ctrl+F10", scope }];
+      snapshot.hotkeys = problem
+        ? [{ index: 0, message: "Used by another program.", conflict: null }]
+        : [];
+      act(() => load({ ...snapshot }));
+    };
+    set("global");
+    expect(screen.getByText("Ctrl+F10").parentElement?.textContent).toBe(
+      "Ctrl+F10 saves it in every program.",
+    );
+    set("application");
+    expect(screen.getByText("Ctrl+F10").parentElement?.textContent).toContain("in front");
+    // A key that does not work must not be recommended.
+    set("global", true);
+    expect(screen.queryByText("Ctrl+F10")).toBeNull();
+    await userEvent.click(button("Set a key"));
+    expect(button("Set keys for: Switch the replay on or off")).toBeTruthy();
+  });
+
+  it("fixes the format of the picture, but does not hold up the end", async () => {
+    start();
+    shown({});
+    act(() => openDialog({ type: "settings", page: "video" }));
+    expect(screen.getByText(/^Stop recording, streaming and the replay/)).toBeTruthy();
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(button(/^Profile: /));
+    const change = screen.getByRole("menuitem", { name: "New profile…" });
+    expect(change.getAttribute("aria-disabled")).toBe("true");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("menuitem", { name: "File" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Exit" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(backend.sent("quit")).toHaveLength(1);
+  });
+
+  it("has settings for its length and its sounds", async () => {
+    start();
+    act(() => openDialog({ type: "settings", page: "recording" }));
+    const length = screen.getByRole("textbox", { name: "Keep the last" });
+    await userEvent.clear(length);
+    await userEvent.type(length, "90{Tab}");
+    await userEvent.click(button("General"));
+    await userEvent.click(screen.getByRole("switch", { name: "Play a sound for the replay" }));
+    await userEvent.click(button("Save"));
+    expect(backend.sent("set_profile")[0]).toMatchObject({
+      profile: { recording: { replay_seconds: 90 } },
+    });
+    expect(backend.sent("set_settings")[0]).toMatchObject({
+      settings: { replay_sounds: false, output_sounds: false },
+    });
+    expect(save().textContent).toBe("Save last 1:30 min");
   });
 });
 

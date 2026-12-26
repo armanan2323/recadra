@@ -5,4 +5,4 @@ import type { SourceId } from "./SourceId";
 /**
  * What a hotkey does.
  */
-export type HotkeyAction = { "type": "start_recording" } | { "type": "stop_recording" } | { "type": "toggle_recording" } | { "type": "toggle_pause" } | { "type": "start_streaming" } | { "type": "stop_streaming" } | { "type": "toggle_streaming" } | { "type": "mute", source: SourceId, } | { "type": "unmute", source: SourceId, } | { "type": "toggle_mute", source: SourceId, } | { "type": "switch_scene", scene: SceneId, } | { "type": "next_scene" } | { "type": "previous_scene" } | { "type": "screenshot" };
+export type HotkeyAction = { "type": "start_recording" } | { "type": "stop_recording" } | { "type": "toggle_recording" } | { "type": "toggle_pause" } | { "type": "start_streaming" } | { "type": "stop_streaming" } | { "type": "toggle_streaming" } | { "type": "mute", source: SourceId, } | { "type": "unmute", source: SourceId, } | { "type": "toggle_mute", source: SourceId, } | { "type": "switch_scene", scene: SceneId, } | { "type": "next_scene" } | { "type": "previous_scene" } | { "type": "screenshot" } | { "type": "toggle_replay" } | { "type": "save_replay" };

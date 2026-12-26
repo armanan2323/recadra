@@ -29,6 +29,13 @@ export function hotkeyActions(collection: SceneCollection): ActionGroup[] {
       ],
     },
     {
+      title: "Replay",
+      actions: [
+        { action: { type: "save_replay" }, label: "Save the replay" },
+        { action: { type: "toggle_replay" }, label: "Switch the replay on or off" },
+      ],
+    },
+    {
       title: "Streaming",
       actions: [
         { action: { type: "toggle_streaming" }, label: "Go live or end the stream" },

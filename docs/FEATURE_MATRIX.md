@@ -79,6 +79,9 @@ and other names are crates without `recadra-`. *Devices* are tests with real har
 | Interrupted recordings | Tested | encoding, app | `Recordings` | Program is ended by force, file is repaired | Yes | One or two seconds are lost |
 | Saved when the window closes or Windows shuts down | Tested | app | Question | program `recording` | | |
 | Screenshots | Tested | engine | `Transport` | engine, program | Yes | |
+| Replay: keep the last seconds, save them with a button or a key | Tested | encoding, engine | `Transport`, `Session` | encoding, engine, app, ui, program `replay`; Devices: with NVIDIA and Intel encoders | | Not tried in a real game |
+| Replay next to a recording, changed length, limit of memory, full disk | Tested | encoding, engine | Settings > Recording | encoding, engine, program `replay` | | |
+| Sounds that tell what a key has done | Tested | app | Settings > General | app; Devices: captured from the speakers | | |
 
 ## Encoding
 

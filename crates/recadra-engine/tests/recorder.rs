@@ -303,6 +303,112 @@ fn problems_are_explained_and_leave_the_recorder_usable() {
 }
 
 #[test]
+fn a_replay_saves_what_has_just_happened() {
+    let (dir, _) = temp("");
+    let engine = engine();
+    let (tx, ends) = unbounded();
+    let replay = Replay::new(engine.clone(), move |error| {
+        let _ = tx.send(error);
+    });
+    let mut request = request(&dir.path().join("clips"), |s| {
+        s.replay_seconds = 5;
+        s.video.keyframe_interval_s = 20;
+        s.tracks = 0b101;
+    });
+    let save = |request: &RecordingRequest| {
+        let mut entry = None;
+        replay.save(request, |e| entry = Some(e))?;
+        Ok::<_, recadra_core::Error>(entry.unwrap())
+    };
+    assert_eq!(replay.status().phase, ReplayPhase::Off);
+    let error = save(&request).unwrap_err();
+    assert!(error.message.contains("The replay is off"), "{error}");
+    assert_eq!(replay.stop().unwrap_err().kind, ErrorKind::InvalidState);
+
+    replay.start(&request).unwrap();
+    assert!(engine.is_busy());
+    assert_eq!(
+        replay.start(&request).unwrap_err().kind,
+        ErrorKind::InvalidState
+    );
+    let length = || replay.status().length_ms;
+    wait_for("a second", || length() > 1000);
+    let status = replay.status();
+    assert_eq!((status.phase, status.saving), (ReplayPhase::On, false));
+    assert!(status.memory_bytes > 0 && status.output.unwrap().frames >= 30);
+
+    // The name belongs to the moment of saving.
+    request.scene = "Boss".into();
+    let first = save(&request).unwrap();
+    assert!(
+        first.path.ends_with(r"clips\Replay Boss 640x360.mkv"),
+        "{}",
+        first.path
+    );
+    assert_eq!(first.state, RecordingState::Complete);
+    assert_eq!(
+        (first.video.codec.as_str(), first.video.size),
+        ("H.264", SIZE)
+    );
+    let path = Path::new(&first.path);
+    assert_eq!(first.size_bytes, std::fs::metadata(path).unwrap().len());
+    let info = probe(path).unwrap();
+    assert_eq!(info.audio_streams().count(), 2);
+    assert!(first.duration_ms > 900, "{first:?}");
+    assert!(
+        info.duration_ms.abs_diff(first.duration_ms) < 150,
+        "{info:?} {first:?}"
+    );
+
+    // A recording starts and ends without disturbing it.
+    let (recorder, events) = recorder(&engine);
+    recorder.start(&request).unwrap();
+    started(&events);
+    wait_for("more", || length() > 3500);
+    assert!(recorder.finish(Duration::from_secs(20)));
+    let (recording, error) = ended(&events);
+    assert!(error.is_none() && recording.path.ends_with(r"clips\Boss 640x360.mkv"));
+    assert_eq!(replay.status().phase, ReplayPhase::On);
+
+    // Rare keyframes are fine for recordings, but would keep far too much here.
+    replay.set_length(1);
+    assert!((900..3100).contains(&length()), "{}", length());
+    let second = save(&request).unwrap();
+    assert!(second.path.ends_with("640x360 (2).mkv"), "{}", second.path);
+    assert!(second.duration_ms < 3200, "{second:?}");
+
+    // Nothing is lost if keys are pressed again while a file is being written.
+    let both = std::thread::scope(|scope| {
+        let save = || scope.spawn(|| save(&request).unwrap().path);
+        [save(), save()].map(|thread| thread.join().unwrap())
+    });
+    assert_ne!(both[0], both[1]);
+
+    // A problem with one file changes nothing.
+    let limits = std::mem::replace(
+        &mut request.limits,
+        DiskLimits {
+            warn_mb: u64::MAX >> 20,
+            stop_mb: u64::MAX >> 20,
+        },
+    );
+    let error = save(&request).unwrap_err();
+    assert_eq!(error.kind, ErrorKind::DiskFull);
+    request.limits = limits;
+    save(&request).unwrap();
+    assert_eq!(
+        std::fs::read_dir(path.parent().unwrap()).unwrap().count(),
+        6
+    );
+
+    assert!(replay.finish(Duration::from_secs(20)));
+    let end = ends.recv_timeout(Duration::from_secs(5)).unwrap();
+    assert!(end.is_none(), "{end:?}");
+    assert!(replay.is_off() && !engine.is_busy());
+    assert_eq!(replay.status().memory_bytes, 0);
+}
+
+#[test]
 fn screenshots_are_saved_with_the_right_colors() {
     let (dir, _) = temp("");
     let engine = engine();

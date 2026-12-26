@@ -20,4 +20,8 @@ tracks: number,
 /**
  * After recording to MKV, also create an MP4 without re-encoding.
  */
-remux_to_mp4: boolean, };
+remux_to_mp4: boolean, 
+/**
+ * How much a replay contains at least.
+ */
+replay_seconds: number, };

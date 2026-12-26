@@ -395,6 +395,8 @@ pub struct RecordingSettings {
     pub tracks: u8,
     /// After recording to MKV, also create an MP4 without re-encoding.
     pub remux_to_mp4: bool,
+    /// How much a replay contains at least.
+    pub replay_seconds: u32,
 }
 
 impl Default for RecordingSettings {
@@ -409,6 +411,7 @@ impl Default for RecordingSettings {
             audio_kbps: 192,
             tracks: 0b1,
             remux_to_mp4: false,
+            replay_seconds: 30,
         }
     }
 }
@@ -438,6 +441,11 @@ impl RecordingSettings {
         check_audio_kbps(self.audio_kbps)?;
         if self.tracks == 0 || self.tracks >> AUDIO_TRACKS != 0 {
             return Err(Error::invalid("Select at least one audio track to record."));
+        }
+        if !(5..=300).contains(&self.replay_seconds) {
+            return Err(Error::invalid(
+                "A replay can contain between 5 and 300 seconds.",
+            ));
         }
         if !self.container.video_codecs().contains(&self.video.codec) {
             return Err(Error::invalid(format!(
@@ -573,6 +581,12 @@ mod tests {
         let mut p = Profile::new("Main");
         p.recording.filename = "{nope}".into();
         assert!(p.validate().is_err());
+
+        for (seconds, allowed) in [(4, false), (5, true), (300, true), (301, false)] {
+            let mut p = Profile::new("Main");
+            p.recording.replay_seconds = seconds;
+            assert_eq!(p.validate().is_ok(), allowed, "{seconds}");
+        }
 
         let mut p = Profile::new("Main");
         p.streaming.reconnect.initial_delay_s = 100;

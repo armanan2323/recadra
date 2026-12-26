@@ -14,8 +14,8 @@ export function StatusBar() {
   if (!status) return <footer className="statusbar" aria-label="Status" />;
   const { graphics } = status.engine;
   const { load, free_bytes: free } = status;
-  const encoder =
-    (status.recorder.recording?.output.dropped ?? 0) + (status.streamer.stream?.output.dropped ?? 0);
+  const outputs = [status.recorder.recording?.output, status.streamer.stream?.output, status.replay.output];
+  const encoder = outputs.reduce((sum, output) => sum + (output?.dropped ?? 0), 0);
   const network = status.streamer.stream?.network.dropped ?? 0;
   const wanted = target.num / target.den;
   const slow = graphics.problem === null && graphics.fps > 0 && graphics.fps < wanted * 0.95;

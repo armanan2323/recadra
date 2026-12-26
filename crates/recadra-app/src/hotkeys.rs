@@ -151,6 +151,9 @@ impl Studio {
             A::NextScene => self.step_scene(1),
             A::PreviousScene => self.step_scene(-1),
             A::Screenshot => self.detached(Self::take_screenshot),
+            A::ToggleReplay if self.replay.is_off() => self.detached(Self::start_replay),
+            A::ToggleReplay => self.replay.stop(),
+            A::SaveReplay => self.detached(Self::save_replay),
         };
         if let Err(e) = &result {
             self.events.error(e);

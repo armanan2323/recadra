@@ -164,6 +164,11 @@
   color: var(--warn);
 }
 
+.tally-replay {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
 .tally-rate {
   font-weight: 400;
 }
@@ -646,6 +651,33 @@
   display: flex;
   align-items: center;
   gap: 2px;
+}
+
+.replay {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.replay > .button {
+  justify-self: end;
+}
+
+.replay-key {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: var(--size-small);
+}
+
+.replay-key kbd {
+  color: var(--text);
 }
 
 /* Facts about the session */

@@ -12,7 +12,7 @@ use recadra_core::{APP_VERSION, Error, Result, Rgba, SceneId, Size, SourceId};
 use recadra_devices::{AudioDeviceWatcher, init_com};
 use recadra_diagnostics::{LogBuffer, SystemLoad, crash_reports};
 use recadra_encoding::{EncoderInfo, EncoderState};
-use recadra_engine::{Engine, EngineOptions, MediaControl, Recorder};
+use recadra_engine::{Engine, EngineOptions, MediaControl, Recorder, Replay};
 use recadra_ffmpeg::SearchPaths;
 use recadra_hotkeys::{GlobalHotkeys, HotkeyProblem};
 use recadra_plugins::PluginHost;
@@ -29,6 +29,7 @@ use crate::history::History;
 use crate::outputs::RunningJob;
 use crate::report::{IMAGES, MEDIA};
 use crate::shell;
+use crate::signal::Signal;
 
 /// Kind of files that a dialog offers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -42,6 +43,8 @@ pub struct FileFilter {
 pub struct Activity {
     pub recording: bool,
     pub streaming: bool,
+    /// The last seconds are kept in memory.
+    pub replay: bool,
 }
 
 impl FileFilter {
@@ -55,6 +58,8 @@ impl FileFilter {
 pub trait Host: Send + Sync {
     fn event(&self, event: AppEvent);
     fn activity(&self, activity: Activity);
+    /// Plays a sound. Must not wait for its end.
+    fn signal(&self, signal: Signal);
     fn open_file(&self, title: &str, filter: FileFilter) -> Option<PathBuf>;
     fn save_file(&self, title: &str, name: &str, filter: FileFilter) -> Option<PathBuf>;
     fn open_folder(&self, title: &str) -> Option<PathBuf>;
@@ -193,9 +198,10 @@ pub struct Studio {
     pub(crate) tasks: Sender<Task>,
     pub(crate) stopping: AtomicBool,
     pub(crate) plugins: Arc<PluginHost>,
-    // Before the engine, because both need it until their end.
+    // Before the engine, because all of them need it until their end.
     pub(crate) recorder: Recorder,
     pub(crate) streamer: Streamer,
+    pub(crate) replay: Replay,
     pub(crate) engine: Arc<Engine>,
     pub(crate) me: Weak<Studio>,
     _watcher: Option<AudioDeviceWatcher>,
@@ -339,7 +345,7 @@ impl Studio {
         .ok();
 
         let studio = Arc::new_cyclic(|me: &Weak<Self>| {
-            let (for_recorder, for_streamer) = (me.clone(), me.clone());
+            let (for_recorder, for_streamer, for_replay) = (me.clone(), me.clone(), me.clone());
             let recorder = Recorder::new(engine.clone(), move |event| {
                 if let Some(studio) = for_recorder.upgrade() {
                     studio.on_recording(event);
@@ -348,6 +354,11 @@ impl Studio {
             let streamer = Streamer::new(engine.clone(), move |event| {
                 if let Some(studio) = for_streamer.upgrade() {
                     studio.on_streaming(event);
+                }
+            });
+            let replay = Replay::new(engine.clone(), move |error| {
+                if let Some(studio) = for_replay.upgrade() {
+                    studio.on_replay_end(error);
                 }
             });
             Self {
@@ -368,6 +379,7 @@ impl Studio {
                 plugins,
                 recorder,
                 streamer,
+                replay,
                 engine,
                 me: me.clone(),
                 _watcher: watcher,
@@ -412,6 +424,7 @@ impl Studio {
             engine: self.engine.status(),
             recorder: self.recorder.status(),
             streamer: self.streamer.status(),
+            replay: self.replay.status(),
             load,
             free_bytes,
             jobs: self.jobs.lock().iter().map(RunningJob::info).collect(),

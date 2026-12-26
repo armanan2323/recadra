@@ -107,6 +107,11 @@ commands! {
     pause_recording(paused: bool) -> ();
     stop_recording() -> ();
     take_screenshot() -> ();
+    /// Keeps the last seconds in memory from now on.
+    start_replay() -> ();
+    stop_replay() -> ();
+    /// Saves what was kept. Returns when the file is complete.
+    save_replay() -> ();
     /// Connects to the server. Returns when it has accepted the stream.
     start_streaming() -> ();
     /// Ends the stream, or stops connecting.

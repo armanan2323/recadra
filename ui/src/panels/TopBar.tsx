@@ -2,6 +2,7 @@ import { ChevronDown, Layers, SlidersHorizontal } from "lucide-react";
 import { useRef } from "react";
 import type { NamedEntry } from "../bindings/NamedEntry";
 import type { RecorderPhase } from "../bindings/RecorderPhase";
+import type { ReplayPhase } from "../bindings/ReplayPhase";
 import * as commands from "../bindings/commands";
 import { type MenuEntry, MenuButton, closeMenu, openMenu, useMenu } from "../components/Menu";
 import { duration, kbps } from "../lib/format";
@@ -10,8 +11,11 @@ import {
   addScene,
   duplicateItem,
   isBusy,
+  isWorking,
   removeSelected,
+  saveReplay,
   toggleRecording,
+  toggleReplay,
   toggleStreaming,
   updateSettings,
 } from "../state/actions";
@@ -31,7 +35,7 @@ import { Logo } from "../components/Logo";
 
 /** The program ends after asking about work in progress. */
 function exit(): void {
-  if (isBusy()) openDialog({ type: "close" });
+  if (isWorking()) openDialog({ type: "close" });
   else void attempt(commands.quit());
 }
 
@@ -160,6 +164,7 @@ const MENUS: TopMenu[] = [
       const status = currentStatus();
       const recording = status?.recorder.phase !== "idle";
       const streaming = status?.streamer.phase !== "idle";
+      const replay = status?.replay.phase ?? "off";
       return [
         {
           label: recording ? "Stop recording" : "Start recording",
@@ -167,6 +172,13 @@ const MENUS: TopMenu[] = [
         },
         { label: streaming ? "End stream" : "Go live", run: () => void toggleStreaming() },
         { label: "Take a screenshot", run: () => void attempt(commands.takeScreenshot()) },
+        "line",
+        {
+          label: replay === "off" ? "Switch replay on" : "Switch replay off",
+          disabled: replay === "starting" || replay === "stopping",
+          run: () => void toggleReplay(),
+        },
+        { label: "Save replay", disabled: replay !== "on", run: () => void saveReplay() },
         "line",
         { label: "Hotkeys…", run: () => openDialog({ type: "settings", page: "hotkeys" }) },
         { label: "Encoders…", run: () => openDialog({ type: "settings", page: "encoders" }) },
@@ -400,14 +412,22 @@ const RECORDER_TEXT: Record<RecorderPhase, string> = {
   finishing: "Saving",
 };
 
-/** Shows at a glance whether something is being recorded or sent. */
+const REPLAY_TEXT: Record<ReplayPhase, string> = {
+  off: "",
+  starting: "Starting replay",
+  on: "Replay on",
+  stopping: "Ending replay",
+};
+
+/** Shows at a glance whether something is being recorded, sent or kept. */
 function Tally() {
   const recorder = useStatus((s) => s?.recorder);
   const streamer = useStatus((s) => s?.streamer);
+  const replay = useStatus((s) => s?.replay);
   const recording = recorder?.recording;
   const stream = streamer?.stream;
   return (
-    <div className="tallies" role="status" aria-label="Recording and stream">
+    <div className="tallies" role="status" aria-label="Recording, stream and replay">
       {recorder && recorder.phase !== "idle" && (
         <span className={recorder.phase === "recording" ? "tally" : "tally tally-hold"}>
           {RECORDER_TEXT[recorder.phase]}{" "}
@@ -427,6 +447,11 @@ function Tally() {
           {stream && streamer.phase === "live" && (
             <span className="tally-rate" aria-hidden>{kbps(stream.network.sent_kbps)}</span>
           )}
+        </span>
+      )}
+      {replay && replay.phase !== "off" && (
+        <span className="tally tally-replay">
+          {replay.saving ? "Saving replay" : REPLAY_TEXT[replay.phase]}
         </span>
       )}
     </div>

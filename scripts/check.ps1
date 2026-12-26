@@ -16,7 +16,7 @@
 .PARAMETER Hardware
     Adds the tests that need a screen, a camera, a microphone, speakers and graphics cards
     of Intel and NVIDIA. They fail on computers without these devices. One of them plays
-    short, very quiet tones.
+    short, very quiet tones, and another one the sound for a saved replay.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File scripts/check.ps1

@@ -13,6 +13,8 @@
 #   shot|C:\...\shot.png   saves the content of the window as a picture
 #   windows                returns the classes and titles of all windows on the displays that belong
 #                          to the program or to the programs that it has started
+#   hotkey|1               tells the program that the first of its global hotkeys was pressed, as
+#                          Windows does. Real keys would go to the desktop on the screen.
 #   crash                  ends the web view of the program
 param(
     [Parameter(Mandatory)][string]$Program,
@@ -35,7 +37,7 @@ using System.Threading;
 public static class TestDesktop {
     const string Name = "RecadraTests";
     const uint AllRights = 0x10000000;
-    const uint WM_SETTEXT = 0x000C, WM_CLOSE = 0x0010, WM_QUERYENDSESSION = 0x0011, WM_ENDSESSION = 0x0016, WM_GETMINMAXINFO = 0x0024, WM_COMMAND = 0x0111;
+    const uint WM_SETTEXT = 0x000C, WM_CLOSE = 0x0010, WM_QUERYENDSESSION = 0x0011, WM_ENDSESSION = 0x0016, WM_GETMINMAXINFO = 0x0024, WM_COMMAND = 0x0111, WM_HOTKEY = 0x0312;
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     struct StartupInfo {
@@ -74,6 +76,7 @@ public static class TestDesktop {
     [DllImport("user32.dll", EntryPoint = "SendMessageW")] static extern IntPtr SendMessageI(IntPtr window, uint message, IntPtr w, IntPtr l);
     [DllImport("user32.dll", EntryPoint = "SendMessageW")] static extern IntPtr SendMessageR(IntPtr window, uint message, IntPtr w, ref Limits l);
     [DllImport("user32.dll")] static extern bool PostMessageW(IntPtr window, uint message, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] static extern bool PostThreadMessageW(int thread, uint message, IntPtr w, IntPtr l);
     [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr value);
     [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window, out Rect rect);
     [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr window, out Rect rect);
@@ -141,6 +144,7 @@ public static class TestDesktop {
                     case "state": result = State(MainWindow(process)); break;
                     case "shot": Shot(MainWindow(process), words[1]); break;
                     case "windows": result = Windows(process); break;
+                    case "hotkey": Hotkey(process, int.Parse(words[1])); break;
                     case "crash": Crash(process); break;
                     default: throw new Exception("unknown action " + words[0]);
                 }
@@ -300,6 +304,15 @@ public static class TestDesktop {
         }, IntPtr.Zero);
         found.Sort();
         return string.Join(", ", found);
+    }
+
+    // One of its threads has registered the hotkeys. The others ignore this message.
+    static void Hotkey(int process, int number) {
+        int received = 0;
+        using (var program = Process.GetProcessById(process))
+            foreach (ProcessThread thread in program.Threads)
+                if (PostThreadMessageW(thread.Id, WM_HOTKEY, (IntPtr)number, IntPtr.Zero)) received++;
+        if (received == 0) throw new Exception("No thread receives messages.");
     }
 
     // Only the web view that this program has started itself.

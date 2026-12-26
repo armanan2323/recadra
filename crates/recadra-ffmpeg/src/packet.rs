@@ -1,16 +1,20 @@
 //! Encoded packets.
 
+use core::ffi::c_int;
 use std::ptr::NonNull;
 
 use recadra_core::Result;
 
 use crate::TimeBase;
-use crate::error::out_of_memory;
+use crate::error::{check, out_of_memory};
 use crate::ffi::types::*;
 use crate::loader::{self, Ffmpeg};
 
 /// `AV_NOPTS_VALUE`: no timestamp.
 pub(crate) const NO_PTS: i64 = i64::MIN;
+
+/// Memory that a packet may waste.
+const SPARE: usize = 4096;
 
 /// An owned packet. Cloning shares the data through a reference count.
 pub struct Packet {
@@ -122,6 +126,29 @@ impl Packet {
         }
     }
 
+    /// Moves the data into a buffer of its own size if the current one is much larger. Some
+    /// encoders, such as Quick Sync, hand out megabytes for every packet. That matters when
+    /// many packets are kept.
+    pub fn compact(&mut self) -> Result<()> {
+        // SAFETY: null, or a reference that this packet holds.
+        let allocated = unsafe { self.raw().buf.as_ref() }.map_or(0, |b| b.size);
+        let size = self.size();
+        if allocated <= size + SPARE {
+            return Ok(());
+        }
+        let mut small = Self::empty(self.time_base)?;
+        // SAFETY: the packet is valid and blank. It receives a buffer of the given size.
+        let ret = unsafe { self.ff.codec.av_new_packet(small.as_ptr(), size as c_int) };
+        check(self.ff, ret, "There is not enough memory for the video.")?;
+        let (from, to) = (self.raw_mut(), small.raw_mut());
+        // SAFETY: both buffers hold `size` bytes, and the new one belongs to nobody else.
+        unsafe { std::ptr::copy_nonoverlapping(from.data, to.data, size) };
+        // The large buffer is released together with the other packet.
+        std::mem::swap(&mut from.buf, &mut to.buf);
+        std::mem::swap(&mut from.data, &mut to.data);
+        Ok(())
+    }
+
     pub fn data(&self) -> &[u8] {
         let raw = self.raw();
         if raw.data.is_null() || raw.size <= 0 {
@@ -137,5 +164,45 @@ impl Drop for Packet {
         let mut raw = self.raw.as_ptr();
         // SAFETY: allocated by `av_packet_alloc` or `av_packet_clone`, freed once.
         unsafe { self.ff.codec.av_packet_free(&mut raw) };
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{SearchPaths, load};
+
+    #[test]
+    fn a_compact_packet_only_loses_the_unused_memory() {
+        load(&SearchPaths::default()).unwrap();
+        let mut packet = Packet::empty(TimeBase::new(1, 60)).unwrap();
+        // SAFETY: the packet is valid and blank.
+        let ret = unsafe { packet.ff.codec.av_new_packet(packet.as_ptr(), 3 << 20) };
+        assert_eq!(ret, 0);
+        // As an encoder does it: a large buffer with a little data at its beginning.
+        let content: Vec<u8> = (0..10_000u32).map(|n| (n * 7) as u8).collect();
+        let raw = packet.raw_mut();
+        // SAFETY: the buffer is much larger.
+        unsafe { std::ptr::copy_nonoverlapping(content.as_ptr(), raw.data, content.len()) };
+        raw.size = content.len() as c_int;
+        (raw.pts, raw.dts, raw.flags) = (120, 118, AV_PKT_FLAG_KEY as i32);
+        let shared = packet.try_clone().unwrap();
+
+        let allocated = |p: &Packet| {
+            // SAFETY: both packets have a buffer.
+            unsafe { (*p.raw().buf).size }
+        };
+        packet.compact().unwrap();
+        assert!(allocated(&packet) < content.len() + SPARE);
+        assert_eq!(packet.data(), content);
+        assert_eq!((packet.pts(), packet.dts()), (Some(120), Some(118)));
+        assert!(packet.is_key());
+        // Whoever shares the data keeps it.
+        assert_eq!(shared.data(), content);
+        assert!(allocated(&shared) > 3 << 20);
+
+        let before = packet.data().as_ptr();
+        packet.compact().unwrap();
+        assert_eq!(packet.data().as_ptr(), before, "nothing was left to do");
     }
 }

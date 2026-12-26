@@ -265,3 +265,39 @@ name was also part of the data folder, the stream keys, the files and the interf
   the example was known to use them, so there is no second set of names.
 
 Rejected: keeping the old names inside, because they would have to be explained forever.
+
+## ADR-020: The replay keeps encoded packets
+
+The replay saves something that has already happened. The last seconds therefore have to be
+somewhere all the time.
+
+- **Encoded and in memory.** 30 seconds of pictures in full HD at 60 FPS need 5.6 GB. Encoded they
+  need as much as a recording of that length. `ReplayBuffer` takes the packets of an encoder in the
+  place of a file. Saving copies references to them and writes them with the same code as a
+  recording, so nothing is encoded again, the output goes on, and all file formats work.
+- **It begins with a keyframe.** Players cannot show anything before one. The buffer drops whole
+  groups of pictures as long as the wanted length remains. The replay asks for a keyframe every two
+  seconds, also if recordings have fewer, so it is never more than about two seconds too long.
+- **It ends with the newest picture.** Pictures take longer to encode than sound, above all while a
+  game fills the graphics card. Sound that is newer stays in the buffer. Otherwise the last picture
+  would stand still while the sound goes on.
+- **An encoder of its own.** A recording can pause, have other keyframes and end at any time. That
+  costs a second encoder while both run. Sharing one would save it, but only as long as all settings
+  are the same.
+- **Packets are copied into buffers of their size.** Quick Sync puts every packet into a buffer of
+  3 MB, whatever its size. 30 seconds would have needed 5.6 GB.
+- **1 GB is the limit.** The worst picture is noise. In full HD at 60 FPS it took 32 MB per second
+  with Quick Sync and the default quality, so the limit is just enough for 30 seconds of it. The
+  memory of the program grew by as much, and by about 300 MB for the encoder. The interface shows
+  how long the replay really is.
+- **Only the user switches it on.** There is no setting for starting it together with Recadra,
+  because then picture and sound would be captured without anybody noticing.
+
+Keys work while a game covers the window, so their result has to be heard. The notes are
+calculated and played with `PlaySound`. They go to the default device like the sound of every
+program, so recordings of the computer's sound contain them. For recordings and streams they are
+off at first for that reason.
+
+Rejected: keeping pictures (memory), writing short files all the time and joining them (writes
+on the disk without end, and files that remain after a crash), and pictures above the game (needs
+code inside of the game or a window above it, which can cost it its direct way to the display).

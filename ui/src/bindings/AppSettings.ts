@@ -47,7 +47,15 @@ disk_warning_mb: number,
 /**
  * Stop recording at this limit, so that the file can still be finalized.
  */
-disk_stop_mb: number, hotkeys: Array<HotkeyBinding>, 
+disk_stop_mb: number, 
+/**
+ * Play a sound when a replay is switched on or off and when it was saved.
+ */
+replay_sounds: boolean, 
+/**
+ * The same for recordings and streams.
+ */
+output_sounds: boolean, hotkeys: Array<HotkeyBinding>, 
 /**
  * Ids of plugins the user has switched on.
  */

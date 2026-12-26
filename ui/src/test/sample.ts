@@ -59,6 +59,8 @@ export function sampleSnapshot(): Snapshot {
       allow_path_ffmpeg: false,
       disk_warning_mb: 5000,
       disk_stop_mb: 500,
+      replay_sounds: true,
+      output_sounds: false,
       hotkeys: [],
       enabled_plugins: [],
       setup_finished: true,
@@ -99,6 +101,7 @@ export function sampleSnapshot(): Snapshot {
           audio_kbps: 192,
           tracks: 1,
           remux_to_mp4: false,
+          replay_seconds: 30,
         },
         streaming: {
           server: "",
@@ -215,6 +218,7 @@ export function sampleStatus(): AppStatus {
     },
     recorder: { phase: "idle", recording: null },
     streamer: { phase: "idle", stream: null },
+    replay: { phase: "off", length_ms: 0, memory_bytes: 0, saving: false, output: null },
     load: {
       cpu_app: 4,
       cpu_total: 21,

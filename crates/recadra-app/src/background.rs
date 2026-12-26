@@ -181,6 +181,7 @@ impl Studio {
         Activity {
             recording: !self.recorder.is_idle(),
             streaming: !self.streamer.is_idle(),
+            replay: !self.replay.is_off(),
         }
     }
 
@@ -201,11 +202,15 @@ impl Studio {
         }
         let _ = self.recorder.stop();
         let _ = self.streamer.stop();
+        let _ = self.replay.stop();
         if !self.streamer.finish(FINISH_STREAM) {
             tracing::warn!("the stream did not end in time");
         }
         if !self.recorder.finish(FINISH_RECORDING) {
             tracing::error!("the recording could not be completed in time");
+        }
+        if !self.replay.finish(FINISH_RECORDING) {
+            tracing::error!("the replay could not be saved in time");
         }
         self.save();
         // Drivers can hang if they are in use when the process ends.
@@ -263,15 +268,17 @@ fn watch(studio: &Weak<Studio>) {
             hidden = hide;
         }
         let current = studio.activity();
-        // Every recording needs a new connection. Nothing may disturb it while it is running.
-        let prepare = uses_quick_sync && current == Activity::default();
-        if prepare && !prepared {
+        // Every output needs a new connection. Nothing may disturb a recording or a stream. A
+        // replay takes one as well, so the next recording gets another one at once.
+        let prepare = uses_quick_sync && !current.recording && !current.streaming;
+        if prepare && (!prepared || current.replay != activity.replay) {
             prepare_quick_sync(studio.clone());
         }
         prepared = prepare;
         if current != activity {
             activity = current;
-            // Applies to this thread, which runs until the end of the program.
+            // Applies to this thread, which runs until the end of the program. A replay does
+            // not need the computer when nobody uses it.
             shell::keep_awake(activity.recording || activity.streaming);
             studio.host.activity(activity);
         }

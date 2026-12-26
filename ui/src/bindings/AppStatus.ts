@@ -2,13 +2,14 @@
 import type { EngineStatus } from "./EngineStatus";
 import type { JobInfo } from "./JobInfo";
 import type { RecorderStatus } from "./RecorderStatus";
+import type { ReplayStatus } from "./ReplayStatus";
 import type { StreamerStatus } from "./StreamerStatus";
 import type { SystemLoad } from "./SystemLoad";
 
 /**
  * Measurements that change all the time.
  */
-export type AppStatus = { engine: EngineStatus, recorder: RecorderStatus, streamer: StreamerStatus, load: SystemLoad | null, 
+export type AppStatus = { engine: EngineStatus, recorder: RecorderStatus, streamer: StreamerStatus, replay: ReplayStatus, load: SystemLoad | null, 
 /**
  * Free space on the drive for recordings.
  */

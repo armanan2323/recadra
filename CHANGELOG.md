@@ -1,5 +1,14 @@
 # Changes
 
+## Not published yet
+
+- **Replay.** Recadra can keep the last seconds in memory. When something was worth keeping, a key
+  or a button saves them as a video, also during a game. The replay is off until you switch it on,
+  and nothing is written to the disk before you save it.
+- **Sounds for keys.** During a game you hear whether the replay was switched on, saved or
+  switched off, or whether something went wrong. The same is possible for recordings and streams,
+  where it is off at first because the sound would be part of them. Settings > General has both.
+
 ## 0.3.0 (2026-12-26)
 
 **Rift Studio is now called Recadra.** The old name also belongs to a music program for Windows.

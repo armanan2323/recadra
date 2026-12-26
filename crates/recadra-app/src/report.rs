@@ -327,6 +327,15 @@ impl Studio {
             "  {:.1} fps, {:.2} ms per frame, {} frames left out",
             g.fps, g.frame_ms, g.lagged
         )?;
+        let replay = self.replay.status();
+        writeln!(
+            out,
+            "  Replay {}: {} of {} s, {} MB",
+            if self.replay.is_off() { "off" } else { "on" },
+            replay.length_ms / 1000,
+            profile.recording.replay_seconds,
+            replay.memory_bytes >> 20
+        )?;
         let m = &status.mixer;
         writeln!(
             out,

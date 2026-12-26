@@ -112,6 +112,7 @@ impl Studio {
                 profile.name = check_name(&profile.name, &self.store.profiles(), own)?;
             }
             self.apply_profile(&state, &profile)?;
+            self.replay.set_length(profile.recording.replay_seconds);
             state.profile = profile;
             state.touch(|u| u.profile = true);
             self.events.send(Change::Profile(state.profile_state()));
@@ -127,7 +128,7 @@ impl Studio {
     fn require_no_outputs(&self) -> Result<()> {
         if self.engine.is_busy() {
             return Err(Error::state(
-                "Stop recording and streaming before switching profiles.",
+                "Stop recording, streaming and the replay before switching profiles.",
             ));
         }
         Ok(())

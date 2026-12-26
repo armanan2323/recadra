@@ -33,10 +33,10 @@ can open the assistant again with Help > Setup assistant.
 
 | Place | Content |
 |---|---|
-| Top | Menus, profile, scene collection, and what is being recorded or streamed |
+| Top | Menus, profile, scene collection, and whether you record, stream or keep a replay |
 | Left | Scenes, and the sources of the selected scene |
 | Middle | Preview. What you see here is recorded and streamed. |
-| Right | Record and Go live, and the tabs Session and Source |
+| Right | Record, Go live and Replay, and the tabs Session and Source |
 | Bottom | Audio mixer, and a line with frame rate, dropped frames, load and free disk space |
 
 Drag the lines between the panels to change their sizes. View > Reset panel sizes undoes
@@ -122,6 +122,36 @@ offers to repair it. Usually only the last one or two seconds are missing.
 Recadra warns when the disk is nearly full, and it completes the file before there is no
 space left. The limits are in Settings > Recording.
 
+## Replay
+
+The replay keeps the last seconds in memory, so that you can save something after it has
+happened.
+
+1. Switch on "Replay" below the Record button. The top of the window now says "Replay on".
+2. Press "Set a key", choose keys for "Save the replay" and save the settings. You need the keys
+   during a game.
+3. Press the keys when something was worth keeping. Three rising notes tell you that the video is
+   in the folder of your recordings. Its name begins with "Replay".
+
+The replay goes on afterwards, and you can record and stream at the same time.
+
+- **Length**: 30 seconds. Settings > Recording allows 5 to 300. A video often gets up to two
+  seconds longer, because it has to begin with a complete picture. The button shows how much
+  there is so far.
+- **Quality**: size, encoder, quality and sound tracks are those of your recordings. If you change
+  them, switch the replay off and on again.
+- **Load**: the replay encodes all the time. For a game, that is the same as a recording. If you
+  record as well, everything is encoded twice.
+- **Memory**: about as much as a recording of that length needs on the disk, but never more than
+  1 GB. If that is not enough for the length that you have chosen, the replay is shorter. The
+  Session tab shows how much is in use. The encoder can need about 300 MB more.
+- **Off**: the replay never starts on its own, also not with Recadra. When you switch it off or
+  close Recadra, everything that you have not saved is gone.
+
+Two rising notes mean that the replay is on, two falling ones that it is off, and two low ones
+that something went wrong. Recadra then shows a message. If you record the sound of the computer,
+these notes are part of it. Settings > General switches them off.
+
 ## Streaming
 
 1. Open Settings > Streaming and enter the server and the stream key from your service.
@@ -152,8 +182,8 @@ for the recording, which then stutters.
 
 ## Hotkeys
 
-Settings > Hotkeys assigns keys to recording, streaming, muting, scenes and screenshots. A
-hotkey works everywhere in Windows or only while Recadra is in front. Recadra says if
+Settings > Hotkeys assigns keys to recording, the replay, streaming, muting, scenes and
+screenshots. A hotkey works everywhere in Windows or only while Recadra is in front. Recadra says if
 a combination is used twice, taken by another program or reserved by Windows.
 
 Help > Keyboard shortcuts (F1) lists the fixed keys.

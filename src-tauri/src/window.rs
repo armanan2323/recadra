@@ -6,7 +6,7 @@ use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use parking_lot::Mutex;
-use recadra_app::{Activity, AppEvent, Change, FileFilter, Host, Studio, on_session_end};
+use recadra_app::{Activity, AppEvent, Change, FileFilter, Host, Signal, Studio, on_session_end};
 use recadra_core::APP_NAME;
 use recadra_project::settings::{Theme, WindowPlacement};
 use tauri::image::Image;
@@ -53,13 +53,17 @@ fn is_own_page(url: &Url) -> bool {
     }
 }
 
-/// A red dot for the button in the taskbar.
-fn dot() -> Image<'static> {
+/// Colors of the mark on the button in the taskbar, as in the user interface.
+const ON_AIR: [u8; 3] = [0xE5, 0x3E, 0x3E];
+const REPLAY: [u8; 3] = [0x5F, 0xB3, 0xC8];
+
+/// A dot for the button in the taskbar.
+fn dot([r, g, b]: [u8; 3]) -> Image<'static> {
     const SIZE: usize = 32;
     let pixels = (0..SIZE * SIZE).flat_map(|i| {
         let (x, y) = ((i % SIZE) as f32 - 15.5, (i / SIZE) as f32 - 15.5);
         let cover = (13.0 - x.hypot(y)).clamp(0.0, 1.0);
-        [0xE5, 0x3E, 0x3E, (cover * 255.0) as u8]
+        [r, g, b, (cover * 255.0) as u8]
     });
     Image::new_owned(pixels.collect(), SIZE as u32, SIZE as u32)
 }
@@ -256,10 +260,23 @@ impl Host for MainWindow {
             (true, true) => format!("Live and recording - {APP_NAME}"),
             (true, false) => format!("Recording - {APP_NAME}"),
             (false, true) => format!("Live - {APP_NAME}"),
+            (false, false) if activity.replay => format!("Replay on - {APP_NAME}"),
             (false, false) => APP_NAME.to_owned(),
         };
         let _ = window.set_title(&title);
-        let _ = window.set_overlay_icon((activity != Activity::default()).then(dot));
+        let color = match activity {
+            Activity {
+                recording: false,
+                streaming: false,
+                replay,
+            } => replay.then_some(REPLAY),
+            _ => Some(ON_AIR),
+        };
+        let _ = window.set_overlay_icon(color.map(dot));
+    }
+
+    fn signal(&self, signal: Signal) {
+        recadra_app::signal::play(signal);
     }
 
     fn open_file(&self, title: &str, filter: FileFilter) -> Option<PathBuf> {

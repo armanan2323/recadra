@@ -1,4 +1,4 @@
-//! Recording, streaming and the list of recordings.
+//! Recording, replays, streaming and the list of recordings.
 
 use std::path::{Path, PathBuf};
 
@@ -11,11 +11,12 @@ use recadra_encoding::{
 use recadra_engine::recorder::{recordings_folder, save_screenshot, screenshot_name};
 use recadra_engine::{RecordingEvent, RecordingRequest};
 use recadra_project::profile::VideoCodec;
-use recadra_project::{Container, Profile, RecordingEntry, RecordingState};
+use recadra_project::{AppSettings, Container, Profile, RecordingEntry, RecordingState};
 use recadra_streaming::{StreamEvent, StreamKey, StreamRequest, key_name};
 
 use crate::event::*;
 use crate::shell;
+use crate::signal::Signal;
 use crate::studio::Studio;
 
 pub(crate) struct RunningJob {
@@ -68,26 +69,41 @@ pub(crate) fn uses_quick_sync(overview: &EncoderOverview, profile: &Profile) -> 
 }
 
 impl Studio {
+    /// Plays a sound if the user wants to hear it.
+    fn signal(&self, signal: Signal, wanted: fn(&AppSettings) -> bool) {
+        if !self.is_stopping() && wanted(&self.state.lock().settings) {
+            self.host.signal(signal);
+        }
+    }
+
     // Recording
 
-    pub fn start_recording(&self) -> Result<()> {
+    /// The current settings and names for a recording that begins now.
+    fn recording_request(&self) -> Result<RecordingRequest> {
         recadra_ffmpeg::require()?;
         let card = self.engine.status().graphics.encoders;
-        let request = {
-            let state = self.state.lock();
-            let settings = state.profile.recording.clone();
-            RecordingRequest {
-                scene: state.collection.current()?.name.clone(),
-                profile: state.profile.name.clone(),
-                limits: DiskLimits {
-                    warn_mb: state.settings.disk_warning_mb.into(),
-                    stop_mb: state.settings.disk_stop_mb.into(),
-                },
-                encoders: encoders(&state.encoders, settings.video.codec, card),
-                settings,
-            }
-        };
-        self.recorder.start(&request).map(|_| ())
+        let state = self.state.lock();
+        let settings = state.profile.recording.clone();
+        Ok(RecordingRequest {
+            scene: state.collection.current()?.name.clone(),
+            profile: state.profile.name.clone(),
+            limits: DiskLimits {
+                warn_mb: state.settings.disk_warning_mb.into(),
+                stop_mb: state.settings.disk_stop_mb.into(),
+            },
+            encoders: encoders(&state.encoders, settings.video.codec, card),
+            settings,
+        })
+    }
+
+    pub fn start_recording(&self) -> Result<()> {
+        let started = self
+            .recording_request()
+            .and_then(|request| self.recorder.start(&request));
+        if started.is_err() {
+            self.signal(Signal::Failed, |s| s.output_sounds);
+        }
+        started.map(|_| ())
     }
 
     pub fn pause_recording(&self, paused: bool) -> Result<()> {
@@ -105,12 +121,19 @@ impl Studio {
                     library.add(entry);
                     Ok(())
                 });
+                self.signal(Signal::On, |s| s.output_sounds);
             }
             RecordingEvent::Ended { entry, error } => {
                 self.change_library(|library| {
                     *library.get_mut(&entry.id)? = entry.clone();
                     Ok(())
                 });
+                let signal = if error.is_none() {
+                    Signal::Off
+                } else {
+                    Signal::Failed
+                };
+                self.signal(signal, |s| s.output_sounds);
                 if let Some(e) = error {
                     tracing::error!(error = %e.log_line(), "recording ended");
                     self.events.notice(Notice {
@@ -123,29 +146,79 @@ impl Studio {
                     });
                     return;
                 }
-                let copy = {
-                    let settings = &self.state.lock().profile.recording;
-                    settings.remux_to_mp4 && entry.path.to_lowercase().ends_with(".mkv")
-                };
-                if copy && !self.is_stopping() {
-                    if let Err(e) = self.start_job(&entry.id, JobKind::Convert) {
-                        self.events.error(&e);
-                    }
-                } else {
-                    self.events.notice(Notice {
-                        level: NoticeLevel::Success,
-                        message: format!(
-                            "Recording saved as {}.",
-                            shell::file_name(Path::new(&entry.path))
-                        ),
-                        detail: None,
-                        action: Some(NoticeAction::RevealRecording {
-                            recording: entry.id,
-                        }),
-                    });
-                }
+                self.announce(entry, "Recording");
             }
         }
+    }
+
+    /// Tells the user about a complete file, or creates the copy that they want of it.
+    fn announce(&self, entry: RecordingEntry, what: &str) {
+        let copy = {
+            let settings = &self.state.lock().profile.recording;
+            settings.remux_to_mp4 && entry.path.to_lowercase().ends_with(".mkv")
+        };
+        if copy && !self.is_stopping() {
+            if let Err(e) = self.start_job(&entry.id, JobKind::Convert) {
+                self.events.error(&e);
+            }
+            return;
+        }
+        let name = shell::file_name(Path::new(&entry.path));
+        self.events.notice(Notice {
+            level: NoticeLevel::Success,
+            message: format!("{what} saved as {name}."),
+            detail: None,
+            action: Some(NoticeAction::RevealRecording {
+                recording: entry.id,
+            }),
+        });
+    }
+
+    // Replay
+
+    /// From now on, the last seconds are kept in memory. Only the user can start this.
+    pub fn start_replay(&self) -> Result<()> {
+        let started = self
+            .recording_request()
+            .and_then(|request| self.replay.start(&request));
+        let signal = if started.is_ok() {
+            Signal::On
+        } else {
+            Signal::Failed
+        };
+        self.signal(signal, |s| s.replay_sounds);
+        started
+    }
+
+    pub fn stop_replay(&self) -> Result<()> {
+        self.replay.stop()
+    }
+
+    pub(crate) fn on_replay_end(&self, error: Option<Error>) {
+        let Some(e) = error else {
+            self.signal(Signal::Off, |s| s.replay_sounds);
+            return;
+        };
+        self.signal(Signal::Failed, |s| s.replay_sounds);
+        self.events.error(&Error {
+            message: format!("The replay was switched off. {}", e.message),
+            ..e
+        });
+    }
+
+    /// Saves the last seconds next to the recordings.
+    pub fn save_replay(&self) -> Result<()> {
+        let saved = |entry: RecordingEntry| {
+            self.signal(Signal::Saved, |s| s.replay_sounds);
+            self.change_library(|library| {
+                library.add(entry.clone());
+                Ok(())
+            });
+            self.announce(entry, "Replay");
+        };
+        self.recording_request()
+            .and_then(|request| self.replay.save(&request, saved))
+            .inspect_err(|_| self.signal(Signal::Failed, |s| s.replay_sounds))
     }
 
     /// Changes the list of recordings and saves it at once, so that it is correct even
@@ -384,7 +457,10 @@ impl Studio {
 
     pub(crate) fn on_streaming(&self, event: StreamEvent) {
         match event {
-            StreamEvent::Started { server } => tracing::info!(server, "live"),
+            StreamEvent::Started { server } => {
+                tracing::info!(server, "live");
+                self.signal(Signal::On, |s| s.output_sounds);
+            }
             StreamEvent::Ended {
                 status,
                 network,
@@ -397,6 +473,12 @@ impl Studio {
                     interruptions = network.interruptions,
                     "stream ended"
                 );
+                let signal = if error.is_none() {
+                    Signal::Off
+                } else {
+                    Signal::Failed
+                };
+                self.signal(signal, |s| s.output_sounds);
                 if let Some(e) = error {
                     self.events.error(&Error {
                         message: format!("The stream has ended. {}", e.message),
@@ -438,7 +520,7 @@ impl Studio {
         recadra_ffmpeg::require()?;
         if self.engine.is_busy() {
             return Err(Error::state(
-                "Stop recording and streaming before testing the encoders.",
+                "Stop recording, streaming and the replay before testing the encoders.",
             ));
         }
         self.test_encoders(true);

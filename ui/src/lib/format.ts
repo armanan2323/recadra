@@ -12,6 +12,10 @@ export function duration(ms: number): string {
   return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${two(m)}:${two(s)}`;
 }
 
+/** A short time where there is little room: "45 s" or "1:30 min". */
+export const seconds = (value: number): string =>
+  value < 60 ? `${value} s` : `${Math.floor(value / 60)}:${String(value % 60).padStart(2, "0")} min`;
+
 /** Roughly how long something lasts, such as "about 3 hours". */
 export function roughTime(seconds: number): string {
   if (seconds < 90) return "about 1 minute";

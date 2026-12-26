@@ -1,13 +1,79 @@
-import { Camera, FolderOpen, Pause, Play, Settings } from "lucide-react";
+import { Camera, FolderOpen, History, Pause, Play, Settings } from "lucide-react";
 import * as commands from "../bindings/commands";
 import { Button, IconButton } from "../components/Button";
+import { Toggle } from "../components/fields";
 import { cx } from "../lib/cx";
-import { duration } from "../lib/format";
-import { togglePause, toggleRecording, toggleStreaming } from "../state/actions";
+import { duration, seconds } from "../lib/format";
+import { shownCombo } from "../lib/keys";
+import {
+  saveReplay,
+  togglePause,
+  toggleRecording,
+  toggleReplay,
+  toggleStreaming,
+} from "../state/actions";
 import { useApp } from "../state/app";
 import { attempt } from "../state/notices";
 import { useStatus } from "../state/status";
 import { openDialog } from "../state/view";
+
+/** Says how a replay can be saved while a game covers the window. */
+function ReplayKey() {
+  const hotkeys = useApp((a) => a.settings.hotkeys);
+  const problems = useApp((a) => a.hotkeys);
+  const own = hotkeys.filter(
+    ({ action }, index) => action.type === "save_replay" && !problems.some((p) => p.index === index),
+  );
+  const key = own.find((b) => b.scope === "global") ?? own[0];
+  if (key) {
+    return (
+      <p className="replay-key">
+        <span>
+          <kbd>{shownCombo(key.keys)}</kbd>{" "}
+          {key.scope === "global" ? "saves it in every program." : "saves it while this window is in front."}
+        </span>
+      </p>
+    );
+  }
+  return (
+    <p className="replay-key">
+      <span>Saving in a game needs a key.</span>
+      <Button kind="quiet" onClick={() => openDialog({ type: "settings", page: "hotkeys" })}>
+        Set a key
+      </Button>
+    </p>
+  );
+}
+
+/** Keeps the last seconds, so that something can still be saved after it has happened. */
+function Replay() {
+  const replay = useStatus((s) => s?.replay);
+  const wanted = useApp((a) => a.profile.profile.recording.replay_seconds);
+  const phase = replay?.phase ?? "off";
+  const on = phase === "on";
+  // A replay begins with a complete picture, so that it is often a little longer.
+  const kept = on ? Math.min(Math.floor((replay?.length_ms ?? 0) / 1000), wanted) : 0;
+  return (
+    <div className="replay">
+      <div data-tip={`Keeps the last ${seconds(wanted)} in memory, so that you can save them afterwards`}>
+        <Toggle
+          label="Replay"
+          checked={on || phase === "starting"}
+          disabled={!on && phase !== "off"}
+          onChange={() => void toggleReplay()}
+        />
+      </div>
+      <Button
+        icon={History}
+        disabled={kept < 1 || replay?.saving}
+        onClick={() => void saveReplay()}
+      >
+        {replay?.saving ? "Saving" : `Save last ${seconds(kept || wanted)}`}
+      </Button>
+      {on && <ReplayKey />}
+    </div>
+  );
+}
 
 /** Starts and stops recording and streaming: two plates split like the logo. */
 export function Transport() {
@@ -82,32 +148,35 @@ export function Transport() {
           </Button>
         </div>
       ) : (
-        <div className="transport-row">
-          <Button
-            icon={recording === "paused" ? Play : Pause}
-            disabled={!recordingNow}
-            onClick={() => void togglePause()}
-          >
-            {recording === "paused" ? "Resume" : "Pause"}
-          </Button>
-          <span className="spacer" />
-          <IconButton
-            icon={Camera}
-            label="Take a screenshot"
-            onClick={() => void attempt(commands.takeScreenshot())}
-          />
-          <IconButton
-            icon={FolderOpen}
-            label="Open recordings folder"
-            onClick={() => void attempt(commands.openRecordingsFolder())}
-          />
-          <IconButton
-            icon={Settings}
-            label="Settings"
-            keys="Ctrl+Comma"
-            onClick={() => openDialog({ type: "settings", page: "general" })}
-          />
-        </div>
+        <>
+          <div className="transport-row">
+            <Button
+              icon={recording === "paused" ? Play : Pause}
+              disabled={!recordingNow}
+              onClick={() => void togglePause()}
+            >
+              {recording === "paused" ? "Resume" : "Pause"}
+            </Button>
+            <span className="spacer" />
+            <IconButton
+              icon={Camera}
+              label="Take a screenshot"
+              onClick={() => void attempt(commands.takeScreenshot())}
+            />
+            <IconButton
+              icon={FolderOpen}
+              label="Open recordings folder"
+              onClick={() => void attempt(commands.openRecordingsFolder())}
+            />
+            <IconButton
+              icon={Settings}
+              label="Settings"
+              keys="Ctrl+Comma"
+              onClick={() => openDialog({ type: "settings", page: "general" })}
+            />
+          </div>
+          <Replay />
+        </>
       )}
     </section>
   );

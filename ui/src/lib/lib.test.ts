@@ -4,7 +4,18 @@ import { sampleSnapshot } from "../test/sample";
 import { pageAddress } from "./address";
 import { exampleName } from "./filename";
 import { FADER_TOP_DB, SILENT_DB, faderPosition, faderVolume } from "./fader";
-import { bytes, count, dateTime, decibels, duration, fileName, fps, kbps, roughTime } from "./format";
+import {
+  bytes,
+  count,
+  dateTime,
+  decibels,
+  duration,
+  fileName,
+  fps,
+  kbps,
+  roughTime,
+  seconds,
+} from "./format";
 import { hotkeyActions, sameAction } from "./hotkeys";
 
 describe("texts", () => {
@@ -12,6 +23,7 @@ describe("texts", () => {
     expect(duration(0)).toBe("00:00");
     expect(duration(65_900)).toBe("01:05");
     expect(duration(3_723_000)).toBe("1:02:03");
+    expect([5, 60, 95].map(seconds)).toEqual(["5 s", "1:00 min", "1:35 min"]);
     expect(bytes(512)).toBe("512 bytes");
     expect(bytes(1536)).toBe("1.50 KB");
     expect(bytes(200 * 1024 ** 3)).toBe("200 GB");

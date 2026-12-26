@@ -190,7 +190,7 @@ impl Engine {
         let _ = self.commands.send(command);
     }
 
-    /// True while there is a recording or a stream.
+    /// True while there is a recording, a stream or a replay.
     pub fn is_busy(&self) -> bool {
         self.running.load(Ordering::Acquire) > 0
     }
@@ -198,7 +198,7 @@ impl Engine {
     fn require_idle(&self, what: &str) -> Result<()> {
         if self.is_busy() {
             return Err(Error::state(format!(
-                "Stop recording and streaming before changing {what}."
+                "Stop recording, streaming and the replay before changing {what}."
             )));
         }
         Ok(())

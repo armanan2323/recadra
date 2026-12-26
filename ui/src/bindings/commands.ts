@@ -80,6 +80,21 @@ export const takeScreenshot = (): Promise<null> =>
   call("take_screenshot", {});
 
 /**
+ * Keeps the last seconds in memory from now on.
+ */
+export const startReplay = (): Promise<null> =>
+  call("start_replay", {});
+
+export const stopReplay = (): Promise<null> =>
+  call("stop_replay", {});
+
+/**
+ * Saves what was kept. Returns when the file is complete.
+ */
+export const saveReplay = (): Promise<null> =>
+  call("save_replay", {});
+
+/**
  * Connects to the server. Returns when it has accepted the stream.
  */
 export const startStreaming = (): Promise<null> =>

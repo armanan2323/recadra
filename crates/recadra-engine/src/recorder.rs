@@ -11,13 +11,13 @@ use image::{ExtendedColorType, ImageEncoder};
 use recadra_core::{Context, Error, RecordingId, Result};
 use recadra_encoding::detect::candidates;
 use recadra_encoding::{
-    DiskLimits, EncoderReport, FileSink, FileSinkConfig, FileState, Outcome, Purpose,
-    SessionStatus, find_encoder,
+    DiskLimits, EncoderReport, FileSink, FileSinkConfig, FileState, Outcome, OutputFormat,
+    PacketSink, Purpose, SessionStatus, find_encoder,
 };
 use recadra_ffmpeg::container_supports;
 use recadra_project::{
-    FilenameContext, FilenameTemplate, RecordingEntry, RecordingSettings, RecordingState,
-    RecordingVideo, default_recordings_dir, unique_path,
+    Container, FilenameContext, FilenameTemplate, RecordingEntry, RecordingSettings,
+    RecordingState, RecordingVideo, default_recordings_dir, unique_path,
 };
 use serde::Serialize;
 use time::OffsetDateTime;
@@ -99,8 +99,71 @@ pub fn recordings_folder(settings: &RecordingSettings) -> Result<PathBuf> {
     }
 }
 
-fn local_time() -> OffsetDateTime {
+pub(crate) fn local_time() -> OffsetDateTime {
     OffsetDateTime::now_local().unwrap_or_else(|_| OffsetDateTime::now_utc())
+}
+
+/// Path for a new video. Its name follows the pattern of the user after a prefix.
+pub(crate) fn new_file(
+    request: &RecordingRequest,
+    time: OffsetDateTime,
+    format: OutputFormat,
+    container: Container,
+    prefix: &str,
+) -> Result<PathBuf> {
+    let settings = &request.settings;
+    let name = FilenameTemplate::parse(&settings.filename)?.render(&FilenameContext {
+        time,
+        scene: request.scene.clone(),
+        profile: request.profile.clone(),
+        size: format.size,
+        fps: format.fps,
+    });
+    Ok(unique_path(
+        &recordings_folder(settings)?,
+        &format!("{prefix}{name}"),
+        container.extension(),
+    ))
+}
+
+/// Starts an output with the picture and the sound of a recording.
+pub(crate) fn start_output(
+    engine: &Engine,
+    name: &'static str,
+    settings: &RecordingSettings,
+    encoders: &[EncoderReport],
+    sink: impl PacketSink + 'static,
+) -> Result<(Output, RecordingVideo)> {
+    let (container, audio) = (settings.container, settings.audio_codec);
+    if !container_supports(container.muxer(), audio.encoder()) {
+        return Err(Error::unsupported(format!(
+            "The installed FFmpeg version cannot write {} audio to {} files.",
+            audio.label(),
+            container.extension().to_uppercase()
+        )));
+    }
+    let request = OutputRequest {
+        name,
+        size: settings.size,
+        audio: Some(AudioSpec {
+            codec: audio,
+            kbps: settings.audio_kbps,
+            tracks: settings.track_indices().collect(),
+        }),
+        sink: Box::new(sink),
+        on_end: Box::new(|_| {}),
+    };
+    let output = engine.start_output(request, |format| {
+        candidates(encoders, &settings.video, format, Purpose::Recording)
+    })?;
+    let encoder = output.status().encoder;
+    let video = RecordingVideo {
+        codec: settings.video.codec.label().into(),
+        encoder: find_encoder(&encoder).map_or(encoder, |e| e.name.into()),
+        size: output.format.size,
+        fps: output.format.fps.as_f64(),
+    };
+    Ok((output, video))
 }
 
 impl Recorder {
@@ -132,67 +195,22 @@ impl Recorder {
         settings.validate()?;
         let format = self.engine.output_format(settings.size);
         let started_at = local_time();
-        let name = FilenameTemplate::parse(&settings.filename)?.render(&FilenameContext {
-            time: started_at,
-            scene: request.scene.clone(),
-            profile: request.profile.clone(),
-            size: format.size,
-            fps: format.fps,
-        });
-        let path = unique_path(
-            &recordings_folder(settings)?,
-            &name,
-            settings.container.extension(),
-        );
-
-        let container = settings.container;
-        if !container_supports(container.muxer(), settings.audio_codec.encoder()) {
-            return Err(Error::unsupported(format!(
-                "The installed FFmpeg version cannot write {} audio to {} files.",
-                settings.audio_codec.label(),
-                container.extension().to_uppercase()
-            )));
-        }
+        let path = new_file(request, started_at, format, settings.container, "")?;
         let sink = FileSink::new(FileSinkConfig {
             path: path.clone(),
-            container,
+            container: settings.container,
             limits: request.limits,
         });
         let file = sink.state();
-        let output = self.engine.start_output(
-            OutputRequest {
-                name: "recording",
-                size: settings.size,
-                audio: Some(AudioSpec {
-                    codec: settings.audio_codec,
-                    kbps: settings.audio_kbps,
-                    tracks: settings.track_indices().collect(),
-                }),
-                sink: Box::new(sink),
-                on_end: Box::new(|_| {}),
-            },
-            |format| {
-                candidates(
-                    &request.encoders,
-                    &settings.video,
-                    format,
-                    Purpose::Recording,
-                )
-            },
-        )?;
-        let encoder = output.status().encoder;
+        let (output, video) =
+            start_output(&self.engine, "recording", settings, &request.encoders, sink)?;
         let entry = RecordingEntry {
             id: RecordingId::new(),
             path: path.display().to_string(),
             started_at,
             duration_ms: 0,
             size_bytes: 0,
-            video: RecordingVideo {
-                codec: settings.video.codec.label().into(),
-                encoder: find_encoder(&encoder).map_or(encoder, |e| e.name.into()),
-                size: format.size,
-                fps: format.fps.as_f64(),
-            },
+            video,
             state: RecordingState::Recording,
             note: None,
         };

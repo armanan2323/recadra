@@ -88,6 +88,22 @@ export function GeneralPage() {
           />
         </SettingField>
       </Group>
+      <Group title="Sounds">
+        <SettingToggle
+          label="Play a sound for the replay"
+          words="signal beep hotkey"
+          hint="Tells you during a game whether your key has worked. If you record or stream the sound of the computer, it contains this sound."
+          checked={s.replay_sounds}
+          onChange={(replay_sounds) => set({ replay_sounds })}
+        />
+        <SettingToggle
+          label="Play a sound when a recording or stream starts or ends"
+          words="signal beep hotkey"
+          hint="The sound at the start is part of the recording or stream if it contains the sound of the computer."
+          checked={s.output_sounds}
+          onChange={(output_sounds) => set({ output_sounds })}
+        />
+      </Group>
     </>
   );
 }
@@ -112,6 +128,7 @@ export function RecordingPage() {
   const r = profile.recording;
   const set = (change: Partial<typeof r>) => setSection("recording", change);
   const free = useStatus((s) => s?.free_bytes ?? null);
+  const replaying = useStatus((s) => !!s && s.replay.phase !== "off");
   const example = exampleName(r.filename, profile);
   const codecs = CONTAINER_AUDIO[r.container];
   return (
@@ -224,6 +241,28 @@ export function RecordingPage() {
             names={profile.audio.track_names}
             value={r.tracks}
             onChange={(tracks) => set({ tracks })}
+          />
+        </SettingField>
+      </Group>
+      <Group title="Replay">
+        <SettingField
+          label="Keep the last"
+          words="replay length seconds buffer instant clip memory"
+          hint={
+            <>
+              This much stays in memory while the replay is on, but never more than 1 GB. Nothing is
+              written to the disk before you save it.
+              {replaying && " Other changes on this page apply to the replay when you switch it on again."}
+            </>
+          }
+        >
+          <NumberInput
+            value={r.replay_seconds}
+            onChange={(replay_seconds) => set({ replay_seconds })}
+            min={5}
+            max={300}
+            step={5}
+            unit="s"
           />
         </SettingField>
       </Group>
@@ -482,11 +521,15 @@ const SCALERS: Record<ScaleFilter, string> = {
 
 /** Explains why some settings cannot be changed at the moment. */
 function BusyNote() {
-  const busy = useStatus((s) => !!s && (s.recorder.phase !== "idle" || s.streamer.phase !== "idle"));
+  const busy = useStatus(
+    (s) =>
+      !!s &&
+      (s.recorder.phase !== "idle" || s.streamer.phase !== "idle" || s.replay.phase !== "off"),
+  );
   return (
     busy && (
       <div className="problem" role="status">
-        <p>Stop recording and streaming before you change these settings.</p>
+        <p>Stop recording, streaming and the replay before you change these settings.</p>
       </div>
     )
   );

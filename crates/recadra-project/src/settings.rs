@@ -33,6 +33,8 @@ pub enum HotkeyAction {
     NextScene,
     PreviousScene,
     Screenshot,
+    ToggleReplay,
+    SaveReplay,
 }
 
 /// Where a hotkey works.
@@ -106,6 +108,11 @@ pub struct AppSettings {
     /// Stop recording at this limit, so that the file can still be finalized.
     pub disk_stop_mb: u32,
 
+    /// Play a sound when a replay is switched on or off and when it was saved.
+    pub replay_sounds: bool,
+    /// The same for recordings and streams.
+    pub output_sounds: bool,
+
     pub hotkeys: Vec<HotkeyBinding>,
     /// Ids of plugins the user has switched on.
     pub enabled_plugins: Vec<String>,
@@ -134,6 +141,8 @@ impl Default for AppSettings {
             allow_path_ffmpeg: true,
             disk_warning_mb: 5_000,
             disk_stop_mb: 500,
+            replay_sounds: true,
+            output_sounds: false,
             hotkeys: Vec::new(),
             enabled_plugins: Vec::new(),
             setup_finished: false,

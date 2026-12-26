@@ -20,6 +20,7 @@ struct Window {
     answers: Mutex<VecDeque<Option<PathBuf>>>,
     closed: Mutex<bool>,
     activities: Mutex<Vec<Activity>>,
+    signals: Mutex<Vec<Signal>>,
 }
 
 impl Window {
@@ -37,6 +38,9 @@ impl Host for Window {
     }
     fn activity(&self, activity: Activity) {
         self.activities.lock().push(activity);
+    }
+    fn signal(&self, signal: Signal) {
+        self.signals.lock().push(signal);
     }
     fn open_file(&self, _: &str, _: FileFilter) -> Option<PathBuf> {
         self.answer()
@@ -231,7 +235,7 @@ fn a_recording_is_made_converted_and_listed() {
         app.window.activities.lock().last()
             == Some(&Activity {
                 recording: true,
-                streaming: false,
+                ..Default::default()
             })
     });
     // The canvas cannot change under a running recording.
@@ -303,6 +307,96 @@ fn a_recording_is_made_converted_and_listed() {
     );
     app.get("forget_recording", json!({"recording": entries[1]["id"]}));
     assert!(Path::new(entries[1]["path"].as_str().unwrap()).exists());
+    // It would be part of the recorded sound, so nobody hears it without asking for it.
+    assert_eq!(*app.window.signals.lock(), []);
+}
+
+#[test]
+fn a_replay_is_saved_with_a_key() {
+    let app = app();
+    app.add_color();
+    let perform = |action: &str| app.get("perform", json!({"action": {"type": action}}));
+    let told = |text: &str| app.notices().iter().any(|n| n.message.contains(text));
+    let signals = || std::mem::take(&mut *app.window.signals.lock());
+    let entries = || app.snapshot()["library"]["entries"].clone();
+    // Nothing is kept before the user wants it, and the key explains why.
+    assert_eq!(app.phase("replay"), "off");
+    perform("save_replay");
+    app.wait("the explanation", || told("The replay is off"));
+    assert_eq!(entries(), json!([]));
+
+    perform("toggle_replay");
+    app.wait("the replay", || app.phase("replay") == "on");
+    app.wait("the taskbar", || {
+        app.window.activities.lock().last()
+            == Some(&Activity {
+                replay: true,
+                ..Default::default()
+            })
+    });
+    let error = app.call("new_profile", json!({"name": "Other"}));
+    assert_eq!(error.unwrap_err().kind, ErrorKind::InvalidState);
+    let length = || {
+        let status = app.get("status", json!({}));
+        status["replay"]["length_ms"].as_u64().unwrap()
+    };
+    app.wait("a second", || length() > 1000);
+    perform("save_replay");
+    app.wait("the file", || told("Replay saved as Replay 2"));
+    let entry = entries()[0].clone();
+    assert_eq!(entry["state"], "complete", "{entry}");
+    let path = entry["path"].as_str().unwrap();
+    assert!(path.contains(r"\videos\Replay 2"), "{path}");
+    assert!(probe(path).duration_ms > 900);
+    app.wait("the signals", || app.window.signals.lock().len() == 3);
+    assert_eq!(signals(), [Signal::Failed, Signal::On, Signal::Saved]);
+
+    // Another length applies at once. The copy is made as for recordings.
+    app.wait("three seconds", || length() > 3000);
+    let mut profile = app.snapshot()["profile"]["profile"].clone();
+    profile["recording"]["remux_to_mp4"] = json!(true);
+    profile["recording"]["replay_seconds"] = json!(4);
+    let refused = app.call("set_profile", json!({"profile": profile}));
+    assert_eq!(refused.unwrap_err().kind, ErrorKind::InvalidInput);
+    profile["recording"]["replay_seconds"] = json!(5);
+    app.get("set_profile", json!({"profile": profile}));
+    app.get("save_replay", json!({}));
+    app.wait("the copy", || told("Converted to Replay 2"));
+    assert_eq!(entries().as_array().unwrap().len(), 3);
+
+    // It does not keep the window open. What was not saved is gone.
+    assert!(app.studio.may_close());
+    perform("toggle_replay");
+    app.wait("the end", || app.phase("replay") == "off");
+    app.wait("the signals", || app.window.signals.lock().len() == 2);
+    assert_eq!(signals(), [Signal::Saved, Signal::Off]);
+
+    // Every kind of sound has a switch of its own.
+    let mut settings = app.snapshot()["settings"].clone();
+    (settings["replay_sounds"], settings["output_sounds"]) = (json!(false), json!(true));
+    app.get("set_settings", json!({"settings": settings}));
+    app.get("start_replay", json!({}));
+    app.record(Duration::from_millis(400));
+    app.wait("the signals", || app.window.signals.lock().len() == 2);
+    assert_eq!(signals(), [Signal::On, Signal::Off]);
+
+    // Whoever saves something right before the end finds it in the list.
+    app.wait("another second", || length() > 1000);
+    std::thread::scope(|scope| {
+        let studio = &app.studio;
+        scope.spawn(move || call(studio, "save_replay", json!({})).unwrap());
+        app.wait("the beginning", || {
+            app.get("status", json!({}))["replay"]["saving"] == true || told("Replay saved")
+        });
+        app.get("quit", json!({}));
+    });
+    assert_eq!(app.phase("replay"), "off");
+    assert_eq!(signals(), [], "nobody has to hear that the program ends");
+    let count = entries().as_array().unwrap().len();
+    let next = start(&app.folder, Secrets::default());
+    let after = next.snapshot()["library"]["entries"].clone();
+    assert_eq!(after.as_array().unwrap().len(), count);
+    assert_eq!(next.phase("replay"), "off", "it never starts on its own");
 }
 
 #[test]

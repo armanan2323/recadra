@@ -101,10 +101,9 @@ impl FileSink {
         }
         Ok(())
     }
-}
 
-impl PacketSink for FileSink {
-    fn start(&mut self, streams: Vec<StreamInfo>, _: Arc<AtomicBool>) -> Result<()> {
+    /// Creates the file with all of its streams.
+    pub(crate) fn open(&mut self, streams: &[StreamInfo]) -> Result<()> {
         if self.config.path.exists() {
             return Err(Error::new(
                 ErrorKind::AlreadyExists,
@@ -118,13 +117,19 @@ impl PacketSink for FileSink {
         }
         self.check_disk()?;
         let mut muxer = Muxer::to_file(&self.config.path, self.config.container.muxer())?;
-        for stream in &streams {
+        for stream in streams {
             muxer.add_stream(&stream.params, &stream.label)?;
         }
         muxer.set_metadata("encoding_tool", &format!("{APP_NAME} {APP_VERSION}"))?;
         muxer.write_header(&[], &container_options(self.config.container))?;
         self.muxer = Some(muxer);
         Ok(())
+    }
+}
+
+impl PacketSink for FileSink {
+    fn start(&mut self, streams: Vec<StreamInfo>, _: Arc<AtomicBool>) -> Result<()> {
+        self.open(&streams)
     }
 
     fn write(&mut self, packet: Packet, stream: usize) -> Result<()> {

@@ -96,11 +96,33 @@ export async function toggleStreaming(): Promise<void> {
   await refreshStatus();
 }
 
-/** Whether changes that restart the picture or sound are possible. */
-export const isBusy = (): boolean => {
+/** Switches the replay on or off. What was not saved is forgotten without a question. */
+export async function toggleReplay(): Promise<void> {
+  const phase = currentStatus()?.replay.phase ?? "off";
+  if (phase === "off") {
+    // Opening an encoder can take a moment. The status shows it.
+    const started = attempt(commands.startReplay());
+    setTimeout(() => void refreshStatus(), 50);
+    await started;
+  } else if (phase === "on") {
+    await attempt(commands.stopReplay());
+  }
+  await refreshStatus();
+}
+
+export async function saveReplay(): Promise<void> {
+  await attempt(commands.saveReplay());
+  await refreshStatus();
+}
+
+/** Whether something is running that must not end by accident. */
+export const isWorking = (): boolean => {
   const status = currentStatus();
   return !!status && (status.recorder.phase !== "idle" || status.streamer.phase !== "idle");
 };
+
+/** Whether something needs the picture and sound as they are, so that their format is fixed. */
+export const isBusy = (): boolean => isWorking() || (currentStatus()?.replay.phase ?? "off") !== "off";
 
 // Scenes
 

@@ -56,6 +56,7 @@ Get-FileHash .\Recadra-*
 - Position, size, crop, rotation and alignment with the mouse, the keyboard or as numbers
 - Audio mixer with levels, filters, monitoring, sync offset and up to six tracks
 - Recording to MKV, MP4 and MOV with pause, and repair of interrupted files
+- Replay: a key saves the last 5 to 300 seconds, after something has happened
 - Encoding on NVIDIA and Intel graphics cards, and in software without them
 - Streaming over RTMP and RTMPS with automatic reconnection
 - Transitions, global hotkeys, profiles, scene collections, import and export

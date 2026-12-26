@@ -37,6 +37,7 @@ function Performance() {
       output: status.streamer.stream?.output,
       network: status.streamer.stream?.network ?? null,
     },
+    { title: "Replay", output: status.replay.output ?? undefined, network: null },
   ];
   return (
     <div className="performance">

@@ -7,6 +7,12 @@ it is visible in the current scene, or while it is one of the sounds for all sce
 and microphones are released when their source is hidden or removed. Recording and streaming
 are shown at the top of the window, by the red frame around the preview and by the buttons.
 
+The replay keeps picture and sound of the last seconds in memory, but only after you have
+switched it on. It is off after every start of Recadra. The top of the window and a blue dot on
+the button in the taskbar show that it is on. Only saving writes a file. Everything else is
+forgotten when newer seconds take its place, when you switch the replay off and when Recadra
+ends. Like all memory of programs, Windows can write it to its page file in the meantime.
+
 A web page is opened when its source is shown for the first time. It then stays open while it
 is hidden, until the source is removed, another scene collection is chosen or the program
 ends. "Load again when shown" closes it instead.

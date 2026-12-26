@@ -77,8 +77,10 @@ fn played_sound_is_captured_at_the_right_time() {
     println!("offsets in ms: {errors:?}");
     let spread = errors.iter().max().unwrap() - errors.iter().min().unwrap();
     assert!(spread <= 2, "timing is unstable: {errors:?}");
+    // Buffers of the driver are part of it, for example 26 ms with one from Realtek. Sound that
+    // is early gets noticed from about 45 ms on.
     assert!(
-        errors.iter().all(|e| e.abs() <= 25),
+        errors.iter().all(|e| e.abs() <= 35),
         "timing is off: {errors:?}"
     );
 }

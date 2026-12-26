@@ -6,6 +6,7 @@ mod graphics;
 mod media;
 mod outputs;
 pub mod recorder;
+pub mod replay;
 pub mod runner;
 mod sources;
 
@@ -15,4 +16,5 @@ pub use media::{MediaControl, MediaPhase, MediaStatus};
 pub use recorder::{
     Recorder, RecorderPhase, RecorderStatus, RecordingEvent, RecordingRequest, RecordingStatus,
 };
+pub use replay::{Replay, ReplayPhase, ReplayStatus};
 pub use sources::SourceState;

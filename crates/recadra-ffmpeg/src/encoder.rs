@@ -134,6 +134,17 @@ impl CodecParams {
         unsafe { self.raw.as_ref() }.codec_type == AVMediaType::AVMEDIA_TYPE_VIDEO
     }
 
+    /// Length of the sound that encoders put before the real one, in nanoseconds. Players
+    /// leave it out.
+    pub fn padding_ns(&self) -> i64 {
+        // SAFETY: `raw` is valid for the lifetime of `self`.
+        let raw = unsafe { self.raw.as_ref() };
+        if raw.sample_rate <= 0 {
+            return 0;
+        }
+        TimeBase::new(1, raw.sample_rate).to_ns(raw.initial_padding.into())
+    }
+
     /// FFmpeg's short codec name, such as "h264".
     pub fn codec_name(&self) -> String {
         // SAFETY: the function returns a static string for every id.

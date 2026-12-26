@@ -8,7 +8,7 @@ matters.
 - **OBS plugins.** They are native programs and are not supported.
 - **AMD encoders.** Recadra looks for them and tests them, but no AMD graphics card was
   available. They count as untested.
-- **NDI, virtual camera, replay buffer, studio mode, several streams at once, remote control.**
+- **NDI, virtual camera, studio mode, several streams at once, remote control.**
   They were not part of the plan for this version.
 
 ## Not tested, because the devices were missing
@@ -56,7 +56,9 @@ matters.
   rate only loosely. OpenH264 adds keyframes when the picture changes suddenly.
 - Frames travel from the graphics card through the main memory to the encoder, also when both
   use the same card. That costs some performance.
-- Recording and stream are encoded separately, even with the same settings.
+- Recording, stream and replay are encoded separately, even with the same settings.
+- A replay ends a moment before you save it, because the encoder holds back a few pictures.
+  With NVIDIA these are about 9, or 0.15 seconds at 60 frames per second.
 - Recording is never free. How much it costs depends on the size, the frame rate and the
   encoder. [CAPABILITIES.md](CAPABILITIES.md) has measurements.
 - **A game that fills the graphics card on which Recadra works** makes the recording
