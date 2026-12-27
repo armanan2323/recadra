@@ -2,14 +2,16 @@
 
 mod common;
 
+use std::ops::Deref;
 use std::path::Path;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 
 use common::*;
-use recadra_core::{ErrorKind, FrameRate, Size};
+use recadra_core::{ErrorKind, FrameRate, Result, Size};
 use recadra_encoding::*;
-use recadra_ffmpeg::{Decoded, Interrupt, MediaDecoder, MediaDecoderOptions};
+use recadra_ffmpeg::{Decoded, Interrupt, MediaDecoder, MediaDecoderOptions, Packet};
 use recadra_project::profile::{AudioCodec, Container};
 
 const FPS: FrameRate = FrameRate::whole(30);
@@ -47,29 +49,68 @@ fn target(path: &Path, container: Container) -> FileSinkConfig {
     }
 }
 
+/// Counts the bytes that have arrived in the memory.
+struct Counting<S>(S, Arc<AtomicU64>);
+
+impl<S: PacketSink> PacketSink for Counting<S> {
+    fn start(&mut self, streams: Vec<StreamInfo>, keyframe: Arc<AtomicBool>) -> Result<()> {
+        self.0.start(streams, keyframe)
+    }
+
+    fn write(&mut self, packet: Packet, stream: usize) -> Result<()> {
+        let size = packet.size() as u64;
+        self.0.write(packet, stream)?;
+        self.1.fetch_add(size, Ordering::Release);
+        Ok(())
+    }
+
+    fn finish(&mut self) -> Result<()> {
+        self.0.finish()
+    }
+}
+
+struct Output {
+    session: Session,
+    arrived: Arc<AtomicU64>,
+}
+
+impl Deref for Output {
+    type Target = Session;
+
+    fn deref(&self) -> &Session {
+        &self.session
+    }
+}
+
 fn start(
     encoder: &str,
     size: Size,
     codec: AudioCodec,
     replay: &Arc<ReplayBuffer>,
-) -> (Clip, Session) {
+) -> (Clip, Output) {
     let (clip, blocks) = Clip::new(FPS, size);
+    let arrived = Arc::new(AtomicU64::new(0));
     let session = open(
         video_config(&[encoder], FPS, size),
         Some(audio_config(codec, 48_000, blocks)),
-        replay.sink(),
+        Counting(replay.sink(), arrived.clone()),
     )
     .unwrap();
-    (clip, session)
+    (clip, Output { session, arrived })
 }
 
-/// Waits until everything that was played has arrived in the memory.
-fn settle(session: &Session, replay: &ReplayBuffer) {
-    let mut last = (ReplayContent::default(), 0);
+/// Waits until all pictures that were played have arrived in the memory, and the sound after
+/// them as well. That nothing changes is not enough, because a busy computer can stop a thread
+/// for that long.
+fn settle(output: &Output, frames: u64) {
+    let mut last = 0;
     wait_for("the encoder", || {
-        std::thread::sleep(Duration::from_millis(150));
-        let now = (replay.content(), session.status(0).frames);
-        std::mem::replace(&mut last, now) == now
+        std::thread::sleep(Duration::from_millis(100));
+        // A picture is counted after its packets.
+        let encoded = output.status(0).frames == frames;
+        let sent = output.status(0).bytes;
+        let quiet = std::mem::replace(&mut last, sent) == sent;
+        encoded && quiet && output.arrived.load(Ordering::Acquire) == sent
     });
 }
 
@@ -123,7 +164,7 @@ fn the_last_seconds_are_saved_while_everything_goes_on() {
     let (mut clip, session) = start("libopenh264", SIZE, AudioCodec::Aac, &replay);
     session.begin(clip.origin, FPS, 0);
     (0..315).for_each(|tick| clip.play(&session, tick));
-    settle(&session, &replay);
+    settle(&session, 315);
     let content = replay.content();
     assert_length(content, 3);
     let saved = replay.save(target(&first, Container::Mkv)).unwrap();
@@ -140,7 +181,7 @@ fn the_last_seconds_are_saved_while_everything_goes_on() {
 
     // Saving changes nothing, so the same moment can be part of the next file.
     (315..370).for_each(|tick| clip.play(&session, tick));
-    settle(&session, &replay);
+    settle(&session, 370);
     let second = dir.path().join("second.mp4");
     replay.save(target(&second, Container::Mp4)).unwrap();
     let found = analyse(&second);
@@ -184,7 +225,7 @@ fn all_containers_and_sound_formats_can_be_saved() {
                 let (mut clip, session) = start("libopenh264", SIZE, codec, &replay);
                 session.begin(clip.origin, FPS, 0);
                 (0..205).for_each(|tick| clip.play(&session, tick));
-                settle(&session, &replay);
+                settle(&session, 205);
                 replay.save(target(&path, container)).unwrap();
                 assert_length(replay.content(), 2);
                 let found = analyse(&path);
@@ -213,7 +254,7 @@ fn the_length_can_change_at_any_time() {
     let (mut clip, session) = start("libopenh264", SIZE, AudioCodec::Aac, &replay);
     session.begin(clip.origin, FPS, 0);
     (0..270).for_each(|tick| clip.play(&session, tick));
-    settle(&session, &replay);
+    settle(&session, 270);
     let long = replay.content();
     assert_length(long, 6);
     replay.set_length(Duration::from_secs(1));
@@ -224,7 +265,7 @@ fn the_length_can_change_at_any_time() {
     replay.set_length(Duration::from_secs(4));
     assert_eq!(replay.content(), short);
     (270..450).for_each(|tick| clip.play(&session, tick));
-    settle(&session, &replay);
+    settle(&session, 450);
     assert_length(replay.content(), 4);
     clip.stop(&session, 450);
     finish(&session);
@@ -238,7 +279,7 @@ fn the_memory_has_a_limit() {
     let (mut clip, session) = start("libopenh264", SIZE, AudioCodec::Aac, &free);
     session.begin(clip.origin, FPS, 0);
     (0..120).for_each(|tick| clip.play(&session, tick));
-    settle(&session, &free);
+    settle(&session, 120);
     let four_seconds = free.content().bytes;
     clip.stop(&session, 120);
     finish(&session);
@@ -252,7 +293,7 @@ fn the_memory_has_a_limit() {
         clip.play(&session, tick);
         assert!(replay.content().bytes <= limit);
     }
-    settle(&session, &replay);
+    settle(&session, 400);
     let content = replay.content();
     // It is shorter than wanted and says so.
     assert!((4..8).contains(&content.length.as_secs()), "{content:?}");
@@ -284,22 +325,23 @@ fn sound_waits_for_its_pictures() {
     let replay = buffer(10, PLENTY);
     let (mut clip, session) = start("libopenh264", SIZE, AudioCodec::Aac, &replay);
     session.begin(clip.origin, FPS, 0);
-    let save = |path: &Path| {
-        settle(&session, &replay);
+    let save = |path: &Path, frames: u64| {
+        settle(&session, frames);
         let length = replay.save(target(path, Container::Mkv)).unwrap();
         let file = recadra_ffmpeg::probe(path).unwrap().duration_ms;
         // Sound ends with a complete packet.
         let more = file as i64 - length.as_millis() as i64;
         assert!((-1..50).contains(&more), "{file} ms, {length:?}");
-        analyse(path)
+        let found = analyse(path);
+        assert_eq!(found.frames as u64, frames);
+        found
     };
     (0..100).for_each(|tick| clip.play(&session, tick));
     clip.sound_until(clip.origin.as_ns() + FPS.frame_time_ns(150));
-    assert_eq!(save(&early).frames, 100);
+    save(&early, 100);
     // Nothing was forgotten.
     (100..150).for_each(|tick| clip.picture_only(&session, tick));
-    let found = save(&dir.path().join("complete.mkv"));
-    assert_eq!(found.frames, 150);
+    let found = save(&dir.path().join("complete.mkv"), 150);
     assert_saved_in_sync(found, 2.0);
     clip.stop(&session, 150);
     finish(&session);
@@ -315,11 +357,11 @@ fn a_long_gap_starts_from_the_beginning() {
     session.begin(clip.origin, FPS, 0);
     (0..100).for_each(|tick| clip.play(&session, tick));
     (700..750).for_each(|tick| clip.play(&session, tick));
-    settle(&session, &replay);
+    settle(&session, 150);
     let length = replay.content().length;
     assert!(length < Duration::from_secs(2), "{length:?}");
     (750..780).for_each(|tick| clip.play(&session, tick));
-    settle(&session, &replay);
+    settle(&session, 180);
     replay.save(target(&path, Container::Mkv)).unwrap();
     let found = analyse(&path);
     // The next keyframe was requested, so it came much earlier than after two seconds.
@@ -339,7 +381,7 @@ fn hardware(encoder: &str) {
     assert_eq!(session.status(0).encoder, encoder);
     session.begin(clip.origin, FPS, 0);
     (0..700).for_each(|tick| clip.play(&session, tick));
-    settle(&session, &replay);
+    settle(&session, 700);
     let content = replay.content();
     println!("{encoder}: {content:?}");
     assert_length(content, 3);

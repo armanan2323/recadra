@@ -1,5 +1,15 @@
 # Changes
 
+## 0.5.1 (2026-12-27)
+
+- **Fixed:** When the computer was too slow for the chosen frame rate, parts of the sound were missing
+  in recordings and streams. Sound now comes before pictures.
+- **Fixed:** In the same situation, a recording with an Intel encoder could take several gigabytes of
+  memory.
+- **Fewer lost pictures on a busy computer.** A picture that is not drawn in time is replaced by a copy
+  of the last one. These copies no longer take the place of new pictures when the encoder is behind.
+  After a short interruption, files keep their constant frame rate.
+
 ## 0.5.0 (2026-12-27)
 
 - **Russian interface.** All windows, menus, settings, hints and messages are available in Russian.

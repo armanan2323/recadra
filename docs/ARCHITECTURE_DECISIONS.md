@@ -96,10 +96,22 @@ Every queue between threads has a fixed length and a defined reaction to being f
 | Queue | When full |
 |---|---|
 | Compositor to video encoder | The frame is skipped and counted |
-| Mixer to audio encoder | Holds several seconds. A full queue means the output has failed |
+| Mixer to audio encoder | Holds two seconds. A full queue means the output has failed |
 | Encoder to file | The encoder waits, which fills the queue above |
 | Encoder to network | Frames are dropped up to the next keyframe and counted |
 | Preview | The queued picture is replaced |
+
+One thread encodes picture and sound of an output, and sound always comes first. It takes hardly
+any time, while pictures of an encoder that is too slow wait without end. Up to version 0.5.0 both
+had the same chance. An encoder with fewer than about 100 pictures per second then got too little
+sound: it was lost after two seconds, and the finished pictures waited for it in memory. Quick Sync
+hands out several megabytes for every packet, so packets now move to a buffer of their own size
+as soon as they come out of an encoder.
+
+The same thread makes the copies for late frames, up to 240 in a row. They take no place in the
+queue, which belongs to new pictures. When half of the queue is taken, the encoder is behind and
+makes no copies, because each of them would cost a new picture. Players then show the last picture
+for longer.
 
 ## ADR-007: Versioned JSON instead of a database
 

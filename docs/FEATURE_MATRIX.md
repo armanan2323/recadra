@@ -1,6 +1,6 @@
 # Feature matrix
 
-Version 0.5.0, 2026-12-27. **Tested** means that an automated test uses the real implementation
+Version 0.5.1, 2026-12-27. **Tested** means that an automated test uses the real implementation
 and checks its result. **Implemented** means that it works but at least one important part was
 only checked by hand or could not be checked here.
 

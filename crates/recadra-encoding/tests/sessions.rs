@@ -3,8 +3,8 @@
 mod common;
 
 use std::path::Path;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use common::*;
@@ -385,7 +385,7 @@ fn an_overloaded_encoder_drops_frames_without_blocking() {
     let (_dir, path) = temp("slow.mkv");
     let mut video = video_config(&["libopenh264"], FPS, SIZE);
     // Far more work than can be done in the time below.
-    let size = Size::new(3840, 2160);
+    let size = Size::new(1920, 1080);
     video.candidates[0].size = size;
     let session = open(video, None, file_sink(&path, Container::Mkv)).unwrap();
     session.begin(Timestamp(0), FPS, 0);
@@ -403,11 +403,98 @@ fn an_overloaded_encoder_drops_frames_without_blocking() {
     finish(&session);
     let status = session.status(400);
     assert!(status.dropped > 100, "{status:?}");
-    assert_eq!(status.frames, accepted);
-    assert_eq!(status.frames + status.dropped, 400);
+    assert_eq!(accepted + status.dropped, 400);
+    // Copies can stand in for lost pictures as soon as there is time for them.
+    assert!((accepted..=400).contains(&status.frames), "{status:?}");
     // The gaps are part of the timing, so the length is still right.
     let info = probe(&path).unwrap();
     assert!(info.duration_ms < 13_500, "{info:?}");
+}
+
+/// Remembers the streams of all packets in the order in which they arrive.
+#[derive(Clone, Default)]
+struct Order(Arc<Mutex<Vec<usize>>>);
+
+impl PacketSink for Order {
+    fn start(&mut self, _: Vec<StreamInfo>, _: Arc<AtomicBool>) -> Result<()> {
+        Ok(())
+    }
+
+    fn write(&mut self, _: Packet, stream: usize) -> Result<()> {
+        self.0.lock().unwrap().push(stream);
+        Ok(())
+    }
+
+    fn finish(&mut self) -> Result<()> {
+        Ok(())
+    }
+}
+
+/// Sound that waits for more than two seconds is lost. Pictures always wait when a computer is
+/// too slow for them, but it has time for the sound.
+fn check_sound_first(ticks: impl Iterator<Item = u64>) {
+    setup();
+    let size = Size::new(3840, 2160);
+    let (mut clip, blocks) = Clip::new(FPS, size);
+    let order = Order::default();
+    let session = open(
+        video_config(&["libopenh264"], FPS, size),
+        Some(audio_config(AudioCodec::Pcm, 48_000, blocks)),
+        order.clone(),
+    )
+    .unwrap();
+    session.begin(clip.origin, FPS, 0);
+    for tick in ticks {
+        assert!(session.push(clip.any_picture(), tick));
+    }
+    clip.stop(&session, 30);
+    // All of the sound is there. Only a picture that has already begun may come first.
+    let begun = session.status(30).frames as usize + 1;
+    finish(&session);
+
+    let order = order.0.lock().unwrap();
+    let pictures = (0..order.len()).filter(|n| order[*n] == 0);
+    // Usually the second one. On a very busy computer, there may be nothing left to see.
+    let next = pictures.clone().nth(begun).unwrap_or(order.len());
+    let late = order[next..].iter().filter(|stream| **stream > 0).count();
+    // The rest of both tracks, which does not fill a packet, is written at the end.
+    assert!(late <= 2, "{late} packets of sound waited");
+    assert_eq!(pictures.count(), 30);
+}
+
+#[test]
+fn sound_does_not_wait_for_a_slow_encoder() {
+    check_sound_first(0..30);
+}
+
+#[test]
+fn sound_does_not_wait_for_copies() {
+    check_sound_first([0, 29].into_iter());
+}
+
+/// Copies for missing pictures give files a constant frame rate. An encoder that is behind has
+/// more important things to do.
+#[test]
+fn missing_pictures_are_copied_while_no_others_wait() {
+    setup();
+    let size = Size::new(1920, 1080);
+    let (clip, _) = Clip::new(FPS, size);
+    let session = open(
+        video_config(&["libopenh264"], FPS, size),
+        None,
+        Order::default(),
+    )
+    .unwrap();
+    session.begin(clip.origin, FPS, 0);
+    for n in 0..30 {
+        assert!(session.push(clip.any_picture(), n * 4));
+    }
+    session.stop(120);
+    finish(&session);
+    let status = session.status(120);
+    // Three copies after each picture, but only when fewer than half of the queue is taken.
+    assert!((78..120).contains(&status.frames), "{status:?}");
+    assert_eq!(status.dropped, 0);
 }
 
 #[test]

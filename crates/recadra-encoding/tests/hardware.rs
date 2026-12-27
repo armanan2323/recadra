@@ -4,6 +4,7 @@
 
 mod common;
 
+use std::collections::BTreeSet;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::Instant;
@@ -380,7 +381,8 @@ fn times(
     let pictures = [picture(60, common::SIZE), picture(110, common::SIZE)];
     let mut end = 0;
     for tick in ticks {
-        while session.outcome().is_none() && session.status(tick).queue > 20 {
+        // While so many pictures wait, no copies are made for those that are missing.
+        while session.outcome().is_none() && session.status(tick).queue > 28 {
             std::thread::sleep(std::time::Duration::from_millis(1));
         }
         if keyframes.contains(&tick) {
@@ -430,10 +432,17 @@ fn check_times(families: &[EncoderFamily]) {
             for (name, ticks, keyframes) in &cases {
                 let packets = times(info, preset, ticks.iter().copied(), keyframes);
                 let label = format!("{} {preset:?}, {name}", info.id);
-                let mut shown: Vec<_> = packets.iter().map(|p| p.1 as u64).collect();
-                shown.sort_unstable();
-                if shown != *ticks {
+                let shown: BTreeSet<_> = packets.iter().map(|p| p.1 as u64).collect();
+                let pushed: BTreeSet<_> = ticks.iter().copied().collect();
+                if shown.len() != packets.len()
+                    || shown.last() != pushed.last()
+                    || !shown.is_superset(&pushed)
+                {
                     problems.push(format!("{label}: pictures are missing or have other times"));
+                }
+                let all = pushed.last().map_or(0, |last| *last as usize + 1);
+                if pushed.len() < all && shown.len() == all {
+                    problems.push(format!("{label}: the encoder never saw a gap"));
                 }
                 for w in packets.windows(2).filter(|w| w[1].0 <= w[0].0) {
                     problems.push(format!("{label}: {:?} follows {:?}", w[1], w[0]));

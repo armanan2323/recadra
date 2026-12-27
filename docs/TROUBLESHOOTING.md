@@ -54,8 +54,11 @@ the sync offset in its sound settings.
 graphics driver is too old. After an update, test the encoders again on that page.
 
 **Frames are dropped or late.** Tools > Performance shows where. "Late" means that composing
-the picture takes too long, "dropped" that an encoder, the disk or the network does. Use an
-encoder of the graphics card, a faster preset, a smaller output size or a lower frame rate.
+the picture takes too long, "dropped" that an encoder, the disk or the network does. Late frames
+are counted from the start of the program, dropped ones from the start of the recording or stream.
+A few are normal, thousands are not. Try a lower frame rate first: 60 instead of 120 halves the
+work, and most video services show no more than 60. An encoder of the graphics card, a faster
+preset and a smaller output size help as well.
 
 **A recorded game stutters, or it loses frames while it is recorded.** A game without a frame
 limit fills the graphics card, and too little is left for the recording. Limit the frame rate

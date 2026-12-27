@@ -464,17 +464,18 @@ impl VideoEncoder {
     /// The next finished packet, or `None` when the encoder needs more input or
     /// has been drained.
     pub fn receive(&mut self) -> Result<Option<Packet>> {
-        let packet = self.ctx.receive(self.time_base)?;
-        Ok(packet.map(|mut p| {
-            p.map_times(|number| self.timeline.time(number));
-            if p.duration() == 0 {
-                // One frame, expressed in the encoder's time base.
-                let ticks = self.fps.frame_duration_ns() as i128 * self.time_base.den as i128
-                    / (self.time_base.num as i128 * 1_000_000_000);
-                p.set_duration((ticks as i64).max(1));
-            }
-            p
-        }))
+        let Some(mut packet) = self.ctx.receive(self.time_base)? else {
+            return Ok(None);
+        };
+        packet.compact()?;
+        packet.map_times(|number| self.timeline.time(number));
+        if packet.duration() == 0 {
+            // One frame, expressed in the encoder's time base.
+            let ticks = self.fps.frame_duration_ns() as i128 * self.time_base.den as i128
+                / (self.time_base.num as i128 * 1_000_000_000);
+            packet.set_duration((ticks as i64).max(1));
+        }
+        Ok(Some(packet))
     }
 }
 
@@ -713,6 +714,7 @@ impl AudioEncoder {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{SearchPaths, load};
 
     /// Decoding and display times of an encoder with two B-frames between other pictures,
     /// for pictures with the given times.
@@ -767,5 +769,65 @@ mod tests {
         // Unknown ones continue in both directions without a jump.
         assert_eq!(timeline.time(5001), 14_999);
         assert_eq!(timeline.time(3975), 3976 * 3 - 1);
+    }
+
+    /// Some encoders take a buffer for the largest packet that is possible. Hundreds of
+    /// packets may wait for a disk or the network, and with Quick Sync that were gigabytes.
+    #[test]
+    fn packets_hold_no_more_memory_than_they_need() {
+        load(&SearchPaths::default()).unwrap();
+        let size = Size::new(640, 360);
+        let mut encoder = VideoEncoder::open(&VideoEncoderParams {
+            codec: "libsvtav1".into(),
+            size,
+            fps: FrameRate::whole(30),
+            pixel_format: PixelFormat::Yuv420p,
+            color: ColorInfo::default(),
+            bit_rate: None,
+            max_rate: None,
+            buffer_size: None,
+            gop: 300,
+            b_frames: None,
+            global_quality: None,
+            options: [
+                ("preset", "11"),
+                ("crf", "20"),
+                ("svtav1-params", "rtc=1:pred-struct=1"),
+            ]
+            .map(|(name, value)| (name.into(), value.into()))
+            .to_vec(),
+            global_header: true,
+        })
+        .unwrap();
+        // The noise takes a large packet, and repeating it hardly anything.
+        let mut picture = VideoFrame::new(PixelFormat::Yuv420p, size).unwrap();
+        let mut seed = 1u32;
+        for value in picture.plane_mut(0).unwrap() {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            *value = (seed >> 24) as u8;
+        }
+        (1..3).for_each(|n| picture.plane_mut(n).unwrap().fill(128));
+        picture.set_color(ColorInfo::default());
+        let mut packets = Vec::new();
+        for n in 0..40 {
+            picture.set_pts(n);
+            encoder.send(&picture).unwrap();
+            packets.extend(std::iter::from_fn(|| encoder.receive().unwrap()));
+        }
+        encoder.finish().unwrap();
+        packets.extend(std::iter::from_fn(|| encoder.receive().unwrap()));
+
+        let sizes = packets.iter().map(Packet::size);
+        assert!(sizes.clone().max() > Some(40_000), "one large packet");
+        assert!(sizes.min() < Some(2_000), "and small ones");
+        for packet in &packets {
+            // SAFETY: the packet comes from an encoder, so it is valid and has a buffer.
+            let allocated = unsafe { (*(*packet.as_ptr()).buf).size };
+            assert!(
+                allocated < packet.size() + 5000,
+                "{allocated} bytes for {}",
+                packet.size()
+            );
+        }
     }
 }

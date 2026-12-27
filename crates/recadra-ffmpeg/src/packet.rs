@@ -127,9 +127,9 @@ impl Packet {
     }
 
     /// Moves the data into a buffer of its own size if the current one is much larger. Some
-    /// encoders, such as Quick Sync, hand out megabytes for every packet. That matters when
-    /// many packets are kept.
-    pub fn compact(&mut self) -> Result<()> {
+    /// encoders, such as Quick Sync, hand out megabytes for every packet, and hundreds of
+    /// packets may wait for a disk or the network.
+    pub(crate) fn compact(&mut self) -> Result<()> {
         // SAFETY: null, or a reference that this packet holds.
         let allocated = unsafe { self.raw().buf.as_ref() }.map_or(0, |b| b.size);
         let size = self.size();

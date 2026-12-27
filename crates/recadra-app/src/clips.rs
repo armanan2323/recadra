@@ -141,6 +141,8 @@ mod tests {
     #[test]
     fn only_some_pictures_are_decoded_at_the_same_time() {
         let (turns, most) = (Turns::default(), Mutex::new(0));
+        // Nobody ends a turn before all of them are taken, however busy the computer is.
+        let full = std::sync::Barrier::new(DECODERS);
         std::thread::scope(|scope| {
             for _ in 0..4 * DECODERS {
                 scope.spawn(|| {
@@ -149,6 +151,7 @@ mod tests {
                     let mut most = most.lock();
                     *most = now.max(*most);
                     drop(most);
+                    full.wait();
                     std::thread::sleep(std::time::Duration::from_millis(5));
                 });
             }

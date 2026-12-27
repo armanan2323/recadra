@@ -271,8 +271,7 @@ impl PacketSink for ReplaySink {
         Ok(())
     }
 
-    fn write(&mut self, mut packet: Packet, stream: usize) -> Result<()> {
-        packet.compact()?;
+    fn write(&mut self, packet: Packet, stream: usize) -> Result<()> {
         self.0.0.lock().add(packet, stream);
         Ok(())
     }

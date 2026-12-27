@@ -30,6 +30,10 @@ use crate::schedule::Schedule;
 /// Frames that may wait for the encoder, half a second at 60 FPS.
 const FRAME_QUEUE: usize = 30;
 
+/// Longer gaps are not filled with copies of the last picture. Players then show it until the
+/// next one.
+const MAX_FILL: u64 = 240;
+
 /// Packets that may wait for the sink, more than ten seconds.
 const PACKET_QUEUE: usize = 4096;
 
@@ -279,7 +283,7 @@ impl Session {
                     audio,
                     packets,
                     scratch: Vec::new(),
-                    started: false,
+                    last: None,
                 };
                 if let Err(e) = encoder.run(&frame_queue) {
                     state.fail(e);
@@ -316,7 +320,8 @@ impl Session {
     }
 
     /// Hands over the picture of a tick. Returns false when it had to be dropped. Ticks
-    /// before the beginning, during a pause and after the end are ignored.
+    /// before the beginning, during a pause and after the end are ignored. The last picture is
+    /// repeated for ticks that are left out.
     pub fn push(&self, frame: VideoFrame, tick: u64) -> bool {
         let wanted = match &*self.shared.schedule.lock() {
             Some((schedule, _)) => schedule.frame_index(tick).is_some(),
@@ -457,13 +462,13 @@ struct Encoding<'a> {
     packets: Sender<(Packet, usize)>,
     /// Buffers for converted pictures. The encoder may keep some of them for a while.
     scratch: Vec<VideoFrame>,
-    /// The first picture was encoded.
-    started: bool,
+    /// The newest picture, and the number of the next one.
+    last: Option<(VideoFrame, u64)>,
 }
 
 impl Encoding<'_> {
     fn run(&mut self, frames: &Receiver<(VideoFrame, u64)>) -> Result<()> {
-        let blocks = self
+        let mut blocks = self
             .audio
             .as_ref()
             .map_or_else(never, |a| a.config.blocks.clone());
@@ -471,12 +476,12 @@ impl Encoding<'_> {
         loop {
             select! {
                 recv(frames) -> message => if let Ok((frame, tick)) = message {
-                    self.picture(frame, tick)?;
+                    self.picture(frame, tick, frames)?;
                 },
                 recv(blocks) -> message => match message {
                     Ok(block) => self.sound(&block)?,
                     // The mixer ended. The rest is handled by the timeout below.
-                    Err(_) => std::thread::sleep(Duration::from_millis(5)),
+                    Err(_) => blocks = never(),
                 },
                 default(Duration::from_millis(50)) => {}
             }
@@ -485,6 +490,7 @@ impl Encoding<'_> {
             }
             // The order matters: no frame is pushed after `ended` was set.
             if self.shared.ended.load(Ordering::Acquire) && frames.is_empty() {
+                self.fill(self.total_frames(), frames)?;
                 let since = *stopped_at.get_or_insert_with(Instant::now);
                 if self.sound_complete() {
                     break;
@@ -509,12 +515,19 @@ impl Encoding<'_> {
             .map_err(|_| Error::state("The output has ended."))
     }
 
-    fn picture(&mut self, frame: VideoFrame, tick: u64) -> Result<()> {
+    /// `waiting` are the pictures after this one.
+    fn picture(
+        &mut self,
+        frame: VideoFrame,
+        tick: u64,
+        waiting: &Receiver<(VideoFrame, u64)>,
+    ) -> Result<()> {
         let index = match &*self.shared.schedule.lock() {
             Some((schedule, _)) => schedule.frame_index(tick),
             None => None,
         };
         let Some(index) = index else { return Ok(()) };
+        self.fill(index, waiting)?;
         let start = Instant::now();
         let mut frame = if self.format == PixelFormat::Yuv420p {
             self.separate_chroma(&frame)?
@@ -523,23 +536,53 @@ impl Encoding<'_> {
         };
         // A busy computer may render the first picture late. It is then repeated from the
         // beginning, because many programs expect picture and sound to begin together.
-        let first = if self.started { index } else { 0 };
-        self.started = true;
-        for time in first..=index {
-            frame.set_pts(time as i64);
-            frame.set_keyframe(self.shared.keyframe.swap(false, Ordering::AcqRel));
-            self.video.send(&frame)?;
-            while let Some(packet) = self.video.receive()? {
-                self.send(packet, 0)?;
-            }
-            self.shared.frames.fetch_add(1, Ordering::Relaxed);
+        let first = if self.last.is_some() { index } else { 0 };
+        for number in first..=index {
+            self.encode(&mut frame, number)?;
         }
-        drop(frame);
+        self.last = Some((frame, index + 1));
         let us = start.elapsed().as_micros() as u64 / (index - first + 1);
         let average = self.shared.encode_us.load(Ordering::Relaxed);
         self.shared
             .encode_us
             .store((average * 15 + us) / 16, Ordering::Relaxed);
+        Ok(())
+    }
+
+    /// Repeats the last picture for all that are missing before `end`, so that files have a
+    /// constant frame rate. An encoder that is behind has no time for that: every copy would
+    /// cost a new picture.
+    fn fill(&mut self, end: u64, waiting: &Receiver<(VideoFrame, u64)>) -> Result<()> {
+        let Some((mut frame, next)) = self.last.take() else {
+            return Ok(());
+        };
+        if end.saturating_sub(next) <= MAX_FILL {
+            for number in next..end {
+                if waiting.len() >= FRAME_QUEUE / 2 || self.shared.aborted() {
+                    break;
+                }
+                self.encode(&mut frame, number)?;
+            }
+        }
+        self.last = Some((frame, next.max(end)));
+        Ok(())
+    }
+
+    fn encode(&mut self, frame: &mut VideoFrame, number: u64) -> Result<()> {
+        // Sound comes first. It is lost when it waits for too long, and is encoded in no time.
+        // Pictures always wait when the encoder is too slow for them.
+        while let Some(stage) = &self.audio
+            && let Ok(block) = stage.config.blocks.try_recv()
+        {
+            self.sound(&block)?;
+        }
+        frame.set_pts(number as i64);
+        frame.set_keyframe(self.shared.keyframe.swap(false, Ordering::AcqRel));
+        self.video.send(frame)?;
+        while let Some(packet) = self.video.receive()? {
+            self.send(packet, 0)?;
+        }
+        self.shared.frames.fetch_add(1, Ordering::Relaxed);
         Ok(())
     }
 
@@ -622,6 +665,13 @@ impl Encoding<'_> {
             self.send(packet, stream)?;
         }
         Ok(())
+    }
+
+    /// All pictures of an output that was stopped. Zero before that.
+    fn total_frames(&self) -> u64 {
+        let schedule = self.shared.schedule.lock();
+        let total = schedule.as_ref().and_then(|(s, _)| s.total_frames());
+        total.unwrap_or(0)
     }
 
     fn total_samples(&self) -> i64 {

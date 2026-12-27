@@ -88,9 +88,11 @@ describe("clips", () => {
       (v as HTMLVideoElement).videoHeight,
     ]);
     assert.deepEqual(size, [1920, 1080]);
+    // Slowly, because a busy computer would reach the end before the click on "Pause".
+    await video.evaluate((v) => void ((v as HTMLVideoElement).playbackRate = 0.25));
     await dialog().getByRole("button", { name: "Play" }).click();
     const position = async () => Number(await slider("Position").getAttribute("aria-valuenow"));
-    await until("a second", async () => (await position()) > 1000);
+    await until("a quarter of a second", async () => (await position()) > 250);
     await dialog().getByRole("button", { name: "Pause" }).click();
     // Any place can be reached, not only what was already loaded.
     const line = await dialog().locator(".clip-line").boundingBox();

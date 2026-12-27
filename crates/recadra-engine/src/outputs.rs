@@ -8,10 +8,6 @@ use recadra_ffmpeg::{ColorInfo, ColorRange, ColorSpace, PixelFormat, VideoFrame}
 use recadra_scenes::ScaleFilter;
 use recadra_video::{Gpu, Nv12Readback, Picture, Renderer, YuvFormat, YuvSpace};
 
-/// Longer gaps are not filled with copies of the last picture. Players then show it
-/// until the next one.
-const MAX_FILL: u64 = 240;
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct OutputId(pub u64);
 
@@ -45,7 +41,6 @@ struct Converter {
     readback: Nv12Readback<u64>,
     /// Buffers that are used in turn. Encoders may keep some for a while.
     pool: Vec<VideoFrame>,
-    last: Option<(VideoFrame, u64)>,
     sessions: Vec<(OutputId, Arc<Session>)>,
 }
 
@@ -55,7 +50,6 @@ impl Converter {
             format,
             readback: Nv12Readback::new(gpu, format.size, format.yuv, format.filter)?,
             pool: Vec::new(),
-            last: None,
             sessions: Vec::new(),
         })
     }
@@ -84,31 +78,10 @@ impl Converter {
             })?;
             let Some(tick) = tick else { break };
             frame.set_color(self.format.color());
-            self.fill_until(tick)?;
-            self.push(&frame, tick)?;
-            self.pool.push(frame.share()?);
-            self.last = Some((frame, tick));
-        }
-        Ok(())
-    }
-
-    /// Repeats the last picture for ticks that were left out, so that files have a
-    /// constant frame rate.
-    fn fill_until(&mut self, tick: u64) -> Result<()> {
-        if let Some((frame, last)) = &self.last {
-            let gap = tick.saturating_sub(last + 1);
-            if (1..=MAX_FILL).contains(&gap) {
-                for missing in last + 1..tick {
-                    self.push(frame, missing)?;
-                }
+            for (_, session) in &self.sessions {
+                session.push(frame.share()?, tick);
             }
-        }
-        Ok(())
-    }
-
-    fn push(&self, frame: &VideoFrame, tick: u64) -> Result<()> {
-        for (_, session) in &self.sessions {
-            session.push(frame.share()?, tick);
+            self.pool.push(frame);
         }
         Ok(())
     }
@@ -154,12 +127,7 @@ impl Outputs {
             // recorded.
             converter.sessions[at].1.pause(tick);
             // The session must end even when the last pictures are lost.
-            result = converter
-                .deliver(gpu, 0)
-                .and_then(|()| converter.fill_until(tick));
-            if let Some((_, last)) = &mut converter.last {
-                *last = (*last).max(tick.saturating_sub(1));
-            }
+            result = converter.deliver(gpu, 0);
             let (_, session) = converter.sessions.swap_remove(at);
             session.stop(tick);
         }
@@ -210,5 +178,115 @@ impl Outputs {
             converter.readback = Nv12Readback::new(gpu, f.size, f.yuv, f.filter)?;
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use recadra_encoding::{
+        DiskLimits, FileSink, FileSinkConfig, OutputFormat, Purpose, SessionConfig, VideoConfig,
+        find_encoder, video_params,
+    };
+    use recadra_ffmpeg::{
+        Decoded, Interrupt, MediaDecoder, MediaDecoderOptions, SearchPaths, load,
+    };
+    use recadra_project::{Container, VideoEncoderSettings};
+    use recadra_video::{Texture, TextureFormat};
+
+    use super::*;
+
+    const SIZE: Size = Size::new(640, 360);
+    const FPS: FrameRate = FrameRate::whole(50);
+
+    /// When the computer leaves out many pictures, the copies for them would fill the queue
+    /// of the encoder. The next new picture then has no place and is lost.
+    #[test]
+    fn copies_do_not_take_the_place_of_new_pictures() {
+        load(&SearchPaths::default()).unwrap();
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("clip.mkv");
+        let format = PictureFormat {
+            size: SIZE,
+            yuv: YuvFormat {
+                space: YuvSpace::Bt709,
+                full_range: false,
+            },
+            filter: ScaleFilter::default(),
+        };
+        let params = video_params(
+            find_encoder("libopenh264").unwrap(),
+            &VideoEncoderSettings::default(),
+            OutputFormat {
+                size: SIZE,
+                fps: FPS,
+                color: format.color(),
+            },
+            Purpose::Recording,
+            false,
+        );
+        let limits = DiskLimits {
+            warn_mb: 1,
+            stop_mb: 0,
+        };
+        let sink = FileSink::new(FileSinkConfig {
+            path: path.clone(),
+            container: Container::Mkv,
+            limits,
+        });
+        let config = SessionConfig {
+            name: "test",
+            video: VideoConfig {
+                candidates: vec![params],
+            },
+            audio: None,
+        };
+        let session = Arc::new(Session::open(config, Box::new(sink), |_| {}).unwrap());
+
+        let gpu = Gpu::open_software().unwrap();
+        let renderer = Renderer::new(&gpu).unwrap();
+        let canvas = Texture::target(&gpu, SIZE, TextureFormat::Bgra).unwrap();
+        let mut outputs = Outputs::default();
+        let (id, clock) = (OutputId(1), (Timestamp(0), FPS));
+        outputs
+            .attach(&gpu, id, session.clone(), format, clock, 0)
+            .unwrap();
+        // Only every fortieth picture is ready in time. Each is brighter than the last one.
+        for n in 0..10u64 {
+            let gray = n as f32 / 10.0;
+            renderer
+                .compose(&gpu, &canvas, [gray, gray, gray, 1.0], &[])
+                .unwrap();
+            outputs
+                .submit(&gpu, &renderer, &canvas.picture(true), n * 40)
+                .unwrap();
+        }
+        outputs.detach(&gpu, id, 400).unwrap();
+        session.wait(Duration::from_secs(30)).unwrap();
+        let status = session.status(400);
+        assert_eq!((status.frames, status.dropped), (400, 0));
+
+        let options = MediaDecoderOptions {
+            audio_rate: 48_000,
+            audio_channels: 2,
+        };
+        let mut decoder = MediaDecoder::open(&path, options, Interrupt::new()).unwrap();
+        let (mut brightness, mut changes) = (0, Vec::new());
+        loop {
+            match decoder.next().unwrap() {
+                Decoded::Video { frame, pts_ns } => {
+                    let luma = frame.plane(0).unwrap()[100];
+                    if luma > brightness + 10 {
+                        changes.push(pts_ns / 1_000_000);
+                        brightness = luma;
+                    }
+                }
+                Decoded::Audio { .. } => {}
+                Decoded::End => break,
+            }
+        }
+        let expected: Vec<i64> = (0..10).map(|n| n * 800).collect();
+        assert_eq!(changes, expected, "every new picture is shown at its time");
     }
 }
