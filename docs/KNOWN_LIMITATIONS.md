@@ -1,6 +1,6 @@
 # Known limitations
 
-Status of version 0.4.0. Everything here is known and explained in the program where it
+Status of version 0.5.0. Everything here is known and explained in the program where it
 matters.
 
 ## Not included
@@ -103,7 +103,9 @@ matters.
 
 ## Program
 
-- The interface is available in English only.
+- The interface is available in English and Russian. The log, the diagnostics report and most
+  documents are in English only. Reasons that come from Windows, a driver or a server are shown in
+  the words of those.
 - The installer and the program are not signed, so Windows warns before the first start.
 - There are no automatic updates.
 - With several copies of the portable version, stream keys belong to the Windows user and are

@@ -14,21 +14,25 @@ import {
 } from "../components/fields";
 import { type Pictures, VIDEO_CODECS, available } from "../lib/encoding";
 import { size as sizeText } from "../lib/format";
+import { type Plain, said, searchWords, t } from "../lib/text";
 import { useApp } from "../state/app";
 
 /** The search text in lower case. Empty while nobody searches. */
 export const SearchContext = createContext("");
 
+/** Nobody has to know where a word is written with ё. */
+const plain = (text: string) => text.toLowerCase().replaceAll("ё", "е");
+
 /** Whether all searched words appear in some text. */
 export function matches(search: string, text: string): boolean {
-  const lower = text.toLowerCase();
-  return search.split(/\s+/).every((word) => lower.includes(word));
+  const found = plain(text);
+  return plain(search).split(/\s+/).every((word) => found.includes(word));
 }
 
 /** Anything that can be found by the words that describe it. */
 export function Found({ words, children }: { words: string; children: ReactNode }) {
   const search = useContext(SearchContext);
-  if (search && !matches(search, words)) return null;
+  if (search && !matches(search, searchWords(words))) return null;
   return <div className="setting">{children}</div>;
 }
 
@@ -98,7 +102,7 @@ export function SizeChoice({
         options={[
           ...(inherit ? [{ value: "inherit", label: `${inherit.label} (${sizeText(inherit.size)})` }] : []),
           ...SIZES.map((s) => ({ value: sizeKey(s), label: sizeText(s) })),
-          { value: "custom", label: "Another size" },
+          { value: "custom", label: t("Another size") },
         ]}
         onChange={(key) => {
           if (key === "inherit") onChange(null);
@@ -112,7 +116,7 @@ export function SizeChoice({
       {shown === "custom" && value && (
         <span className="pair">
           <NumberInput
-            label="Width"
+            label={t("Width")}
             value={value.width}
             onChange={(width) => onChange({ ...value, width: even(width) })}
             min={32}
@@ -121,7 +125,7 @@ export function SizeChoice({
           />
           <span aria-hidden>×</span>
           <NumberInput
-            label="Height"
+            label={t("Height")}
             value={value.height}
             onChange={(height) => onChange({ ...value, height: even(height) })}
             min={32}
@@ -137,7 +141,7 @@ export function SizeChoice({
 /** Video encoders only accept even sizes. */
 const even = (n: number) => Math.round(n / 2) * 2;
 
-const MODES: Record<RateControl["mode"], string> = {
+const MODES: Record<RateControl["mode"], Plain> = {
   quality: "Constant quality",
   cbr: "Constant bit rate",
   vbr: "Variable bit rate",
@@ -181,11 +185,11 @@ export function EncoderFields({
   return (
     <>
       <SettingField
-        label="Video format"
+        label={t("Video format")}
         words="codec h264 hevc h265 av1"
         hint={
           streaming && value.codec !== "h264"
-            ? "Not every streaming service accepts this format. H.264 works everywhere."
+            ? t("Not every streaming service accepts this format. H.264 works everywhere.")
             : undefined
         }
       >
@@ -193,25 +197,25 @@ export function EncoderFields({
           value={value.codec}
           options={codecs.map((codec) => ({
             value: codec,
-            label: works(codec) ? VIDEO_CODECS[codec] : `${VIDEO_CODECS[codec]} (no working encoder)`,
+            label: works(codec) ? VIDEO_CODECS[codec] : t("{format} (no working encoder)", { format: VIDEO_CODECS[codec] }),
           }))}
           onChange={(codec) => onChange({ codec, encoder: null })}
         />
       </SettingField>
       <SettingField
-        label="Encoder"
+        label={t("Encoder")}
         words="nvenc nvidia intel quick sync amd amf hardware software graphics card"
         error={
           broken
             ? used.state === "failed"
-              ? `${used.name} does not work here. ${used.reason}`
-              : `${used.name} is not part of the installed FFmpeg.`
+              ? t("{name} does not work here. {reason}", { name: said(used.name), reason: said(used.reason) })
+              : t("{name} is not part of the installed FFmpeg.", { name: said(used.name) })
             : null
         }
         hint={
           usable.length === 0 && !overview.testing
-            ? "There is no working encoder for this format on this computer."
-            : "Only encoders that passed a test on this computer can be chosen. Automatic prefers the graphics card that composes the picture."
+            ? t("There is no working encoder for this format on this computer.")
+            : t("Only encoders that passed a test on this computer can be chosen. Automatic prefers the graphics card that composes the picture.")
         }
       >
         <Select
@@ -219,11 +223,12 @@ export function EncoderFields({
           options={[
             {
               value: "",
-              label: usable[0] ? `Automatic (${usable[0].name})` : "Automatic",
+              label: usable[0] ? t("Automatic ({name})", { name: said(usable[0].name) }) : t("Automatic"),
             },
             ...all.map((r) => ({
               value: r.id,
-              label: r.state === "available" ? r.name : `${r.name} (not available)`,
+              label:
+                r.state === "available" ? said(r.name) : t("{name} (not available)", { name: said(r.name) }),
               disabled: r.state !== "available",
             })),
           ]}
@@ -231,41 +236,41 @@ export function EncoderFields({
         />
       </SettingField>
       <SettingField
-        label="Preset"
+        label={t("Preset")}
         words="speed performance quality"
-        hint={used && !used.has_presets ? "This encoder has no presets." : undefined}
+        hint={used && !used.has_presets ? t("This encoder has no presets.") : undefined}
       >
         <Select
           value={value.preset}
           disabled={used !== undefined && !used.has_presets}
           options={[
-            { value: "performance", label: "Fast, for the least load" },
-            { value: "balanced", label: "Balanced" },
-            { value: "quality", label: "Best quality" },
+            { value: "performance", label: t("Fast, for the least load") },
+            { value: "balanced", label: t("Balanced") },
+            { value: "quality", label: t("Best quality") },
           ]}
           onChange={(preset) => onChange({ preset })}
         />
       </SettingField>
       <SettingField
-        label="Rate control"
+        label={t("Rate control")}
         words="bitrate cbr vbr cq crf quality"
         hint={
-          streaming ? "Most streaming services ask for a constant bit rate." : undefined
+          streaming ? t("Most streaming services ask for a constant bit rate.") : undefined
         }
       >
         <Select
           value={rate.mode}
           options={(Object.keys(MODES) as RateControl["mode"][])
             .filter((mode) => !streaming || mode !== "quality" || rate.mode === "quality")
-            .map((mode) => ({ value: mode, label: MODES[mode] }))}
+            .map((mode) => ({ value: mode, label: t(MODES[mode]) }))}
           onChange={(mode) => onChange({ rate_control: rateFor(mode, rate) })}
         />
       </SettingField>
       {rate.mode === "quality" ? (
         <SettingField
-          label="Quality level"
+          label={t("Quality level")}
           words="cq crf"
-          hint="From 0 to 51. Lower levels look better and need more space. 18 to 24 suits most recordings."
+          hint={t("From 0 to 51. Lower levels look better and need more space. 18 to 24 suits most recordings.")}
         >
           <NumberInput
             value={rate.level}
@@ -275,7 +280,7 @@ export function EncoderFields({
           />
         </SettingField>
       ) : (
-        <SettingField label={rate.mode === "vbr" ? "Average bit rate" : "Bit rate"} words="kbps video">
+        <SettingField label={rate.mode === "vbr" ? t("Average bit rate") : t("Bit rate")} words="kbps video">
           <NumberInput
             value={rate.kbps}
             onChange={(kbps) =>
@@ -294,7 +299,7 @@ export function EncoderFields({
         </SettingField>
       )}
       {rate.mode === "vbr" && (
-        <SettingField label="Highest bit rate" words="maximum kbps video">
+        <SettingField label={t("Highest bit rate")} words="maximum kbps video">
           <NumberInput
             value={rate.max_kbps}
             onChange={(max_kbps) =>
@@ -310,9 +315,9 @@ export function EncoderFields({
         </SettingField>
       )}
       <SettingField
-        label="Keyframe interval"
+        label={t("Keyframe interval")}
         words="gop"
-        hint={streaming ? "Most streaming services ask for 2 seconds." : undefined}
+        hint={streaming ? t("Most streaming services ask for 2 seconds.") : undefined}
       >
         <NumberInput
           value={value.keyframe_interval_s}

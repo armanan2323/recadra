@@ -28,18 +28,29 @@ pub fn host(address: &str) -> &str {
 
 /// Why a page was not loaded, or `None` if it was. `http` is 0 without an answer.
 pub fn problem(success: bool, http: i32, error: COREWEBVIEW2_WEB_ERROR_STATUS) -> Option<String> {
-    let known = match http {
-        401 | 403 => Some("The server does not allow access to this page"),
-        404 | 410 => Some("The server does not have this page"),
-        400..=499 => Some("The server refused to send this page"),
-        500.. => Some("The server of the page has a problem"),
-        _ => None,
-    };
-    if let Some(text) = known {
-        return Some(format!("{text} (error {http})."));
-    }
-    if success {
-        return None;
+    match http {
+        401 | 403 => {
+            return Some(format!(
+                "The server does not allow access to this page (error {http})."
+            ));
+        }
+        404 | 410 => {
+            return Some(format!(
+                "The server does not have this page (error {http})."
+            ));
+        }
+        400..=499 => {
+            return Some(format!(
+                "The server refused to send this page (error {http})."
+            ));
+        }
+        500.. => {
+            return Some(format!(
+                "The server of the page has a problem (error {http})."
+            ));
+        }
+        _ if success => return None,
+        _ => {}
     }
     let text = match error {
         COREWEBVIEW2_WEB_ERROR_STATUS_HOST_NAME_NOT_RESOLVED => {

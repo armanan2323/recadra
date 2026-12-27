@@ -15,6 +15,7 @@ import { type ComponentType, useState } from "react";
 import { Button } from "../components/Button";
 import { Dialog } from "../components/Dialog";
 import { cx } from "../lib/cx";
+import { type Plain, t } from "../lib/text";
 import { useApp } from "../state/app";
 import { type SettingsPage, confirm } from "../state/view";
 import { EncodersPage } from "./EncodersPage";
@@ -31,7 +32,7 @@ import {
 } from "./pages";
 import { SearchContext } from "./parts";
 
-const PAGES: { id: SettingsPage; label: string; icon: LucideIcon; Page: ComponentType }[] = [
+const PAGES: { id: SettingsPage; label: Plain; icon: LucideIcon; Page: ComponentType }[] = [
   { id: "general", label: "General", icon: Settings2, Page: GeneralPage },
   { id: "recording", label: "Recording", icon: Film, Page: RecordingPage },
   { id: "streaming", label: "Streaming", icon: Radio, Page: StreamingPage },
@@ -54,29 +55,29 @@ export function SettingsDialog({ page: first, onClose }: { page: SettingsPage; o
     const leave =
       !draft.changed ||
       (await confirm({
-        title: "Discard your changes?",
-        message: "The changed settings were not saved.",
-        action: "Discard changes",
+        title: t("Discard your changes?"),
+        message: t("The changed settings were not saved."),
+        action: t("Discard changes"),
         danger: true,
       }));
     if (leave) onClose();
   };
   return (
     <Dialog
-      title="Settings"
+      title={t("Settings")}
       className="dialog-settings"
       onClose={() => void close()}
       footer={
         <>
           <p className={cx("dialog-status", !!draft.error && "field-error")} role={draft.error ? "alert" : undefined}>
             {draft.error ??
-              (draft.changed ? "You have changes that are not saved." : `Profile: ${profile}`)}
+              (draft.changed ? t("You have changes that are not saved.") : t("Profile: {profile}", { profile }))}
           </p>
           <Button disabled={!draft.changed} onClick={draft.discard}>
-            Discard
+            {t("Discard")}
           </Button>
           <Button disabled={!draft.changed} onClick={() => void draft.save()}>
-            Save
+            {t("Save")}
           </Button>
           <Button
             kind="primary"
@@ -85,19 +86,19 @@ export function SettingsDialog({ page: first, onClose }: { page: SettingsPage; o
               else void draft.save().then((saved) => saved && onClose());
             }}
           >
-            {draft.changed ? "Save and close" : "Close"}
+            {draft.changed ? t("Save and close") : t("Close")}
           </Button>
         </>
       }
     >
-      <nav className="settings-nav" aria-label="Settings pages">
+      <nav className="settings-nav" aria-label={t("Settings pages")}>
         <label className="search">
           <Search size={14} aria-hidden />
           <input
             type="search"
             className="input"
-            placeholder="Search settings"
-            aria-label="Search settings"
+            placeholder={t("Search settings")}
+            aria-label={t("Search settings")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => {
@@ -121,7 +122,7 @@ export function SettingsDialog({ page: first, onClose }: { page: SettingsPage; o
             }}
           >
             <Icon size={15} aria-hidden />
-            {label}
+            {t(label)}
           </button>
         ))}
       </nav>
@@ -130,12 +131,12 @@ export function SettingsDialog({ page: first, onClose }: { page: SettingsPage; o
           {/* A new page starts at its top. */}
           <div key={words ? "search" : page} className="settings-page" tabIndex={-1}>
             {shown.map(({ id, label, Page }) => (
-              <section key={id} className="settings-section" aria-label={label}>
-                <h3>{label}</h3>
+              <section key={id} className="settings-section" aria-label={t(label)}>
+                <h3>{t(label)}</h3>
                 <Page />
               </section>
             ))}
-            {words && <p className="settings-nothing">No setting matches “{search.trim()}”.</p>}
+            {words && <p className="settings-nothing">{t("No setting matches “{search}”.", { search: search.trim() })}</p>}
           </div>
         </DraftContext>
       </SearchContext>

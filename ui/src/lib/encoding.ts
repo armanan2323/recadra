@@ -8,9 +8,10 @@ import type { RateControl } from "../bindings/RateControl";
 import type { Size } from "../bindings/Size";
 import type { VideoCodec } from "../bindings/VideoCodec";
 import type { VideoEncoderSettings } from "../bindings/VideoEncoderSettings";
+import { type Plain, said, t } from "./text";
 
 export const VIDEO_CODECS: Record<VideoCodec, string> = { h264: "H.264", hevc: "HEVC", av1: "AV1" };
-export const AUDIO_CODECS: Record<AudioCodec, string> = {
+export const AUDIO_CODECS: Record<AudioCodec, Plain> = {
   aac: "AAC",
   opus: "Opus",
   flac: "FLAC (lossless)",
@@ -84,7 +85,7 @@ export function recordingTime(profile: Profile, freeBytes: number, currentKbps?:
 
 /** Turns the technical name of an encoder into the one that the settings show. */
 export const encoderLabel = (id: string, overview: EncoderOverview): string =>
-  overview.reports.find((r) => r.id === id)?.name ?? id;
+  said(overview.reports.find((r) => r.id === id)?.name ?? id);
 
 /** Name of the encoder that will be used with these settings. */
 export function encoderName(
@@ -96,6 +97,6 @@ export function encoderName(
     return encoderLabel(settings.encoder, overview);
   }
   const best = available(overview, settings.codec, pictures)[0];
-  if (best) return best.name;
-  return overview.testing ? "being tested" : "none available";
+  if (best) return said(best.name);
+  return overview.testing ? t("being tested") : t("none available");
 }

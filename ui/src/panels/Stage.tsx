@@ -28,6 +28,7 @@ import {
 import { cx } from "../lib/cx";
 import { itemMenu, nativeSize } from "../lib/menus";
 import { hasVideo } from "../lib/sources";
+import { said, t } from "../lib/text";
 import { updateSettings } from "../state/actions";
 import { app, useApp } from "../state/app";
 import { useLive } from "../state/live";
@@ -374,8 +375,8 @@ export function Stage() {
       role="application"
       aria-label={
         chosen
-          ? `Preview. ${chosen.source.name} is selected. The arrow keys move it.`
-          : "Preview. Select a source to move it with the arrow keys."
+          ? t("Preview. {name} is selected. The arrow keys move it.", { name: chosen.source.name })
+          : t("Preview. Select a source to move it with the arrow keys.")
       }
       tabIndex={0}
       style={{ cursor }}
@@ -396,12 +397,12 @@ export function Stage() {
       {covered ? (
         <div className="stage-message">
           {problem ? (
-            <p>{problem}</p>
+            <p>{said(problem)}</p>
           ) : (
             <>
-              <p>The preview is off. Recording and streaming work as usual.</p>
+              <p>{t("The preview is off. Recording and streaming work as usual.")}</p>
               <Button onClick={() => void updateSettings({ preview_enabled: true })}>
-                Turn on preview
+                {t("Turn on preview")}
               </Button>
             </>
           )}
@@ -483,8 +484,8 @@ export function Stage() {
       )}
       {!covered && items.length === 0 && picture && (
         <div className="stage-hint" style={{ left: picture.x, top: picture.y, width: picture.width, height: picture.height }}>
-          <p>Nothing to show yet.</p>
-          <Button onClick={() => openDialog({ type: "add_source" })}>Add source</Button>
+          <p>{t("Nothing to show yet.")}</p>
+          <Button onClick={() => openDialog({ type: "add_source" })}>{t("Add source")}</Button>
         </div>
       )}
     </div>

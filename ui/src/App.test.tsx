@@ -185,13 +185,13 @@ describe("the window", () => {
     const second = () => within(screen.getByRole("region", { name: "Second server" }));
 
     show({});
-    expect(tally()).toMatch(/^Live .*1:05.*12\.0 Mbit\/s$/);
+    expect(tally()).toMatch(/^Live .*1:05.*12\.0\sMbit\/s$/);
     expect(second().getByText("rtmp://two.example:1935/app")).toBeTruthy();
     expect(second().getByText("Not encrypted, 6,000 kbit/s")).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
 
     show({ phase: "reconnecting", dropped: 40, interruptions: 1, attempt: 2, problem });
-    expect(tally()).toMatch(/^Live on 1 of 2 .*1:05.*6,?000 kbit\/s$/);
+    expect(tally()).toMatch(/^Live on 1 of 2 .*1:05.*6,?000\skbit\/s$/);
     expect(second().getByText("Attempt 2 of 20")).toBeTruthy();
     expect(second().getByText("Interrupted")).toBeTruthy();
     expect(within(screen.getByRole("region", { name: "Server" })).queryByRole("alert")).toBeNull();
@@ -251,7 +251,7 @@ describe("the window", () => {
     await userEvent.click(screen.getByRole("menuitem", { name: "Exit" }));
     expect(backend.sent("quit")).toEqual([]);
     expect(screen.getByRole("alertdialog").textContent).toContain(
-      "1 new file is being created.If you close now, the new file is not completed.",
+      "A new file is being created.If you close now, the new file is not completed.",
     );
     await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Close" }));
     expect(backend.sent("quit")).toHaveLength(1);
@@ -270,25 +270,25 @@ describe("the replay", () => {
   it("is switched on by the user and says how much can be saved", async () => {
     start();
     expect(state()).toBe("");
-    expect([save().textContent, save().disabled]).toEqual(["Save last 30 s", true]);
+    expect([save().textContent, save().disabled]).toEqual(["Save last 30\u00a0s", true]);
     await userEvent.click(screen.getByRole("switch", { name: "Replay" }));
     expect(backend.sent("start_replay")).toHaveLength(1);
 
     shown({ phase: "starting" });
     expect(screen.getByRole<HTMLInputElement>("switch", { name: "Replay" }).disabled).toBe(true);
     shown({ length_ms: 700 });
-    expect([save().textContent, save().disabled]).toEqual(["Save last 30 s", true]);
+    expect([save().textContent, save().disabled]).toEqual(["Save last 30\u00a0s", true]);
     shown({ length_ms: 12_400, memory_bytes: 90 * 1024 ** 2, output: session(12_400) });
     expect(state()).toBe("Replay on");
-    expect(save().textContent).toBe("Save last 12 s");
+    expect(save().textContent).toBe("Save last 12\u00a0s");
     const facts = screen.getByRole("region", { name: "Replay" }).textContent;
-    expect(facts).toContain("00:12, 90.0 MB");
+    expect(facts).toContain("00:12, 90.0\u00a0MB");
     await userEvent.click(save());
     expect(backend.sent("save_replay")).toHaveLength(1);
 
     // It begins with a complete picture and is a little longer than it has to be.
     shown({ length_ms: 31_600 });
-    expect(save().textContent).toBe("Save last 30 s");
+    expect(save().textContent).toBe("Save last 30\u00a0s");
     shown({ length_ms: 31_600, saving: true });
     expect([state(), save().disabled]).toEqual(["Saving replay", true]);
     shown({});
@@ -350,7 +350,7 @@ describe("the replay", () => {
     expect(backend.sent("set_settings")[0]).toMatchObject({
       settings: { replay_sounds: false, output_sounds: false },
     });
-    expect(save().textContent).toBe("Save last 1:30 min");
+    expect(save().textContent).toBe("Save last 1:30\u00a0min");
   });
 });
 

@@ -1,5 +1,16 @@
 # Changes
 
+## 0.5.0 (2026-12-27)
+
+- **Russian interface.** All windows, menus, settings, hints and messages are available in Russian.
+  Recadra starts with it if Windows lists Russian before English. Otherwise you choose it at the top of
+  the setup assistant or in Settings > General. The change takes effect at once, also during a
+  recording. The installer speaks Russian as well.
+- **Fixed:** In the list of recordings, the button with the three dots was on a line of its own.
+- **Fixed:** In Settings > Advanced, the path of a folder with a long name did not fit into the window.
+- **Fixed:** A window could take the keyboard a moment after it had appeared, so that the first
+  letters went to the wrong place.
+
 ## 0.4.0 (2026-12-26)
 
 - **Replay.** Recadra can keep the last seconds in memory. When something was worth keeping, a key

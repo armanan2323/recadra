@@ -1,6 +1,6 @@
 //! Application-wide settings that do not depend on a profile.
 
-use recadra_core::{CollectionId, Error, ProfileId, Result, SceneId, SourceId};
+use recadra_core::{CollectionId, Error, Language, ProfileId, Result, SceneId, SourceId};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -76,6 +76,8 @@ pub struct WindowPlacement {
 pub struct AppSettings {
     pub active_profile: Option<ProfileId>,
     pub active_collection: Option<CollectionId>,
+    /// `None` follows Windows.
+    pub language: Option<Language>,
     pub theme: Theme,
 
     /// Ask before starting or stopping a stream.
@@ -127,6 +129,7 @@ impl Default for AppSettings {
         Self {
             active_profile: None,
             active_collection: None,
+            language: None,
             theme: Theme::Dark,
             confirm_streaming: true,
             confirm_stop_recording: false,

@@ -2,6 +2,7 @@ import type { FilterKind } from "../bindings/FilterKind";
 import type { FilterTarget } from "../bindings/FilterTarget";
 import type { PluginInfo } from "../bindings/PluginInfo";
 import { FILTER_DEFAULTS } from "../bindings/defaults";
+import type { Plain } from "./text";
 
 export type FilterType = FilterKind["type"];
 export type BuiltInFilter = Exclude<FilterType, "plugin">;
@@ -9,7 +10,7 @@ export type BuiltInFilter = Exclude<FilterType, "plugin">;
 /** A number that a filter lets the user change. */
 export interface FilterParam {
   key: string;
-  label: string;
+  label: Plain;
   min: number;
   max: number;
   step: number;
@@ -19,13 +20,13 @@ export interface FilterParam {
 }
 
 export interface FilterInfo {
-  label: string;
-  description: string;
+  label: Plain;
+  description: Plain;
   target: FilterTarget;
   params: FilterParam[];
 }
 
-const share = (key: string, label: string, min = 0, max = 1): FilterParam => ({
+const share = (key: string, label: Plain, min = 0, max = 1): FilterParam => ({
   key,
   label,
   min,
@@ -34,7 +35,7 @@ const share = (key: string, label: string, min = 0, max = 1): FilterParam => ({
   unit: "%",
   factor: 100,
 });
-const ms = (key: string, label: string, min: number, max: number): FilterParam => ({
+const ms = (key: string, label: Plain, min: number, max: number): FilterParam => ({
   key,
   label,
   min,
@@ -42,7 +43,7 @@ const ms = (key: string, label: string, min: number, max: number): FilterParam =
   step: 1,
   unit: "ms",
 });
-const db = (key: string, label: string, min: number, max: number): FilterParam => ({
+const db = (key: string, label: Plain, min: number, max: number): FilterParam => ({
   key,
   label,
   min,

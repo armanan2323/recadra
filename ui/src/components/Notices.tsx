@@ -1,6 +1,7 @@
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { NoticeLevel } from "../bindings/NoticeLevel";
+import { said, t } from "../lib/text";
 import { noticeActionLabel, runNoticeAction } from "../state/actions";
 import { type ShownNotice, dismissNotice, useNotices } from "../state/notices";
 import { Button, IconButton } from "./Button";
@@ -37,8 +38,8 @@ function NoticeBox({ notice }: { notice: ShownNotice }) {
     >
       <Icon size={16} aria-hidden className="notice-icon" />
       <div className="notice-text">
-        <p>{message}</p>
-        {open && detail && <p className="notice-detail">{detail}</p>}
+        <p>{said(message)}</p>
+        {open && detail && <p className="notice-detail">{said(detail)}</p>}
         {(action ?? detail) && (
           <div className="notice-actions">
             {action && (
@@ -53,13 +54,13 @@ function NoticeBox({ notice }: { notice: ShownNotice }) {
             )}
             {detail && (
               <Button kind="quiet" aria-expanded={open} onClick={() => setOpen(!open)}>
-                {open ? "Hide details" : "Details"}
+                {open ? t("Hide details") : t("Details")}
               </Button>
             )}
           </div>
         )}
       </div>
-      <IconButton icon={X} label="Dismiss" size={14} onClick={() => dismissNotice(id)} />
+      <IconButton icon={X} label={t("Dismiss")} size={14} onClick={() => dismissNotice(id)} />
     </div>
   );
 }
@@ -67,7 +68,7 @@ function NoticeBox({ notice }: { notice: ShownNotice }) {
 export function Notices() {
   const list = useNotices((s) => s.list);
   return (
-    <section className="notices" aria-label="Messages">
+    <section className="notices" aria-label={t("Messages")}>
       {list.map((notice) => (
         <NoticeBox key={notice.id} notice={notice} />
       ))}

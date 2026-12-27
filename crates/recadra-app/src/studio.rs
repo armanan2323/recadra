@@ -8,7 +8,9 @@ use std::time::Instant;
 use crossbeam_channel::{Sender, unbounded};
 use parking_lot::Mutex;
 use recadra_audio::{LevelReport, MonitorTarget};
-use recadra_core::{APP_VERSION, Error, Result, Rgba, SceneId, Size, SourceId};
+use recadra_core::{
+    APP_VERSION, Error, Language, Result, Rgba, SceneId, Size, SourceId, set_language,
+};
 use recadra_devices::{AudioDeviceWatcher, init_com};
 use recadra_diagnostics::{LogBuffer, SystemLoad, crash_reports};
 use recadra_encoding::{EncoderInfo, EncoderState};
@@ -78,6 +80,8 @@ pub struct Options {
     pub host: Arc<dyn Host>,
     pub secrets: Box<dyn SecretStore>,
     pub probe: Arc<Probe>,
+    /// Used unless the settings contain another one.
+    pub system_language: Language,
     /// Renders without a graphics card.
     pub software: bool,
 }
@@ -228,8 +232,11 @@ impl Studio {
             host,
             secrets,
             probe,
+            system_language,
             software,
         } = options;
+        // As long as the settings do not contain another one.
+        set_language(system_language);
         let portable = paths.portable;
         let (plugins_dir, logs_dir) = (paths.plugins_dir(), paths.logs_dir());
         let store = ProjectStore::new(paths);
@@ -250,6 +257,7 @@ impl Studio {
         };
         let info = AppInfo {
             version: APP_VERSION.into(),
+            system_language,
             portable,
             ffmpeg,
             ffmpeg_problem,
@@ -569,6 +577,13 @@ impl Studio {
         }
         let new_monitor = monitor_target(&settings) != monitor_target(old);
         let new_hotkeys = settings.hotkeys != old.hotkeys;
+        let first_language = !old.setup_finished && settings.language != old.language;
+        let language = settings.language.unwrap_or(self.info.system_language);
+        if first_language {
+            self.set_first_language(&mut state, language);
+        } else {
+            set_language(language);
+        }
         state.settings = settings;
         state.touch(|u| u.settings = true);
         if new_monitor {
@@ -579,6 +594,10 @@ impl Studio {
             .send(Change::Settings(Box::new(state.settings.clone())));
         if new_hotkeys {
             self.apply_hotkeys(&mut state);
+        }
+        drop(state);
+        if first_language {
+            self.update_lists();
         }
         Ok(())
     }

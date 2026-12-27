@@ -2,6 +2,7 @@ import { Channel, invoke } from "@tauri-apps/api/core";
 import type { AppEvent } from "./bindings/AppEvent";
 import type { ErrorKind } from "./bindings/ErrorKind";
 import type { RecadraError } from "./bindings/RecadraError";
+import { t } from "./lib/text";
 
 /** A command failed. The message is written for the user. */
 export class CommandError extends Error {
@@ -28,7 +29,7 @@ export async function call<T>(command: string, args: Record<string, unknown>): P
     if (isRecadraError(error)) throw new CommandError(error);
     throw new CommandError({
       kind: "internal",
-      message: "Recadra did not respond.",
+      message: t("Recadra did not respond."),
       detail: `${command}: ${String(error)}`,
     });
   }

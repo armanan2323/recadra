@@ -10,6 +10,7 @@ import { pageAddress } from "../lib/address";
 import { cx } from "../lib/cx";
 import { fileName } from "../lib/format";
 import { ADDABLE, SOURCE_TYPES, defaultKind } from "../lib/sources";
+import { t } from "../lib/text";
 import { app, useApp } from "../state/app";
 import { errorText } from "../state/notices";
 import { inspect, select } from "../state/view";
@@ -18,21 +19,21 @@ import { inspect, select } from "../state/view";
 function missing(kind: SourceKind): string | null {
   switch (kind.type) {
     case "window":
-      return kind.settings.target ? null : "Choose a window.";
+      return kind.settings.target ? null : t("Choose a window.");
     case "game":
       return kind.settings.mode === "specific_window" && !kind.settings.target
-        ? "Choose a window."
+        ? t("Choose a window.")
         : null;
     case "camera":
-      return kind.settings.device_id ? null : "Choose a camera.";
+      return kind.settings.device_id ? null : t("Choose a camera.");
     case "image":
     case "media":
-      return kind.settings.path ? null : "Choose a file.";
+      return kind.settings.path ? null : t("Choose a file.");
     case "browser":
-      if (!kind.settings.url.trim()) return "Enter the address of a page.";
+      if (!kind.settings.url.trim()) return t("Enter the address of a page.");
       return pageAddress(kind.settings.url)
         ? null
-        : "Only addresses that start with http:// or https:// can be shown.";
+        : t("Only addresses that start with http:// or https:// can be shown.");
     default:
       return null;
   }
@@ -40,7 +41,8 @@ function missing(kind: SourceKind): string | null {
 
 /** A name that says what the source shows. */
 function suggestedName(kind: SourceKind): string {
-  const { label } = SOURCE_TYPES[kind.type];
+  const info = SOURCE_TYPES[kind.type];
+  const label = t(info.name ?? info.label);
   switch (kind.type) {
     case "window":
       return kind.settings.target?.title.slice(0, 60) || label;
@@ -63,6 +65,7 @@ function newKind(type: SourceTypeId): SourceKind {
   const kind = defaultKind(type);
   // Most overlays are made to cover the whole picture.
   if (kind.type === "browser") kind.settings.size = app().profile.profile.video.base;
+  if (kind.type === "text") kind.settings.text = t("Text");
   return kind;
 }
 
@@ -117,7 +120,7 @@ export function AddSourceDialog({ onClose }: { onClose: () => void }) {
   };
   return (
     <Dialog
-      title="Add source"
+      title={t("Add source")}
       className="dialog-add"
       onClose={onClose}
       footer={
@@ -125,14 +128,14 @@ export function AddSourceDialog({ onClose }: { onClose: () => void }) {
           <p className={cx("dialog-status", !!error && "field-error")} role={error ? "alert" : undefined}>
             {error ?? problem ?? ""}
           </p>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t("Cancel")}</Button>
           <Button kind="primary" disabled={!!problem || !name.trim() || busy} onClick={add}>
-            Add source
+            {t("Add source")}
           </Button>
         </>
       }
     >
-      <div className="source-types" role="radiogroup" aria-label="Type of source">
+      <div className="source-types" role="radiogroup" aria-label={t("Type of source")}>
         {ADDABLE.map((id) => {
           const { icon: Icon, label } = SOURCE_TYPES[id];
           return (
@@ -150,14 +153,14 @@ export function AddSourceDialog({ onClose }: { onClose: () => void }) {
                 }}
               />
               <Icon size={16} aria-hidden />
-              <span>{label}</span>
+              <span>{t(label)}</span>
             </label>
           );
         })}
       </div>
       <form
         className="form"
-        aria-label={info.label}
+        aria-label={t(info.label)}
         onSubmit={(e) => {
           e.preventDefault();
           if (!problem && !busy) add();
@@ -165,27 +168,27 @@ export function AddSourceDialog({ onClose }: { onClose: () => void }) {
       >
         {/* Forms with more than one field need a button of their own for the Enter key. */}
         <button type="submit" hidden />
-        <p className="form-note">{info.description}</p>
+        <p className="form-note">{t(info.description)}</p>
         <SourceForm key={type} kind={kind} onChange={setKind} />
-        <Field label="Name">
+        <Field label={t("Name")}>
           <TextInput value={name} onChange={setOwnName} maxLength={120} />
         </Field>
         {info.audio && !info.video && (
-          <Field label="Active in">
+          <Field label={t("Active in")}>
             <Segments
-              label="Active in"
+              label={t("Active in")}
               value={everywhere}
               options={[
-                { value: "all", label: "All scenes" },
-                { value: "one", label: "This scene" },
+                { value: "all", label: t("All scenes") },
+                { value: "one", label: t("This scene") },
               ]}
               onChange={setEverywhere}
             />
           </Field>
         )}
         {others.length > 0 && (
-          <section className="reuse" aria-label="Sources of other scenes">
-            <h3>Or show a source of another scene</h3>
+          <section className="reuse" aria-label={t("Sources of other scenes")}>
+            <h3>{t("Or show a source of another scene")}</h3>
             {others.map((source) => (
               <Button
                 key={source.id}

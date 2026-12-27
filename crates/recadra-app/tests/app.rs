@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use parking_lot::Mutex;
 use recadra_app::*;
-use recadra_core::{Error, ErrorKind, ProfileId, RecordingId, Result};
+use recadra_core::{Error, ErrorKind, Language, ProfileId, RecordingId, Result};
 use recadra_encoding::{EncoderInfo, EncoderState};
 use recadra_project::AppPaths;
 use recadra_streaming::SecretStore;
@@ -113,6 +113,7 @@ fn start_in(
         host: window.clone(),
         secrets: Box::new(secrets.clone()),
         probe,
+        system_language: Language::En,
         software,
     })
     .unwrap();

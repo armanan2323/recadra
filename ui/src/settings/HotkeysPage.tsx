@@ -1,5 +1,5 @@
 import { Plus, X } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import type { HotkeyBinding } from "../bindings/HotkeyBinding";
 import type { HotkeyProblem } from "../bindings/HotkeyProblem";
 import * as commands from "../bindings/commands";
@@ -8,6 +8,7 @@ import { Select } from "../components/fields";
 import { cx } from "../lib/cx";
 import { type ActionInfo, hotkeyActions, sameAction } from "../lib/hotkeys";
 import { comboOf, shownCombo } from "../lib/keys";
+import { said, t } from "../lib/text";
 import { useApp } from "../state/app";
 import { useLoaded } from "../state/loaded";
 import { useSettingsDraft } from "./draft";
@@ -47,7 +48,7 @@ function KeyCapture({ onDone }: { onDone: (keys: string | null) => void }) {
   }, [onDone]);
   return (
     <span className="capture" role="status">
-      {held ? `${held}+…` : "Press the keys, or Esc to cancel"}
+      {held ? `${held}+…` : t("Press the keys, or Esc to cancel")}
     </span>
   );
 }
@@ -64,7 +65,7 @@ export function HotkeysPage() {
   const checked = useLoaded<HotkeyProblem[]>(check);
   // Windows can only refuse a combination after it was saved.
   const problems = JSON.stringify(hotkeys) === JSON.stringify(saved) ? registered : checked.value;
-  const groups = useMemo(() => hotkeyActions(collection), [collection]);
+  const groups = hotkeyActions(collection);
   const known = groups.flatMap((g) => g.actions);
   const foreign = hotkeys
     .map((binding, index) => ({ binding, index }))
@@ -102,32 +103,32 @@ export function HotkeysPage() {
           <button
             type="button"
             className={cx("keys", !!problem && "keys-wrong")}
-            data-tip="Change the keys"
-            aria-label={`${info.label}: ${shownCombo(binding.keys)}. Change the keys`}
+            data-tip={t("Change the keys")}
+            aria-label={t("{label}: {keys}. Change the keys", { label: info.label, keys: shownCombo(binding.keys) })}
             onClick={() => setCapturing({ index, info })}
           >
             {shownCombo(binding.keys)}
           </button>
         )}
         <Select
-          label={`Where ${shownCombo(binding.keys)} works`}
+          label={t("Where {keys} works", { keys: shownCombo(binding.keys) })}
           value={binding.scope}
           options={[
-            { value: "global", label: "In all programs" },
-            { value: "application", label: "Only in Recadra" },
+            { value: "global", label: t("In all programs") },
+            { value: "application", label: t("Only in Recadra") },
           ]}
           onChange={(scope) => set(hotkeys.map((b, n) => (n === index ? { ...b, scope } : b)))}
         />
         <IconButton
           icon={X}
-          label={`Remove ${shownCombo(binding.keys)}`}
+          label={t("Remove {keys}", { keys: shownCombo(binding.keys) })}
           size={14}
           onClick={() => set(hotkeys.filter((_, n) => n !== index))}
         />
         <span className="binding-more">{more}</span>
         {problem && (
           <p className="field-note field-error" role="alert">
-            {problem}
+            {said(problem)}
           </p>
         )}
       </div>
@@ -148,7 +149,7 @@ export function HotkeysPage() {
               <IconButton
                 icon={Plus}
                 size={14}
-                label={`Add other keys for: ${info.label}`}
+                label={t("Add other keys for: {label}", { label: info.label })}
                 onClick={() => setCapturing({ index: null, info })}
               />
             );
@@ -167,10 +168,10 @@ export function HotkeysPage() {
                     {!adding && own.length === 0 && (
                       <Button
                         kind="quiet"
-                        aria-label={`Set keys for: ${info.label}`}
+                        aria-label={t("Set keys for: {label}", { label: info.label })}
                         onClick={() => setCapturing({ index: null, info })}
                       >
-                        Set keys
+                        {t("Set keys")}
                       </Button>
                     )}
                   </div>
@@ -181,16 +182,17 @@ export function HotkeysPage() {
         </Group>
       ))}
       {foreign.length > 0 && (
-        <Group title="Other scene collections">
+        <Group title={t("Other scene collections")}>
           {foreign.map(({ binding, index }) => (
             <Found key={index} words={`hotkey ${binding.keys}`}>
               <div className="hotkey">
                 <span className="hotkey-label">
-                  {"scene" in binding.action ? "Shows a scene" : "Changes the sound of a source"} of
-                  another collection
+                  {"scene" in binding.action
+                    ? t("Shows a scene of another collection")
+                    : t("Changes the sound of a source of another collection")}
                 </span>
                 <div className="hotkey-keys">
-                  {bindingRow(binding, index, { action: binding.action, label: "Hotkey" })}
+                  {bindingRow(binding, index, { action: binding.action, label: t("Hotkey") })}
                 </div>
               </div>
             </Found>

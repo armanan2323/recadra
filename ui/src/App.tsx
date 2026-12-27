@@ -7,6 +7,7 @@ import { Tooltips } from "./components/Tooltips";
 import { Dialogs } from "./dialogs/Dialogs";
 import { Inspector } from "./inspector/Inspector";
 import { useShortcuts } from "./lib/shortcuts";
+import { t } from "./lib/text";
 import { Mixer } from "./panels/Mixer";
 import { ScenesPanel } from "./panels/ScenesPanel";
 import { Session } from "./panels/Session";
@@ -43,6 +44,8 @@ const clamp = (value: number, min: number, max: number) => Math.max(min, Math.mi
 export function App() {
   useApplyTheme();
   useShortcuts();
+  // Another language changes every text, so everything is drawn again.
+  useApp((a) => a.settings.language);
   const setupFinished = useApp((a) => a.settings.setup_finished);
   useEffect(() => {
     if (!setupFinished) openDialog({ type: "welcome" });
@@ -72,7 +75,7 @@ export function App() {
             <ScenesPanel />
             <SourcesPanel />
             <Splitter
-              label="Height of the scene list"
+              label={t("Height of the scene list")}
               axis="y"
               value={scenes}
               min={size.height * 0.15}
@@ -86,7 +89,7 @@ export function App() {
             <Stage />
             <Mixer />
             <Splitter
-              label="Height of the audio mixer"
+              label={t("Height of the audio mixer")}
               axis="y"
               value={bottom}
               min={LIMITS.bottom[0]}
@@ -97,7 +100,7 @@ export function App() {
               onReset={() => resizePanels({ bottom: DEFAULT_SIZES.bottom })}
             />
             <Splitter
-              label="Width of scenes and sources"
+              label={t("Width of scenes and sources")}
               axis="x"
               value={left}
               min={LIMITS.left[0]}
@@ -107,20 +110,20 @@ export function App() {
               onReset={() => resizePanels({ left: DEFAULT_SIZES.left })}
             />
           </div>
-          <aside className="side" aria-label="Controls">
+          <aside className="side" aria-label={t("Controls")}>
             <Transport />
             <Tabs
-              label="Session or source"
+              label={t("Session or source")}
               tabs={[
-                { id: "session", label: "Session" },
-                { id: "source", label: "Source" },
+                { id: "session", label: t("Session") },
+                { id: "source", label: t("Source") },
               ]}
               active={side}
               onChange={(value) => useView.setState({ side: value })}
             />
             <div className="side-body">{side === "source" ? <Inspector /> : <Session />}</div>
             <Splitter
-              label="Width of the controls"
+              label={t("Width of the controls")}
               axis="x"
               value={right}
               min={LIMITS.right[0]}

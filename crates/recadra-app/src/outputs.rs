@@ -166,13 +166,13 @@ impl Studio {
                     });
                     return;
                 }
-                self.announce(entry, "Recording");
+                self.announce(entry, |name| format!("Recording saved as {name}."));
             }
         }
     }
 
     /// Tells the user about a complete file, or creates the copy that they want of it.
-    fn announce(&self, entry: RecordingEntry, what: &str) {
+    fn announce(&self, entry: RecordingEntry, message: fn(&str) -> String) {
         let copy = {
             let settings = &self.state.lock().profile.recording;
             settings.remux_to_mp4 && entry.path.to_lowercase().ends_with(".mkv")
@@ -186,7 +186,7 @@ impl Studio {
         let name = shell::file_name(Path::new(&entry.path));
         self.events.notice(Notice {
             level: NoticeLevel::Success,
-            message: format!("{what} saved as {name}."),
+            message: message(&name),
             detail: None,
             action: Some(NoticeAction::RevealRecording {
                 recording: entry.id,
@@ -234,7 +234,7 @@ impl Studio {
                 library.add(entry.clone());
                 Ok(())
             });
-            self.announce(entry, "Replay");
+            self.announce(entry, |name| format!("Replay saved as {name}."));
         };
         self.recording_request()
             .and_then(|request| self.replay.save(&request, saved))
@@ -483,21 +483,24 @@ impl Studio {
         server: StreamServer,
         address: &str,
     ) -> Result<StreamKey> {
-        let missing = |first: &str, second: &str| {
-            Err(Error::invalid(match server {
-                StreamServer::First => format!("Enter the {first} in Settings > Streaming first."),
-                StreamServer::Second => format!(
-                    "Enter the {second} of the second server in Settings > Streaming, or switch \
-                     it off there."
-                ),
-            }))
-        };
         if address.is_empty() {
-            return missing("server", "address");
+            return Err(Error::invalid(match server {
+                StreamServer::First => "Enter the server in Settings > Streaming first.",
+                StreamServer::Second => {
+                    "Enter the address of the second server in Settings > Streaming, or switch it \
+                     off there."
+                }
+            }));
         }
         match self.secrets.read(&key_name(profile.as_str(), server))? {
             Some(key) => StreamKey::new(&key),
-            None => missing("stream key", "stream key"),
+            None => Err(Error::invalid(match server {
+                StreamServer::First => "Enter the stream key in Settings > Streaming first.",
+                StreamServer::Second => {
+                    "Enter the stream key of the second server in Settings > Streaming, or switch \
+                     it off there."
+                }
+            })),
         }
     }
 

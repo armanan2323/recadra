@@ -4,12 +4,17 @@ import type { Notice } from "../bindings/Notice";
 import type { Snapshot } from "../bindings/Snapshot";
 import * as commands from "../bindings/commands";
 import { subscribe } from "../ipc";
+import { setLanguage } from "../lib/text";
 
 /** What the application has told the user interface. Only events change it. */
 export interface AppData extends Omit<Snapshot, "notices"> {
   /** Grows when devices are connected or removed, so that lists are read again. */
   deviceChanges: number;
 }
+
+/** Tells the texts which language they need. Has to happen before anything is drawn. */
+const applyLanguage = ({ language }: AppData["settings"], { system_language }: AppData["app"]) =>
+  setLanguage(language ?? system_language);
 
 /** Changes that are not kept as state. */
 export interface Signals {
@@ -39,6 +44,7 @@ export function applyEvent(data: AppData, event: AppEvent, signals: Signals): Ap
   const { change } = event;
   switch (change.type) {
     case "settings":
+      applyLanguage(change.data, data.app);
       return { ...next, settings: change.data };
     case "profile":
       return { ...next, profile: change.data };
@@ -70,6 +76,7 @@ export function applyEvent(data: AppData, event: AppEvent, signals: Signals): Ap
 /** Replaces the state. Tests use it to start from a known one. */
 export function load(snapshot: Snapshot): void {
   const { notices, ...rest } = snapshot;
+  applyLanguage(rest.settings, rest.app);
   store.setState({ data: { ...rest, deviceChanges: 0 } });
 }
 

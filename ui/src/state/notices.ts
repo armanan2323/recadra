@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { Notice } from "../bindings/Notice";
 import { CommandError } from "../ipc";
+import { said } from "../lib/text";
 
 export interface ShownNotice extends Notice {
   id: number;
@@ -25,15 +26,17 @@ export function dismissNotice(id: number): void {
   useNotices.setState(({ list }) => ({ list: list.filter((n) => n.id !== id) }));
 }
 
+/** The message as it arrived. It is translated where it is shown. */
+export const messageOf = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
+
 /** Message for something that went wrong. */
-export function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
+export const errorText = (error: unknown): string => said(messageOf(error));
 
 export function showError(error: unknown): void {
   showNotice({
     level: "error",
-    message: errorText(error),
+    message: messageOf(error),
     detail: error instanceof CommandError ? error.detail : null,
     action: null,
   });

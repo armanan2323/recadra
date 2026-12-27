@@ -9,7 +9,7 @@ use crossbeam_channel::{Sender, bounded, unbounded};
 use parking_lot::{Mutex, RwLock};
 use recadra_audio::mixer::{AudioInputState, MonitorState};
 use recadra_audio::{LevelReport, Mixer, MixerStats, MonitorTarget, PluginFactory};
-use recadra_core::{Error, ErrorKind, Result, Rgba, SceneId, Size, SourceId};
+use recadra_core::{Error, ErrorKind, Result, Rgba, SceneId, Size, SourceId, said};
 use recadra_encoding::{
     AudioConfig, AudioTrack, Outcome, OutputFormat, PacketSink, Session, SessionConfig,
     SessionStatus, VideoConfig,
@@ -373,7 +373,7 @@ impl Engine {
                     .track_names
                     .get(index)
                     .cloned()
-                    .unwrap_or_else(|| format!("Track {}", index + 1))
+                    .unwrap_or_else(|| said(&format!("Track {}", index + 1)))
             };
             AudioConfig {
                 codec: spec.codec,

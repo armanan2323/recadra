@@ -2731,7 +2731,7 @@ dependencies = [
 
 [[package]]
 name = "recadra"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "parking_lot 0.13.0",
  "recadra-app",
@@ -2754,7 +2754,7 @@ dependencies = [
 
 [[package]]
 name = "recadra-app"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "crossbeam-channel",
  "image",
@@ -2784,7 +2784,7 @@ dependencies = [
 
 [[package]]
 name = "recadra-audio"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "crossbeam-channel",
  "nnnoiseless",
@@ -2801,7 +2801,7 @@ dependencies = [
 
 [[package]]
 name = "recadra-capture"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "image",
  "parking_lot 0.13.0",
@@ -2819,7 +2819,7 @@ dependencies = [
 
 [[package]]
 name = "recadra-core"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "parking_lot 0.13.0",
  "proptest",
@@ -2834,7 +2834,7 @@ dependencies = [
 
 [[package]]
 name = "recadra-devices"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "recadra-core",
  "recadra-scenes",
@@ -2847,7 +2847,7 @@ dependencies = [
 
 [[package]]
 name = "recadra-diagnostics"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "parking_lot 0.13.0",
  "recadra-core",
@@ -2862,7 +2862,7 @@ dependencies = [
 
 [[package]]
 name = "recadra-encoding"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "crossbeam-channel",
  "parking_lot 0.13.0",
@@ -2880,7 +2880,7 @@ dependencies = [
 
 [[package]]
 name = "recadra-engine"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "crossbeam-channel",
  "image",
@@ -2904,7 +2904,7 @@ dependencies = [
 
 [[package]]
 name = "recadra-ffmpeg"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "libloading",
  "parking_lot 0.13.0",
@@ -2917,7 +2917,7 @@ dependencies = [
 
 [[package]]
 name = "recadra-hotkeys"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "crossbeam-channel",
  "proptest",
@@ -2931,7 +2931,7 @@ dependencies = [
 
 [[package]]
 name = "recadra-plugins"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "bytemuck",
  "parking_lot 0.13.0",
@@ -2949,7 +2949,7 @@ dependencies = [
 
 [[package]]
 name = "recadra-project"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "proptest",
  "recadra-core",
@@ -2965,7 +2965,7 @@ dependencies = [
 
 [[package]]
 name = "recadra-scenes"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "proptest",
  "recadra-core",
@@ -2976,7 +2976,7 @@ dependencies = [
 
 [[package]]
 name = "recadra-streaming"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "crossbeam-channel",
  "parking_lot 0.13.0",
@@ -3000,7 +3000,7 @@ dependencies = [
 
 [[package]]
 name = "recadra-video"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "recadra-core",
  "recadra-devices",

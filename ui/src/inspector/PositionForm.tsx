@@ -1,5 +1,6 @@
 import { FlipHorizontal2, FlipVertical2, Link2, Link2Off } from "lucide-react";
 import { useState } from "react";
+import type { Align } from "../bindings/Align";
 import type { BoundsMode } from "../bindings/BoundsMode";
 import type { Crop } from "../bindings/Crop";
 import type { ScaleFilter } from "../bindings/ScaleFilter";
@@ -21,13 +22,14 @@ import {
   withoutBounds,
 } from "../lib/geometry";
 import { nativeSize } from "../lib/menus";
+import { type Plain, t } from "../lib/text";
 import { app, useApp } from "../state/app";
 import { useLive } from "../state/live";
 import { useSourceState } from "../state/status";
 
 const FAR = 100_000;
 
-const MODES: Record<BoundsMode | "none", string> = {
+const MODES: Record<BoundsMode | "none", Plain> = {
   none: "None, use its own size",
   fit: "Fit inside",
   fill: "Fill and cut off",
@@ -37,7 +39,7 @@ const MODES: Record<BoundsMode | "none", string> = {
   max_only: "Only make smaller",
 };
 
-const FILTERS: Record<ScaleFilter, string> = {
+const FILTERS: Record<ScaleFilter, Plain> = {
   point: "Hard pixels",
   bilinear: "Bilinear (fast)",
   bicubic: "Bicubic (sharp)",
@@ -45,19 +47,31 @@ const FILTERS: Record<ScaleFilter, string> = {
   area: "Area (for strong reduction)",
 };
 
-const EDGES: { key: keyof Crop; label: string }[] = [
-  { key: "left", label: "Left" },
-  { key: "top", label: "Top" },
-  { key: "right", label: "Right" },
-  { key: "bottom", label: "Bottom" },
+const EDGES: { key: keyof Crop; label: Plain; name: Plain }[] = [
+  { key: "left", label: "Left", name: "Crop left" },
+  { key: "top", label: "Top", name: "Crop top" },
+  { key: "right", label: "Right", name: "Crop right" },
+  { key: "bottom", label: "Bottom", name: "Crop bottom" },
 ];
+
+const ANCHORS: Record<Align, Plain> = {
+  top_left: "top left",
+  top: "top",
+  top_right: "top right",
+  left: "left",
+  center: "center",
+  right: "right",
+  bottom_left: "bottom left",
+  bottom: "bottom",
+  bottom_right: "bottom right",
+};
 
 export function PositionForm({ item, source }: { item: SceneItem; source: Source }) {
   const canvas = useApp((a) => a.profile.profile.video.base);
   // Reads the size again when the source starts to deliver pictures.
   useSourceState(source.id);
   const [linked, setLinked] = useState(true);
-  const [t, change] = useLive<Transform>(item.transform, (transform) =>
+  const [now, change] = useLive<Transform>(item.transform, (transform) =>
     commands.edit({
       type: "set_transform",
       scene: app().scenes.collection.current_scene,
@@ -65,15 +79,15 @@ export function PositionForm({ item, source }: { item: SceneItem; source: Source
       transform,
     }),
   );
-  const native = nativeSize(source.id, t);
-  const outer = native && place(t, native).outer;
+  const native = nativeSize(source.id, now);
+  const outer = native && place(now, native).outer;
   const setSize = (next: { x: number; y: number }) => {
     if (!native) return;
-    if (t.bounds) {
-      change({ ...t, bounds: { ...t.bounds, size: next } });
+    if (now.bounds) {
+      change({ ...now, bounds: { ...now.bounds, size: next } });
     } else {
-      const visible = visibleSize(t.crop, native);
-      change({ ...t, scale: { x: next.x / visible.x, y: next.y / visible.y } });
+      const visible = visibleSize(now.crop, native);
+      change({ ...now, scale: { x: next.x / visible.x, y: next.y / visible.y } });
     }
   };
   const setSide = (axis: "x" | "y", value: number) => {
@@ -87,7 +101,7 @@ export function PositionForm({ item, source }: { item: SceneItem; source: Source
     <>
       {item.locked && (
         <div className="problem">
-          <p>The position is locked.</p>
+          <p>{t("The position is locked.")}</p>
           <Button
             onClick={() =>
               void commands.edit({
@@ -98,34 +112,34 @@ export function PositionForm({ item, source }: { item: SceneItem; source: Source
               })
             }
           >
-            Unlock
+            {t("Unlock")}
           </Button>
         </div>
       )}
       <fieldset disabled={item.locked} className="plain-fieldset">
         <div className="button-row">
-          <Button onClick={() => change(coverCanvas(t, canvas, "fit"))}>Fit</Button>
-          <Button onClick={() => change(coverCanvas(t, canvas, "fill"))}>Fill</Button>
-          <Button onClick={() => change(coverCanvas(t, canvas, "stretch"))}>Stretch</Button>
-          <Button disabled={!native} onClick={() => native && change(centerOnCanvas(t, native, canvas))}>
-            Center
+          <Button onClick={() => change(coverCanvas(now, canvas, "fit"))}>{t("Fit")}</Button>
+          <Button onClick={() => change(coverCanvas(now, canvas, "fill"))}>{t("Fill")}</Button>
+          <Button onClick={() => change(coverCanvas(now, canvas, "stretch"))}>{t("Stretch")}</Button>
+          <Button disabled={!native} onClick={() => native && change(centerOnCanvas(now, native, canvas))}>
+            {t("Center")}
           </Button>
-          <Button onClick={() => change(structuredClone(TRANSFORM_DEFAULTS))}>Reset</Button>
+          <Button onClick={() => change(structuredClone(TRANSFORM_DEFAULTS))}>{t("Reset")}</Button>
         </div>
-        <Field label="Position">
+        <Field label={t("Position")}>
           <span className="pair">
             <NumberInput
-              label="Horizontal position"
-              value={t.position.x}
-              onChange={(x) => change({ ...t, position: { ...t.position, x } })}
+              label={t("Horizontal position")}
+              value={now.position.x}
+              onChange={(x) => change({ ...now, position: { ...now.position, x } })}
               min={-FAR}
               max={FAR}
               digits={1}
             />
             <NumberInput
-              label="Vertical position"
-              value={t.position.y}
-              onChange={(y) => change({ ...t, position: { ...t.position, y } })}
+              label={t("Vertical position")}
+              value={now.position.y}
+              onChange={(y) => change({ ...now, position: { ...now.position, y } })}
               min={-FAR}
               max={FAR}
               digits={1}
@@ -133,10 +147,10 @@ export function PositionForm({ item, source }: { item: SceneItem; source: Source
             />
           </span>
         </Field>
-        <Field label="Size" hint={native ? undefined : "Known when the source shows a picture."}>
+        <Field label={t("Size")} hint={native ? undefined : t("Known when the source shows a picture.")}>
           <span className="pair">
             <NumberInput
-              label="Width"
+              label={t("Width")}
               value={outer?.x ?? 0}
               onChange={(value) => setSide("x", value)}
               min={1}
@@ -146,13 +160,13 @@ export function PositionForm({ item, source }: { item: SceneItem; source: Source
             />
             <IconButton
               icon={linked ? Link2 : Link2Off}
-              label={linked ? "Width and height change together" : "Width and height are independent"}
+              label={linked ? t("Width and height change together") : t("Width and height are independent")}
               size={14}
               aria-pressed={linked}
               onClick={() => setLinked(!linked)}
             />
             <NumberInput
-              label="Height"
+              label={t("Height")}
               value={outer?.y ?? 0}
               onChange={(value) => setSide("y", value)}
               min={1}
@@ -162,12 +176,12 @@ export function PositionForm({ item, source }: { item: SceneItem; source: Source
             />
           </span>
         </Field>
-        <Field label="Rotation">
+        <Field label={t("Rotation")}>
           <span className="pair">
             <NumberInput
-              label="Rotation"
-              value={t.rotation}
-              onChange={(rotation) => change({ ...t, rotation })}
+              label={t("Rotation")}
+              value={now.rotation}
+              onChange={(rotation) => change({ ...now, rotation })}
               min={-360}
               max={360}
               digits={1}
@@ -175,46 +189,46 @@ export function PositionForm({ item, source }: { item: SceneItem; source: Source
             />
             <IconButton
               icon={FlipHorizontal2}
-              label="Flip horizontally"
-              aria-pressed={t.flip_horizontal}
-              className={cx(t.flip_horizontal && "is-on")}
-              onClick={() => change({ ...t, flip_horizontal: !t.flip_horizontal })}
+              label={t("Flip horizontally")}
+              aria-pressed={now.flip_horizontal}
+              className={cx(now.flip_horizontal && "is-on")}
+              onClick={() => change({ ...now, flip_horizontal: !now.flip_horizontal })}
             />
             <IconButton
               icon={FlipVertical2}
-              label="Flip vertically"
-              aria-pressed={t.flip_vertical}
-              className={cx(t.flip_vertical && "is-on")}
-              onClick={() => change({ ...t, flip_vertical: !t.flip_vertical })}
+              label={t("Flip vertically")}
+              aria-pressed={now.flip_vertical}
+              className={cx(now.flip_vertical && "is-on")}
+              onClick={() => change({ ...now, flip_vertical: !now.flip_vertical })}
             />
           </span>
         </Field>
-        <Field label="Anchor" hint="The point that the position refers to.">
-          <span className="anchor" role="radiogroup" aria-label="Anchor">
+        <Field label={t("Anchor")} hint={t("The point that the position refers to.")}>
+          <span className="anchor" role="radiogroup" aria-label={t("Anchor")}>
             {ALIGNMENTS.map((align) => (
               <button
                 key={align}
                 type="button"
                 role="radio"
-                aria-checked={t.align === align}
-                aria-label={align.replace("_", " ")}
-                onClick={() => change(native ? withAnchor(t, native, align) : { ...t, align })}
+                aria-checked={now.align === align}
+                aria-label={t(ANCHORS[align])}
+                onClick={() => change(native ? withAnchor(now, native, align) : { ...now, align })}
               />
             ))}
           </span>
         </Field>
         <Field
-          label="Crop"
-          hint="Pixels to remove from each edge. In the preview, hold Alt and pull a handle."
+          label={t("Crop")}
+          hint={t("Pixels to remove from each edge. In the preview, hold Alt and pull a handle.")}
         >
           <span className="crop">
-            {EDGES.map(({ key, label }) => (
+            {EDGES.map(({ key, label, name }) => (
               <span key={key}>
-                <span aria-hidden>{label}</span>
+                <span aria-hidden>{t(label)}</span>
                 <NumberInput
-                  label={`Crop ${label.toLowerCase()}`}
-                  value={t.crop[key]}
-                  onChange={(value) => change({ ...t, crop: { ...t.crop, [key]: value } })}
+                  label={t(name)}
+                  value={now.crop[key]}
+                  onChange={(value) => change({ ...now, crop: { ...now.crop, [key]: value } })}
                   min={0}
                   max={16_384}
                 />
@@ -222,34 +236,34 @@ export function PositionForm({ item, source }: { item: SceneItem; source: Source
             ))}
           </span>
         </Field>
-        <Field label="Box" hint="Keeps its place on the canvas when the source changes its size.">
+        <Field label={t("Box")} hint={t("Keeps its place on the canvas when the source changes its size.")}>
           <Select
-            value={t.bounds?.mode ?? "none"}
+            value={now.bounds?.mode ?? "none"}
             options={(Object.keys(MODES) as (BoundsMode | "none")[]).map((value) => ({
               value,
-              label: MODES[value],
+              label: t(MODES[value]),
             }))}
             onChange={(mode) => {
-              if (mode === "none") change(native ? withoutBounds(t, native) : { ...t, bounds: null });
+              if (mode === "none") change(native ? withoutBounds(now, native) : { ...now, bounds: null });
               else {
-                const box = t.bounds?.size ?? outer ?? { x: canvas.width, y: canvas.height };
+                const box = now.bounds?.size ?? outer ?? { x: canvas.width, y: canvas.height };
                 change({
-                  ...t,
+                  ...now,
                   scale: { x: 1, y: 1 },
-                  bounds: { mode, size: box, align: t.bounds?.align ?? "center" },
+                  bounds: { mode, size: box, align: now.bounds?.align ?? "center" },
                 });
               }
             }}
           />
         </Field>
-        <Field label="Scaling">
+        <Field label={t("Scaling")}>
           <Select
-            value={t.filter}
+            value={now.filter}
             options={(Object.keys(FILTERS) as ScaleFilter[]).map((value) => ({
               value,
-              label: FILTERS[value],
+              label: t(FILTERS[value]),
             }))}
-            onChange={(filter) => change({ ...t, filter })}
+            onChange={(filter) => change({ ...now, filter })}
           />
         </Field>
       </fieldset>

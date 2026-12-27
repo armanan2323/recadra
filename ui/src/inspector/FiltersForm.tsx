@@ -11,6 +11,7 @@ import { ColorInput, Field, SliderField } from "../components/fields";
 import { cx } from "../lib/cx";
 import { BUILT_IN, FILTERS, defaultFilter, pluginFilter, usablePlugins } from "../lib/filters";
 import { hasAudio, hasVideo } from "../lib/sources";
+import { said, t } from "../lib/text";
 import { edit } from "../state/actions";
 import { app, useApp } from "../state/app";
 import { useLive } from "../state/live";
@@ -25,12 +26,16 @@ function PluginSettings({
 }) {
   const plugin = useApp((a) => a.plugins.find((p) => p.id === settings.plugin_id));
   if (!plugin?.manifest) {
-    return <p className="form-note">The plugin {settings.plugin_id} is not installed.</p>;
+    return (
+      <p className="form-note">
+        {t("The plugin {id} is not installed.", { id: settings.plugin_id })}
+      </p>
+    );
   }
   if (!plugin.enabled) {
     return (
       <p className="form-note">
-        {plugin.manifest.name} is switched off. Turn it on in Settings &gt; Plugins.
+        {t("{name} is switched off. Turn it on in Settings > Plugins.", { name: plugin.manifest.name })}
       </p>
     );
   }
@@ -76,9 +81,9 @@ function FilterSettings({ source, filter }: { source: Source; filter: Filter }) 
   return (
     <>
       {kind.type === "chroma_key" && (
-        <Field label="Color to remove">
+        <Field label={t("Color to remove")}>
           <ColorInput
-            label="Color to remove"
+            label={t("Color to remove")}
             value={kind.settings.color}
             onChange={(color) =>
               change({ type: "chroma_key", settings: { ...kind.settings, color } })
@@ -89,7 +94,7 @@ function FilterSettings({ source, filter }: { source: Source; filter: Filter }) 
       {FILTERS[kind.type].params.map((p) => (
         <SliderField
           key={p.key}
-          label={p.label}
+          label={t(p.label)}
           unit={p.unit}
           factor={p.factor}
           value={values[p.key] ?? 0}
@@ -112,7 +117,7 @@ function addMenu(source: Source): MenuEntry[] {
   );
   const plugins = hasAudio(source) ? usablePlugins(app().plugins) : [];
   return [
-    ...fits.map((type) => ({ label: FILTERS[type].label, run: add(defaultFilter(type)) })),
+    ...fits.map((type) => ({ label: t(FILTERS[type].label), run: add(defaultFilter(type)) })),
     ...(plugins.length > 0 ? (["line"] as const) : []),
     ...plugins.map((p) => ({ label: p.manifest?.name ?? p.id, run: add(pluginFilter(p)) })),
   ];
@@ -126,24 +131,26 @@ export function FiltersForm({ source }: { source: Source }) {
   );
   const { filters } = source;
   const label = (filter: Filter) =>
-    filter.type === "plugin" ? "An audio filter from a plugin." : FILTERS[filter.type].description;
+    t(filter.type === "plugin" ? "An audio filter from a plugin." : FILTERS[filter.type].description);
   return (
     <>
       <div className="button-row">
-        <MenuButton icon={Plus} menuLabel="Add filter" entries={() => addMenu(source)}>
-          Add filter
+        <MenuButton icon={Plus} menuLabel={t("Add filter")} entries={() => addMenu(source)}>
+          {t("Add filter")}
         </MenuButton>
       </div>
       {filters.length === 0 && (
         <p className="form-note">
-          Filters change the {hasAudio(source) && !hasVideo(source) ? "sound" : "picture"} of this
-          source everywhere it is used. They work from top to bottom.
+          {hasAudio(source) && !hasVideo(source)
+            ? t("Filters change the sound of this source everywhere it is used. They work from top to bottom.")
+            : t("Filters change the picture of this source everywhere it is used. They work from top to bottom.")}
         </p>
       )}
       <ul className="filters">
         {filters.map((filter, index) => {
           const open = !closed.includes(filter.id);
-          const problem = problems?.find(([id]) => id === filter.id)?.[1];
+          const reason = problems?.find(([id]) => id === filter.id)?.[1];
+          const problem = reason && said(reason);
           const move = (to: "up" | "down") =>
             void edit({ type: "move_filter", source: source.id, filter: filter.id, to });
           return (
@@ -152,7 +159,7 @@ export function FiltersForm({ source }: { source: Source }) {
                 <input
                   type="checkbox"
                   role="switch"
-                  aria-label={`Use ${filter.name}`}
+                  aria-label={t("Use {name}", { name: filter.name })}
                   checked={filter.enabled}
                   onChange={(e) =>
                     void edit({
@@ -166,7 +173,7 @@ export function FiltersForm({ source }: { source: Source }) {
                 {renaming === filter.id ? (
                   <NameInput
                     value={filter.name}
-                    label="Name of the filter"
+                    label={t("Name of the filter")}
                     onDone={(name) => {
                       setRenaming(null);
                       if (name)
@@ -193,22 +200,22 @@ export function FiltersForm({ source }: { source: Source }) {
                 )}
                 <MenuIconButton
                   icon={Ellipsis}
-                  label={`More for ${filter.name}`}
+                  label={t("More for {name}", { name: filter.name })}
                   menuLabel={filter.name}
                   align="end"
                   entries={() => [
-                    { label: "Move up", disabled: index === 0, run: () => move("up") },
+                    { label: t("Move up"), disabled: index === 0, run: () => move("up") },
                     {
-                      label: "Move down",
+                      label: t("Move down"),
                       disabled: index === filters.length - 1,
                       run: () => move("down"),
                     },
-                    { label: "Rename", run: () => setRenaming(filter.id) },
+                    { label: t("Rename"), run: () => setRenaming(filter.id) },
                     ...(filter.type === "plugin"
                       ? []
                       : [
                           {
-                            label: "Reset",
+                            label: t("Reset"),
                             run: () =>
                               void edit({
                                 type: "update_filter",
@@ -220,7 +227,7 @@ export function FiltersForm({ source }: { source: Source }) {
                         ]),
                     "line",
                     {
-                      label: "Remove",
+                      label: t("Remove"),
                       danger: true,
                       run: () =>
                         void edit({ type: "remove_filter", source: source.id, filter: filter.id }),

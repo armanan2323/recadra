@@ -8,8 +8,8 @@ mod window;
 use std::process::ExitCode;
 use std::sync::Arc;
 
-use recadra_app::{Options, Studio, show_error};
-use recadra_core::{Context, Error, Result};
+use recadra_app::{Options, Studio, show_error, windows_language};
+use recadra_core::{Context, Error, Result, set_language};
 use recadra_encoding::detect::{PROBE_SWITCH, handle_probe_switch, probe_isolated};
 use recadra_ffmpeg::SearchPaths;
 use recadra_project::AppPaths;
@@ -69,6 +69,8 @@ pub fn run() -> ExitCode {
 }
 
 fn start() -> Result<()> {
+    let system_language = windows_language();
+    set_language(system_language);
     let paths = AppPaths::detect()?;
     let Some(instance) = instance::claim(&paths.config)? else {
         return Ok(());
@@ -87,6 +89,7 @@ fn start() -> Result<()> {
         host: window.clone(),
         secrets: Box::new(CredentialManager),
         probe: Arc::new(move |info| probe_isolated(&program, info)),
+        system_language,
         software: false,
     })?;
 

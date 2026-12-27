@@ -572,11 +572,12 @@ impl Worker {
     fn give_up(&self, error: &mut Error) {
         let attempts = self.backoff.attempt();
         if attempts > 0 {
-            let s = if attempts == 1 { "" } else { "s" };
-            error.message = format!(
-                "Reconnecting failed after {attempts} attempt{s}. {}",
-                error.message
-            );
+            let what = if attempts == 1 {
+                "Reconnecting failed after one attempt.".to_owned()
+            } else {
+                format!("Reconnecting failed after {attempts} attempts.")
+            };
+            error.message = format!("{what} {}", error.message);
         }
         tracing::warn!(server = %self.target.address, "no further attempts to reconnect");
         let mut s = self.link.state.lock();

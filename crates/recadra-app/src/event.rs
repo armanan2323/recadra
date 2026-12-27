@@ -1,6 +1,6 @@
 //! What the user interface learns from the application.
 
-use recadra_core::RecordingId;
+use recadra_core::{Language, RecordingId};
 use recadra_diagnostics::SystemLoad;
 use recadra_encoding::{EncoderReport, JobState};
 use recadra_engine::{EngineStatus, RecorderStatus, ReplayStatus};
@@ -17,6 +17,8 @@ use ts_rs::TS;
 #[ts(export)]
 pub struct AppInfo {
     pub version: String,
+    /// The language of Windows, as far as the program speaks it.
+    pub system_language: Language,
     /// All data is kept next to the program.
     pub portable: bool,
     pub ffmpeg: Option<FfmpegInfo>,

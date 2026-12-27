@@ -3,7 +3,9 @@
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use recadra_core::{CollectionId, Error, ErrorKind, ProfileId, Result};
+use recadra_core::{
+    CollectionId, Error, ErrorKind, Language, ProfileId, Result, said, set_language,
+};
 use recadra_project::store::free_name;
 use recadra_project::{AppPaths, NamedEntry, Profile, ProjectStore, StreamServer};
 use recadra_scenes::SceneCollection;
@@ -67,6 +69,22 @@ pub(crate) fn saved_keys(
         .collect()
 }
 
+/// Everything that has got a name at the first start, with that name in the current language.
+fn first_names<'a>(
+    profile: &'a mut Profile,
+    collection: &'a mut SceneCollection,
+) -> Vec<(&'a mut String, String)> {
+    let mut names = vec![
+        (&mut profile.name, said("Default")),
+        (&mut collection.name, said("Scenes")),
+    ];
+    let scene = collection.scenes.first_mut();
+    names.extend(scene.map(|scene| (&mut scene.name, said("Scene"))));
+    let tracks = profile.audio.track_names.iter_mut().zip(1..);
+    names.extend(tracks.map(|(name, n)| (name, said(&format!("Track {n}")))));
+    names
+}
+
 /// Trims a name and checks that no other entry uses it.
 fn check_name(name: &str, entries: &[NamedEntry], own_id: Option<&str>) -> Result<String> {
     let name = name.trim();
@@ -101,6 +119,34 @@ impl Studio {
         notes
             .into_iter()
             .for_each(|note| self.events.tell(NoticeLevel::Warning, note));
+    }
+
+    /// Changes the language during the setup. The first names were given before anybody could
+    /// choose it, so they follow, unless somebody has changed them.
+    pub(crate) fn set_first_language(&self, state: &mut State, language: Language) {
+        let mut collection = (*state.collection).clone();
+        let unchanged: Vec<bool> = first_names(&mut state.profile, &mut collection)
+            .into_iter()
+            .map(|(name, first)| *name == first)
+            .collect();
+        set_language(language);
+        let names = first_names(&mut state.profile, &mut collection);
+        for ((name, first), unchanged) in names.into_iter().zip(unchanged) {
+            if unchanged {
+                *name = first;
+            }
+        }
+        state.touch(|u| u.profile = true);
+        self.events.send(Change::Profile(state.profile_state()));
+        self.replace_collection(state, collection);
+    }
+
+    /// The lists of names are read from the files.
+    pub(crate) fn update_lists(&self) {
+        self.save();
+        self.events.send(Change::Profiles(self.store.profiles()));
+        self.events
+            .send(Change::Collections(self.store.collections()));
     }
 
     fn exported(&self, path: std::path::PathBuf) {

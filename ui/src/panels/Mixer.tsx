@@ -11,6 +11,7 @@ import { cx } from "../lib/cx";
 import { faderPosition, faderVolume, MAX_DB, SILENT_DB } from "../lib/fader";
 import { decibels } from "../lib/format";
 import { globalAudioMenu, heardSources, itemMenu } from "../lib/menus";
+import { t } from "../lib/text";
 import { updateSettings } from "../state/actions";
 import { app, useApp } from "../state/app";
 import { useLive } from "../state/live";
@@ -30,10 +31,10 @@ function itemOf(source: Source) {
 export async function requireMonitorDevice(): Promise<boolean> {
   if (app().settings.monitor_device_id !== null) return true;
   const yes = await confirm({
-    title: "Turn on monitoring?",
+    title: t("Turn on monitoring?"),
     message:
-      "You will hear this source through the default playback device of Windows. Use headphones, or a microphone picks up the sound again. You can choose another device in Settings > Audio.",
-    action: "Turn on monitoring",
+      t("You will hear this source through the default playback device of Windows. Use headphones, or a microphone picks up the sound again. You can choose another device in Settings > Audio."),
+    action: t("Turn on monitoring"),
   });
   return yes && (await updateSettings({ monitor_device_id: "", monitor_device_name: "" }));
 }
@@ -57,10 +58,10 @@ function Strip({ source }: { source: Source }) {
   };
   const monitored = audio.monitor !== "off";
   const monitorTip = blocked
-    ? "Not monitored, because this source records the same device"
+    ? t("Not monitored, because this source records the same device")
     : monitored
-      ? "Stop monitoring"
-      : "Monitor this source";
+      ? t("Stop monitoring")
+      : t("Monitor this source");
   return (
     <div
       role="group"
@@ -83,7 +84,7 @@ function Strip({ source }: { source: Source }) {
         <input
           type="range"
           className="fader"
-          aria-label={`Volume of ${source.name}`}
+          aria-label={t("Volume of {name}", { name: source.name })}
           aria-valuetext={decibels(audio.volume_db)}
           min={0}
           max={1000}
@@ -101,11 +102,11 @@ function Strip({ source }: { source: Source }) {
           }}
           onDoubleClick={() => setAudio({ ...audio, volume_db: 0 })}
         />
-        <Meter label={`Level of ${source.name}`} pick={pick} scale />
+        <Meter label={t("Level of {name}", { name: source.name })} pick={pick} scale />
       </div>
       <NumberInput
         className="strip-volume"
-        label={`Volume of ${source.name} in decibels`}
+        label={t("Volume of {name} in decibels", { name: source.name })}
         value={audio.volume_db}
         onChange={(volume_db) => setAudio({ ...audio, volume_db })}
         min={SILENT_DB}
@@ -117,7 +118,7 @@ function Strip({ source }: { source: Source }) {
       <div className="strip-buttons">
         <IconButton
           icon={audio.muted ? VolumeX : Volume2}
-          label={audio.muted ? "Unmute" : "Mute"}
+          label={audio.muted ? t("Unmute") : t("Mute")}
           className={cx(audio.muted && "is-muted")}
           onClick={() => setAudio({ ...audio, muted: !audio.muted })}
         />
@@ -135,7 +136,7 @@ function Strip({ source }: { source: Source }) {
         />
         <MenuIconButton
           icon={Ellipsis}
-          label="More"
+          label={t("More")}
           menuLabel={source.name}
           align="end"
           entries={entries}
@@ -149,15 +150,15 @@ export function Mixer() {
   useApp((a) => a.scenes);
   const sources = heardSources();
   return (
-    <section className="panel mixer" aria-label="Audio mixer">
+    <section className="panel mixer" aria-label={t("Audio mixer")}>
       <header className="panel-head">
-        <h2>Audio mixer</h2>
-        <IconButton icon={Plus} label="Add sound" onClick={() => openDialog({ type: "add_source" })} />
+        <h2>{t("Audio mixer")}</h2>
+        <IconButton icon={Plus} label={t("Add sound")} onClick={() => openDialog({ type: "add_source" })} />
       </header>
       {sources.length === 0 ? (
         <div className="empty">
-          <p>No sound yet. Add desktop audio or a microphone to record and hear it.</p>
-          <Button onClick={() => openDialog({ type: "add_source" })}>Add sound</Button>
+          <p>{t("No sound yet. Add desktop audio or a microphone to record and hear it.")}</p>
+          <Button onClick={() => openDialog({ type: "add_source" })}>{t("Add sound")}</Button>
         </div>
       ) : (
         <div className="strips">

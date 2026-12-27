@@ -2,10 +2,13 @@ import { useState } from "react";
 import * as commands from "../bindings/commands";
 import { Button } from "../components/Button";
 import { Dialog } from "../components/Dialog";
+import { LanguageSelect } from "../components/LanguageSelect";
 import { Field, Select, Toggle } from "../components/fields";
-import { PathPicker } from "../inspector/pickers";
+import { PathPicker, displayLabel } from "../inspector/pickers";
 import { defaultKind } from "../lib/sources";
-import { app } from "../state/app";
+import { said, t } from "../lib/text";
+import { updateSettings } from "../state/actions";
+import { app, useApp } from "../state/app";
 import { useLoaded } from "../state/loaded";
 import { errorText } from "../state/notices";
 import { select } from "../state/view";
@@ -16,6 +19,7 @@ const inputs = () => commands.audioDevices("input");
 export function WelcomeDialog({ onClose }: { onClose: () => void }) {
   /** As it was opened. The setting changes a moment before the window closes. */
   const [first] = useState(() => !app().settings.setup_finished);
+  const language = useApp((a) => a.settings.language);
   const displays = useLoaded(commands.displays);
   const microphones = useLoaded(inputs);
   const primary = displays.value?.find((d) => d.primary) ?? displays.value?.[0];
@@ -52,12 +56,12 @@ export function WelcomeDialog({ onClose }: { onClose: () => void }) {
           kind.settings.display_id = screen.id;
           kind.settings.display_name = screen.name;
         }
-        await commands.edit({ type: "add_source", scene, name: "Display", kind });
+        await commands.edit({ type: "add_source", scene, name: t("Display"), kind });
       }
       if (desktopAudio) {
         await commands.edit({
           type: "add_global_audio",
-          name: "Desktop audio",
+          name: t("Desktop audio|name"),
           kind: defaultKind("audio_output"),
         });
       }
@@ -65,7 +69,7 @@ export function WelcomeDialog({ onClose }: { onClose: () => void }) {
       if (input) {
         await commands.edit({
           type: "add_global_audio",
-          name: "Microphone",
+          name: t("Microphone"),
           kind: { type: "audio_input", settings: { device_id: input.id, device_name: input.name } },
         });
       }
@@ -85,7 +89,7 @@ export function WelcomeDialog({ onClose }: { onClose: () => void }) {
   };
   return (
     <Dialog
-      title={first ? "Welcome to Recadra" : "Setup assistant"}
+      title={first ? t("Welcome to Recadra") : t("Setup assistant")}
       className="dialog-welcome"
       onClose={() => void done().catch(onClose)}
       footer={
@@ -94,57 +98,64 @@ export function WelcomeDialog({ onClose }: { onClose: () => void }) {
             {error}
           </p>
           <Button disabled={busy} onClick={() => void done().catch(onClose)}>
-            {first ? "Start with an empty scene" : "Cancel"}
+            {first ? t("Start with an empty scene") : t("Cancel")}
           </Button>
           <Button kind="primary" disabled={busy || displays.loading} onClick={() => void setUp()}>
-            {first ? "Set up" : "Add to this scene"}
+            {first ? t("Set up") : t("Add to this scene")}
           </Button>
         </>
       }
     >
+      <div className="form">
+        <Field label={t("Language (Язык)")}>
+          <LanguageSelect
+            value={language}
+            onChange={(chosen) => void updateSettings({ language: chosen })}
+          />
+        </Field>
+      </div>
       <p>
-        Choose what your first scene contains. You can change all of it later. Nothing is recorded
-        before you press Record, and nothing is sent before you go live.
+        {t("Choose what your first scene contains. You can change all of it later. Nothing is recorded before you press Record, and nothing is sent before you go live.")}
       </p>
       <div className="form">
-        <Field label="Display" error={displays.error}>
+        <Field label={t("Display")} error={displays.error}>
           <Select
             value={chosenDisplay}
             options={[
               ...(displays.value ?? []).map((d) => ({
                 value: d.id,
-                label: `${d.name} (${d.width} × ${d.height}${d.primary ? ", primary" : ""})`,
+                label: displayLabel(d),
               })),
-              { value: "", label: "Do not capture a display" },
+              { value: "", label: t("Do not capture a display") },
             ]}
             onChange={setDisplay}
           />
         </Field>
         <Toggle
-          label="Capture desktop audio"
-          hint="Everything that you hear through the default playback device."
+          label={t("Capture desktop audio")}
+          hint={t("Everything that you hear through the default playback device.")}
           checked={desktopAudio}
           onChange={setDesktopAudio}
         />
         <Field
-          label="Microphone"
+          label={t("Microphone")}
           error={microphones.error}
-          hint={microphone ? "It is switched on as soon as you finish the setup." : undefined}
+          hint={microphone ? t("It is switched on as soon as you finish the setup.") : undefined}
         >
           <Select
             value={microphone}
             options={[
-              { value: "", label: "No microphone" },
-              ...(microphones.value ?? []).map((d) => ({ value: d.id, label: d.name })),
+              { value: "", label: t("No microphone") },
+              ...(microphones.value ?? []).map((d) => ({ value: d.id, label: said(d.name) })),
             ]}
             onChange={setMicrophone}
           />
         </Field>
         <PathPicker
-          label="Recordings folder"
+          label={t("Recordings folder")}
           choice="folder"
           value={folder}
-          empty="Videos folder of Windows"
+          empty={t("Videos folder of Windows")}
           onChange={setFolder}
         />
       </div>

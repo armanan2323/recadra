@@ -1,17 +1,19 @@
 /** Starts the real program with data of its own and drives its user interface. */
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { type AddressInfo, createServer } from "node:net";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { setTimeout as sleep } from "node:timers/promises";
 import { type Browser, type Locator, type Page, chromium } from "playwright-core";
 import type { AppStatus } from "../../../ui/src/bindings/AppStatus.ts";
+import type { Language } from "../../../ui/src/bindings/Language.ts";
 import type { RecordingEntry } from "../../../ui/src/bindings/RecordingEntry.ts";
 import type { Scene } from "../../../ui/src/bindings/Scene.ts";
 import type { Snapshot } from "../../../ui/src/bindings/Snapshot.ts";
 import type { Source } from "../../../ui/src/bindings/Source.ts";
+import { RUSSIAN } from "../../../ui/src/texts/russian.ts";
 
 export { sleep };
 
@@ -59,6 +61,8 @@ export interface Options {
   keep?: boolean;
   /** Answers the questions of the first start with an empty scene. */
   welcome?: boolean;
+  /** English on every computer, unless a test is about the other one. */
+  language?: Language;
 }
 
 /** A started program on the desktop for tests. */
@@ -78,11 +82,20 @@ export class App {
   readonly errors: string[] = [];
   /** Does something with the window that only Windows can do. */
   readonly desktop: Running["ask"];
+  /** Of the texts that the functions here look for. */
+  language: Language;
   private readonly port: number;
   private readonly exit: Promise<number>;
 
-  private constructor(page: Page, data: string, port: number, { id, exit, ask }: Running) {
+  private constructor(
+    page: Page,
+    data: string,
+    port: number,
+    { id, exit, ask }: Running,
+    language: Language,
+  ) {
     this.page = page;
+    this.language = language;
     this.data = data;
     this.port = port;
     this.process = id;
@@ -129,20 +142,32 @@ export class App {
     return page;
   }
 
-  static async start(name: string, { keep = false, welcome = true }: Options = {}): Promise<App> {
+  static async start(
+    name: string,
+    { keep = false, welcome = true, language = "en" }: Options = {},
+  ): Promise<App> {
     assert.ok(existsSync(PROGRAM), `${PROGRAM} is missing. scripts/check.ps1 builds it.`);
     const data = join(OUTPUT, name, "data");
     if (!keep) folder(name);
-    mkdirSync(data, { recursive: true });
+    const settings = join(data, "config", "settings.json");
+    if (!existsSync(settings)) {
+      mkdirSync(join(data, "config"), { recursive: true });
+      const document = { format: "recadra/settings", version: 1, data: { language } };
+      writeFileSync(settings, JSON.stringify(document));
+    }
     const port = await freePort();
     const running = await App.launch(data, port);
-    const app = new App(await App.connect(port), data, port, running);
+    const app = new App(await App.connect(port), data, port, running, language);
     if (welcome && !(await app.snapshot()).settings.setup_finished) {
-      await app.button("Start with an empty scene").click();
-      await app.dialog("Welcome to Recadra").waitFor({ state: "detached" });
+      await app.button(app.say("Start with an empty scene")).click();
+      await app.page.getByRole("dialog").waitFor({ state: "detached" });
     }
     return app;
   }
+
+  /** A text of the program in the language that it has now. */
+  say = (english: keyof typeof RUSSIAN): string =>
+    this.language === "ru" ? RUSSIAN[english] : english.replace(/\|.*$/, "");
 
   /** Continues with the page that has replaced a crashed one. */
   async reconnect(): Promise<void> {
@@ -272,7 +297,7 @@ export class App {
     const box = this.page.locator(".notice").filter({ hasText: text }).last();
     await box.waitFor({ timeout });
     const message = await box.locator("p").first().innerText();
-    await box.getByRole("button", { name: "Dismiss" }).click();
+    await box.getByRole("button", { name: this.say("Dismiss") }).click();
     return message;
   }
 

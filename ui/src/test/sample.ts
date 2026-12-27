@@ -33,6 +33,7 @@ export function sampleSnapshot(): Snapshot {
     app: {
       version: "0.1.0",
       portable: false,
+      system_language: "en",
       ffmpeg: {
         version: "9.1",
         license: "LGPL version 3 or later",
@@ -46,6 +47,7 @@ export function sampleSnapshot(): Snapshot {
       active_profile: "p1",
       active_collection: "c1",
       theme: "dark",
+      language: null,
       confirm_streaming: true,
       confirm_stop_recording: false,
       hide_from_capture: true,

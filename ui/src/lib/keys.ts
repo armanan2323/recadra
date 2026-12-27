@@ -1,3 +1,5 @@
+import { type Plain, t } from "./text";
+
 /** Names of keys as in `crates/recadra-hotkeys/src/combo.rs`, by virtual key code. */
 const NAMED: Partial<Record<number, string>> = {
   0x08: "Backspace",
@@ -88,18 +90,29 @@ const SHOWN: Partial<Record<string, string>> = {
   NumSubtract: "Num -",
   NumDecimal: "Num .",
   NumDivide: "Num /",
+};
+
+/** Keys that have another name in another language. */
+const WORDS: Partial<Record<string, Plain>> = {
+  Space: "Space",
+  Left: "Left|key",
+  Up: "Up|key",
+  Right: "Right|key",
+  Down: "Down|key",
   MediaNext: "Next track",
   MediaPrevious: "Previous track",
   MediaStop: "Stop media",
   MediaPlayPause: "Play/pause media",
 };
 
+function shownKey(name: string): string {
+  const word = WORDS[name];
+  return word ? t(word) : (SHOWN[name] ?? name.replace(/^Num(\d)$/, "Num $1"));
+}
+
 /** The way a combination is written for people. */
 export const shownCombo = (combo: string): string =>
-  combo
-    .split("+")
-    .map((part) => SHOWN[part] ?? part.replace(/^Num(\d)$/, "Num $1"))
-    .join("+");
+  combo.split("+").map(shownKey).join("+");
 
 /** Whether a key press belongs to a text field and must not start anything else. */
 export function isTyping(target: EventTarget | null): boolean {

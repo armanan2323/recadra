@@ -110,7 +110,7 @@ describe("SliderField", () => {
     );
     expect(screen.getByRole<HTMLInputElement>("textbox").value).toBe("25");
     const slider = screen.getByRole("slider");
-    expect(slider.getAttribute("aria-valuetext")).toBe("25 %");
+    expect(slider.getAttribute("aria-valuetext")).toBe("25\u00a0%");
     fireEvent.change(slider, { target: { value: "0.5" } });
     expect(onChange).toHaveBeenCalledWith(0.5);
   });

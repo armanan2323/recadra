@@ -192,7 +192,8 @@ fn encrypted_streams_need_a_valid_certificate() {
         "{}",
         error.log_line()
     );
-    assert!(!error.log_line().contains("0815"));
+    // Only the digits could also be a part of the port.
+    assert!(!error.log_line().contains("_0815"));
     {
         let connections = server.connections.lock();
         assert!(connections[0].app.is_empty() && connections[0].key.is_empty());

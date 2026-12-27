@@ -29,6 +29,6 @@ pub use event::{
 };
 pub use projects::delete_stream_keys;
 pub use report::FileChoice;
-pub use shell::{on_session_end, show_error};
+pub use shell::{on_session_end, show_error, windows_language};
 pub use signal::Signal;
 pub use studio::{Activity, FileFilter, Host, Options, Probe, Studio};

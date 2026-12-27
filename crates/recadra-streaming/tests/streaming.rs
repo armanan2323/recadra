@@ -104,6 +104,13 @@ fn request(server: &str, reconnect: ReconnectSettings) -> StreamRequest {
 
 const SECOND_KEY: &str = "second_4712";
 
+/// Whether a text contains one of the keys. Only their digits would also be in ports and times.
+fn reveals(text: &str) -> bool {
+    // The end of the first one is written in another way in an address.
+    let first = KEY.split('?').next().unwrap();
+    text.contains(first) || text.contains(SECOND_KEY)
+}
+
 /// The same stream for two servers.
 fn request_both(servers: [&str; 2], reconnect: ReconnectSettings) -> StreamRequest {
     let mut request = request(servers[0], reconnect);
@@ -151,7 +158,7 @@ fn all_ended(events: &Receiver<StreamEvent>) -> (Vec<ServerStatus>, Option<recad
             .expect("the stream does not end")
         {
             StreamEvent::Started { servers } => {
-                assert!(servers.iter().all(|s| !s.contains("471")), "{servers:?}");
+                assert!(!servers.iter().any(|s| reveals(s)), "{servers:?}");
             }
             StreamEvent::ServerLost { server, .. } => panic!("{server} was given up"),
             StreamEvent::Ended { servers, error, .. } => return (servers, error),
@@ -196,7 +203,7 @@ fn stream_a_clip() -> (Found, u64) {
     let status = streamer.status();
     assert_eq!(status.phase, StreamPhase::Live);
     let stream = status.stream.unwrap();
-    assert!(!format!("{stream:?}").contains("4711"));
+    assert!(!reveals(&format!("{stream:?}")), "{stream:?}");
     let [server_status] = &stream.servers[..] else {
         panic!("{stream:?}");
     };
@@ -339,7 +346,7 @@ fn it_gives_up_after_the_last_attempt() {
     let error = error.expect("the stream must fail");
     let start = "Reconnecting failed after 2 attempts. ";
     assert!(error.message.starts_with(start), "{}", error.message);
-    assert!(!error.log_line().contains("4711"));
+    assert!(!reveals(&error.log_line()), "{}", error.log_line());
     assert_eq!(network.interruptions, 1);
     assert!(streamer.is_idle() && !engine.is_busy());
 
@@ -436,7 +443,7 @@ fn stream_to_both() -> (Found, u64) {
     streamer.start(&request_both(urls, quick(3))).unwrap();
     servers.iter().for_each(|s| s.wait_for_pictures(0, 90));
     let stream = streamer.status().stream.unwrap();
-    assert!(!format!("{stream:?}").contains("471"), "{stream:?}");
+    assert!(!reveals(&format!("{stream:?}")), "{stream:?}");
     assert_eq!([0, 1].map(|n| &stream.servers[n].address[..]), urls);
     streamer.stop().unwrap();
     let (ended, error) = all_ended(&events);
@@ -561,7 +568,7 @@ fn a_stream_starts_on_both_servers_or_on_none() {
         let text = &error.message;
         assert!(text.contains("Unknown stream key"), "{text}");
         assert!(text.contains(&bad.url()), "{text}");
-        assert!(!error.log_line().contains("471"), "{}", error.log_line());
+        assert!(!reveals(&error.log_line()), "{}", error.log_line());
         // Nobody waits for the other one, and it gets no picture.
         assert!(time.elapsed() < Duration::from_secs(5));
         assert_eq!(good.pictures(0), 0);

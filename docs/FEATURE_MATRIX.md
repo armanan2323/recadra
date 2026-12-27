@@ -1,6 +1,6 @@
 # Feature matrix
 
-Version 0.4.0, 2026-12-26. **Tested** means that an automated test uses the real implementation
+Version 0.5.0, 2026-12-27. **Tested** means that an automated test uses the real implementation
 and checks its result. **Implemented** means that it works but at least one important part was
 only checked by hand or could not be checked here.
 
@@ -15,6 +15,7 @@ and other names are crates without `recadra-`. *Devices* are tests with real har
 |---|---|---|---|---|---|---|
 | Workspace with scenes, sources, preview, mixer, controls, status | Tested | app | `panels/` | program `window`, `scenes` | Yes | |
 | Dark and light theme | Tested | app | `tokens.css` | ui theme | Both, all windows | |
+| English and Russian, changed at once | Tested | core `language` | `lib/text.ts`, `texts/` | core, ui `texts` and `leftovers`, program `language` | All windows | Log and report are in English |
 | Resizable panels, 940 x 600 and larger | Tested | app | `Splitter` | program `window` in three sizes | Also at 150 % scaling | |
 | Keyboard, focus, names for screen readers | Tested | | all controls | program `window` checks every page | Yes | Not tried with a screen reader |
 | Searchable settings with explanations of wrong values | Tested | project | `settings/` | program `settings`, ui | Yes | |
@@ -151,5 +152,5 @@ and other names are crates without `recadra-`. *Devices* are tests with real har
 | Feature | Status | Backend | UI | Automated test | Manual verification | Limitations |
 |---|---|---|---|---|---|---|
 | Check script | Tested | `scripts/check.ps1` | | Deliberate errors are found | Yes | |
-| Installer | Tested | `scripts/package.ps1` | | `scripts/check-package.ps1`: all program tests with the installed copy | Update during a recording, removal with data and keys | Not signed. Its pages were not clicked through |
+| Installer | Tested | `scripts/package.ps1` | | `scripts/check-package.ps1`: all program tests with the installed copy | Update during a recording, removal with data and keys | Not signed. Its pages were gone through once, in Russian and over an existing installation |
 | Portable package | Tested | `scripts/package.ps1` | | `scripts/check-package.ps1`: same files as installed | All program tests, own data folder | Not signed |

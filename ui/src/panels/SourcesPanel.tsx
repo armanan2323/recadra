@@ -7,6 +7,7 @@ import { SortableList } from "../components/SortableList";
 import { cx } from "../lib/cx";
 import { itemMenu } from "../lib/menus";
 import { SOURCE_TYPES } from "../lib/sources";
+import { said, t } from "../lib/text";
 import { edit, removeItem } from "../state/actions";
 import { useApp } from "../state/app";
 import { sourceStatus, useStatus } from "../state/status";
@@ -14,11 +15,12 @@ import { inspect, openDialog, select, selected as findSelection, useView } from 
 
 /** A warning next to sources that show nothing. */
 export function SourceProblem({ source }: { source: string }) {
-  const problem = useStatus((s) => {
+  const reason = useStatus((s) => {
     const status = sourceStatus(s, source);
     return status?.state === "waiting" || status?.state === "failed" ? status.reason : null;
   });
-  if (!problem) return null;
+  if (!reason) return null;
+  const problem = said(reason);
   return (
     <span className="row-problem" role="img" aria-label={problem} data-tip={problem}>
       <TriangleAlert size={14} aria-hidden />
@@ -35,14 +37,14 @@ export function SourcesPanel() {
   const sourceOf = (id: string): Source | undefined => collection.sources.find((s) => s.id === id);
   const add = () => openDialog({ type: "add_source" });
   return (
-    <section className="panel" aria-label="Sources">
+    <section className="panel" aria-label={t("Sources")}>
       <header className="panel-head">
-        <h2>Sources</h2>
-        <IconButton icon={Plus} label="Add source" onClick={add} />
+        <h2>{t("Sources")}</h2>
+        <IconButton icon={Plus} label={t("Add source")} onClick={add} />
         <MenuIconButton
           icon={Ellipsis}
-          label="More for this source"
-          menuLabel="Source"
+          label={t("More for this source")}
+          menuLabel={t("Source")}
           align="end"
           disabled={!items.some((i) => i.id === selection?.item)}
           entries={() => {
@@ -54,16 +56,15 @@ export function SourcesPanel() {
       {items.length === 0 ? (
         <div className="empty">
           <p>
-            This scene is empty. Add a display, window or camera to see it in the preview, or drop
-            pictures and videos on this window.
+            {t("This scene is empty. Add a display, window or camera to see it in the preview, or drop pictures and videos on this window.")}
           </p>
           <Button kind="primary" icon={Plus} onClick={add}>
-            Add source
+            {t("Add source")}
           </Button>
         </div>
       ) : (
         <SortableList
-          label="Sources, from front to back"
+          label={t("Sources, from front to back")}
           items={items}
           selected={selection?.item ?? null}
           onMove={(item, index) =>
@@ -106,7 +107,7 @@ export function SourcesPanel() {
               return (
                 <NameInput
                   value={source.name}
-                  label="Name of the source"
+                  label={t("Name of the source")}
                   onDone={(name) => {
                     useView.setState({ renaming: null });
                     if (name) void edit({ type: "rename_source", source: source.id, name });
@@ -120,7 +121,7 @@ export function SourcesPanel() {
                   type="button"
                   role="gridcell"
                   className={cx("row-main", !item.visible && "row-hidden")}
-                  aria-label={`${source.name}, ${label}${item.visible ? "" : ", hidden"}`}
+                  aria-label={[source.name, t(label), !item.visible && t("hidden")].filter(Boolean).join(", ")}
                   aria-pressed={selected}
                   {...main}
                   onClick={() => select(target)}
@@ -132,7 +133,7 @@ export function SourcesPanel() {
                 <SourceProblem source={source.id} />
                 <IconButton
                   icon={item.locked ? Lock : LockOpen}
-                  label={item.locked ? "Unlock position" : "Lock position"}
+                  label={item.locked ? t("Unlock position") : t("Lock position")}
                   size={14}
                   tabIndex={-1}
                   className={cx("row-action", !item.locked && "row-action-idle")}
@@ -140,7 +141,7 @@ export function SourcesPanel() {
                 />
                 <IconButton
                   icon={item.visible ? Eye : EyeOff}
-                  label={item.visible ? "Hide" : "Show"}
+                  label={item.visible ? t("Hide") : t("Show")}
                   size={14}
                   tabIndex={-1}
                   className="row-action"

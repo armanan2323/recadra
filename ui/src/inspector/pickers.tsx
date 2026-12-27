@@ -1,6 +1,7 @@
 /** Controls for choosing a device, window or file. */
 import { FolderOpen, RefreshCw } from "lucide-react";
 import type { AudioFlow } from "../bindings/AudioFlow";
+import type { DisplayInfo } from "../bindings/DisplayInfo";
 import type { FileChoice } from "../bindings/FileChoice";
 import type { WindowInfo } from "../bindings/WindowInfo";
 import type { WindowTarget } from "../bindings/WindowTarget";
@@ -8,9 +9,15 @@ import * as commands from "../bindings/commands";
 import { Button, IconButton } from "../components/Button";
 import { Field, type Option, Select } from "../components/fields";
 import { fileName, size } from "../lib/format";
+import { said, t } from "../lib/text";
 import { useApp } from "../state/app";
 import { type Loaded, useLoaded } from "../state/loaded";
 import { showError } from "../state/notices";
+
+export const displayLabel = ({ name, primary, ...display }: DisplayInfo): string =>
+  primary
+    ? t("{name} ({size}, primary)", { name: said(name), size: size(display) })
+    : `${said(name)} (${size(display)})`;
 
 /** A device from a list that can be read again. */
 export function DevicePicker<T>({
@@ -38,6 +45,7 @@ export function DevicePicker<T>({
   const entries = list.value ?? [];
   const options = entries.map(toOption);
   const known = value === "" || options.some((o) => o.value === value);
+  const saved = savedName ? said(savedName) : t("Unknown device");
   return (
     <Field label={label} hint={hint} error={list.error}>
       <span className="with-button">
@@ -47,7 +55,7 @@ export function DevicePicker<T>({
             { value: "", label: none },
             ...(known
               ? []
-              : [{ value, label: `${savedName || "Unknown device"}${list.loading ? "" : " (not found)"}` }]),
+              : [{ value, label: list.loading ? saved : t("{name} (not found)", { name: saved }) }]),
             ...options,
           ]}
           onChange={(id) => {
@@ -56,7 +64,7 @@ export function DevicePicker<T>({
             else if (entries[index] !== undefined) onChange(entries[index]);
           }}
         />
-        <IconButton icon={RefreshCw} label="Read the list again" onClick={list.reload} />
+        <IconButton icon={RefreshCw} label={t("Read the list again")} onClick={list.reload} />
       </span>
     </Field>
   );
@@ -67,8 +75,8 @@ export function AudioDevicePicker({
   value,
   savedName,
   onChange,
-  none = "Default device of Windows",
-  label = "Device",
+  none = t("Default device of Windows"),
+  label = t("Device"),
   hint,
 }: {
   flow: AudioFlow;
@@ -89,7 +97,7 @@ export function AudioDevicePicker({
       value={value ?? ""}
       savedName={savedName}
       none={none}
-      toOption={(d) => ({ value: d.id, label: d.name })}
+      toOption={(d) => ({ value: d.id, label: said(d.name) })}
       onChange={(device) => onChange(device?.id ?? null, device?.name ?? "")}
     />
   );
@@ -99,11 +107,11 @@ const inputs = () => commands.audioDevices("input");
 const outputs = () => commands.audioDevices("output");
 
 /** Windows have no lasting id, so their description stands for them. */
-const keyOf = (t: WindowTarget) => JSON.stringify([t.exe, t.class, t.title]);
+const keyOf = (target: WindowTarget) => JSON.stringify([target.exe, target.class, target.title]);
 
 const windowLabel = (w: WindowInfo) => {
-  const title = w.target.title || "Window without a title";
-  const notes = [w.target.exe, w.minimized ? "minimized" : size(w.size)];
+  const title = w.target.title || t("Window without a title");
+  const notes = [w.target.exe, w.minimized ? t("minimized") : size(w.size)];
   return `${title} (${notes.join(", ")})`;
 };
 
@@ -117,11 +125,11 @@ export function WindowPicker({
   const list = useLoaded(commands.windows);
   return (
     <DevicePicker
-      label="Window"
+      label={t("Window")}
       list={list}
       value={value ? keyOf(value) : ""}
       savedName={value ? `${value.title} (${value.exe})` : ""}
-      none="Choose a window"
+      none={t("Choose a window")}
       toOption={(w) => ({ value: keyOf(w.target), label: windowLabel(w) })}
       onChange={(w) => onChange(w?.target ?? null)}
     />
@@ -161,7 +169,7 @@ export function PathPicker({
           {value ? (choice === "folder" ? value : fileName(value)) : empty}
         </span>
         <Button icon={FolderOpen} onClick={() => void choose()}>
-          {value ? "Change" : "Choose"}
+          {value ? t("Change") : t("Choose")}
         </Button>
       </span>
     </Field>

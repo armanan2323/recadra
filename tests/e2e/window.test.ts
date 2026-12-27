@@ -2,16 +2,9 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { App, assertColor, freePort, pixel, playbackErrors, probe, sleep, until } from "./support/app.ts";
+import { SIZES, everywhere, sticksOut } from "./support/everywhere.ts";
 
 const BLUE = { color: "#2040c0", size: { width: 1920, height: 1080 } };
-/** Windows below 940 x 600 are not possible. */
-const SIZES = [
-  [940, 600],
-  [1180, 720],
-  [1900, 1000],
-] as const;
-const PAGES = ["General", "Recording", "Streaming", "Video", "Audio", "Encoders", "Hotkeys", "Plugins", "Advanced"];
-
 describe("the window", () => {
   let app: App;
   before(async () => {
@@ -21,41 +14,6 @@ describe("the window", () => {
     await until("the encoder tests", async () => !(await app.snapshot()).encoders.testing, 90_000);
   });
   after(() => app.quit());
-
-  /** Opens every window of the program and looks at the page each time. */
-  const everywhere = async (look: (where: string) => Promise<void>) => {
-    await app.row("Blue").getByRole("gridcell").click();
-    await app.page.getByRole("tab", { name: "Session" }).click();
-    await look("the session");
-    await app.page.getByRole("tab", { name: "Source", exact: true }).click();
-    for (const tab of ["Settings", "Position", "Filters"]) {
-      await app.page.locator(".inspector").getByRole("tab", { name: tab }).click();
-      await look(`the ${tab.toLowerCase()} of a source`);
-    }
-    await app.menu("File", "Settings…");
-    for (const page of PAGES) {
-      await app.dialog("Settings").getByRole("navigation").getByRole("button", { name: page }).click();
-      await look(`Settings > ${page}`);
-    }
-    await app.page.keyboard.press("Escape");
-    const windows = [
-      ["File", "Add source…"],
-      ["File", "Recordings…"],
-      ["Tools", "Performance…"],
-      ["Tools", "Log…"],
-      ["Tools", "Diagnostics report…"],
-      ["Help", "Keyboard shortcuts"],
-      ["Help", "Setup assistant…"],
-      ["Help", "About Recadra"],
-    ] as const;
-    for (const [menu, entry] of windows) {
-      await app.menu(menu, entry);
-      await app.page.getByRole("dialog").waitFor();
-      await look(entry);
-      await app.page.keyboard.press("Escape");
-      await app.page.getByRole("dialog").waitFor({ state: "detached" });
-    }
-  };
 
   it("shows the live preview exactly inside its frame", async () => {
     await app.resize(1280, 800);
@@ -87,7 +45,7 @@ describe("the window", () => {
   it("fits into every size", async () => {
     for (const [width, height] of SIZES) {
       await app.resize(width, height);
-      await everywhere(async (where) => {
+      await everywhere(app, async (where) => {
         assert.deepEqual(await app.page.evaluate(sticksOut), [], `${where} at ${width} x ${height}`);
       });
     }
@@ -99,7 +57,7 @@ describe("the window", () => {
   it("names every control for screen readers", async () => {
     const control =
       /^\s*- (button|textbox|searchbox|combobox|checkbox|switch|radio|slider|spinbutton|tab|link|menuitem\w*|separator|gridcell|row)\b(?! "| \/)/;
-    await everywhere(async (where) => {
+    await everywhere(app, async (where) => {
       const snapshot = await app.page.locator("body").ariaSnapshot();
       const nameless = snapshot.split("\n").filter((line) => control.test(line));
       assert.deepEqual(nameless, [], where);
@@ -212,26 +170,3 @@ describe("the window", () => {
     await finish(2);
   });
 });
-
-/** Runs in the page. Finds what lies outside of the window or of its own box. */
-function sticksOut(): string[] {
-  const found: string[] = [];
-  const describe = (e: Element) => `${e.tagName.toLowerCase()}.${e.className} "${e.textContent.slice(0, 40)}"`;
-  const clips = (e: Element) => /auto|scroll|hidden|clip/.test(getComputedStyle(e).overflow);
-  for (const element of document.querySelectorAll("#root *")) {
-    const box = element.getBoundingClientRect();
-    if (box.width === 0 || box.height === 0 || element.closest("svg")) continue;
-    let parent = element.parentElement;
-    while (parent && !clips(parent)) parent = parent.parentElement;
-    const limit = parent && parent !== document.body ? null : { right: innerWidth, bottom: innerHeight };
-    if (limit && (box.right > limit.right + 1 || box.bottom > limit.bottom + 1 || box.left < -1 || box.top < -1)) {
-      found.push(`${describe(element)} lies outside of the window`);
-    }
-    const text = /^(BUTTON|LABEL|H1|H2|H3|H4|DT|DD|P|SPAN|SELECT)$/.test(element.tagName);
-    if (text && !clips(element) && element.scrollWidth > element.clientWidth + 1 && element.clientWidth > 0) {
-      const inline = getComputedStyle(element).display === "inline";
-      if (!inline) found.push(`${describe(element)} is too narrow for its content`);
-    }
-  }
-  return found;
-}

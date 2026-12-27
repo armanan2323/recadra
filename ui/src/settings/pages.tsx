@@ -6,6 +6,7 @@ import type { StreamServer } from "../bindings/StreamServer";
 import type { Theme } from "../bindings/Theme";
 import * as commands from "../bindings/commands";
 import { Button } from "../components/Button";
+import { LanguageSelect } from "../components/LanguageSelect";
 import { NumberInput, Segments, Select, TextInput } from "../components/fields";
 import { AudioDevicePicker, PathPicker } from "../inspector/pickers";
 import { TrackBoxes } from "../inspector/SoundForm";
@@ -17,8 +18,9 @@ import {
   hasBitrate,
 } from "../lib/encoding";
 import { exampleName } from "../lib/filename";
-import { bytes, fps, kbps } from "../lib/format";
+import { bytes, fps, kbps, withUnit } from "../lib/format";
 import { streamKbps } from "../lib/streaming";
+import { type Plain, said, t } from "../lib/text";
 import { useApp } from "../state/app";
 import { useLoaded } from "../state/loaded";
 import { attempt } from "../state/notices";
@@ -31,55 +33,58 @@ export function GeneralPage() {
   const { settings: s, setSettings: set } = useSettingsDraft();
   return (
     <>
-      <Group title="Appearance">
-        <SettingField label="Theme" words="dark light colors">
+      <Group title={t("Appearance")}>
+        <SettingField label={t("Language (Язык)")} words="russian english translation">
+          <LanguageSelect value={s.language} onChange={(language) => set({ language })} />
+        </SettingField>
+        <SettingField label={t("Theme")} words="dark light colors">
           <Segments<Theme>
-            label="Theme"
+            label={t("Theme")}
             value={s.theme}
             options={[
-              { value: "dark", label: "Dark" },
-              { value: "light", label: "Light" },
-              { value: "system", label: "Same as Windows" },
+              { value: "dark", label: t("Dark") },
+              { value: "light", label: t("Light") },
+              { value: "system", label: t("Same as Windows") },
             ]}
             onChange={(theme) => set({ theme })}
           />
         </SettingField>
       </Group>
-      <Group title="Questions">
+      <Group title={t("Questions")}>
         <SettingToggle
-          label="Ask before going live and before ending a stream"
+          label={t("Ask before going live and before ending a stream")}
           words="confirm"
           checked={s.confirm_streaming}
           onChange={(confirm_streaming) => set({ confirm_streaming })}
         />
         <SettingToggle
-          label="Ask before stopping a recording"
+          label={t("Ask before stopping a recording")}
           words="confirm"
           checked={s.confirm_stop_recording}
           onChange={(confirm_stop_recording) => set({ confirm_stop_recording })}
         />
       </Group>
-      <Group title="Preview">
+      <Group title={t("Preview")}>
         <SettingToggle
-          label="Show the preview"
-          hint="Turning it off lowers the load on the graphics card a little."
+          label={t("Show the preview")}
+          hint={t("Turning it off lowers the load on the graphics card a little.")}
           checked={s.preview_enabled}
           onChange={(preview_enabled) => set({ preview_enabled })}
         />
         <SettingToggle
-          label="Leave this window out of display captures"
+          label={t("Leave this window out of display captures")}
           words="hide mirror"
-          hint="Avoids an endless picture in the picture. Other programs cannot record this window either while a display is captured."
+          hint={t("Avoids an endless picture in the picture. Other programs cannot record this window either while a display is captured.")}
           checked={s.hide_from_capture}
           onChange={(hide_from_capture) => set({ hide_from_capture })}
         />
         <SettingToggle
-          label="Snap sources to edges"
-          hint="Hold Ctrl while you move a source to place it freely."
+          label={t("Snap sources to edges")}
+          hint={t("Hold Ctrl while you move a source to place it freely.")}
           checked={s.snapping}
           onChange={(snapping) => set({ snapping })}
         />
-        <SettingField label="Snap distance">
+        <SettingField label={t("Snap distance")}>
           <NumberInput
             value={s.snap_distance}
             onChange={(snap_distance) => set({ snap_distance })}
@@ -90,18 +95,18 @@ export function GeneralPage() {
           />
         </SettingField>
       </Group>
-      <Group title="Sounds">
+      <Group title={t("Sounds")}>
         <SettingToggle
-          label="Play a sound for the replay"
+          label={t("Play a sound for the replay")}
           words="signal beep hotkey"
-          hint="Tells you during a game whether your key has worked. If you record or stream the sound of the computer, it contains this sound."
+          hint={t("Tells you during a game whether your key has worked. If you record or stream the sound of the computer, it contains this sound.")}
           checked={s.replay_sounds}
           onChange={(replay_sounds) => set({ replay_sounds })}
         />
         <SettingToggle
-          label="Play a sound when a recording or stream starts or ends"
+          label={t("Play a sound when a recording or stream starts or ends")}
           words="signal beep hotkey"
-          hint="The sound at the start is part of the recording or stream if it contains the sound of the computer."
+          hint={t("The sound at the start is part of the recording or stream if it contains the sound of the computer.")}
           checked={s.output_sounds}
           onChange={(output_sounds) => set({ output_sounds })}
         />
@@ -135,44 +140,44 @@ export function RecordingPage() {
   const codecs = CONTAINER_AUDIO[r.container];
   return (
     <>
-      <Group title="File">
+      <Group title={t("File")}>
         <Found words="folder directory path save location">
           <PathPicker
-            label="Folder"
+            label={t("Folder")}
             choice="folder"
             value={r.directory}
-            empty="Videos folder of Windows"
-            hint={free === null ? undefined : `${bytes(free)} free on the drive in use`}
+            empty={t("Videos folder of Windows")}
+            hint={free === null ? undefined : t("{free} free on the drive in use", { free: bytes(free) })}
             onChange={(directory) => set({ directory })}
           />
         </Found>
         <SettingField
-          label="File name"
+          label={t("File name")}
           words="template pattern"
           error={"problem" in example ? example.problem : null}
           hint={
             <>
-              Example: {"name" in example ? example.name : ""}.{r.container}
+              {t("Example: {name}", { name: `${"name" in example ? example.name : ""}.${r.container}` })}
               <br />
-              Fields: {FIELDS.map((f) => `{${f}}`).join(" ")}
+              {t("Fields: {fields}", { fields: FIELDS.map((f) => `{${f}}`).join(" ") })}
             </>
           }
         >
           <TextInput value={r.filename} onChange={(filename) => set({ filename })} maxLength={200} />
         </SettingField>
         <SettingField
-          label="File format"
+          label={t("File format")}
           words="container mkv mp4 mov"
           hint={
             r.container === "mkv"
-              ? "Works with every kind of video and sound. A crash costs only the last one or two seconds."
-              : `Not every kind of video and sound fits into ${CONTAINERS[r.container]} files. A crash costs only the last one or two seconds.`
+              ? t("Works with every kind of video and sound. A crash costs only the last one or two seconds.")
+              : t("Not every kind of video and sound fits into {format} files. A crash costs only the last one or two seconds.", { format: CONTAINERS[r.container] })
           }
         >
           <Select
             value={r.container}
             options={[
-              { value: "mkv", label: "MKV (recommended)" },
+              { value: "mkv", label: t("MKV (recommended)") },
               { value: "mp4", label: CONTAINERS.mp4 },
               { value: "mov", label: CONTAINERS.mov },
             ]}
@@ -189,20 +194,20 @@ export function RecordingPage() {
         </SettingField>
         {r.container === "mkv" && (
           <SettingToggle
-            label="Also create an MP4 file afterwards"
+            label={t("Also create an MP4 file afterwards")}
             words="remux convert"
-            hint="Copies picture and sound without encoding them again. The MKV file stays."
+            hint={t("Copies picture and sound without encoding them again. The MKV file stays.")}
             checked={r.remux_to_mp4}
             onChange={(remux_to_mp4) => set({ remux_to_mp4 })}
           />
         )}
       </Group>
-      <Group title="Picture">
-        <SettingField label="Size" words="resolution scale">
+      <Group title={t("Picture")}>
+        <SettingField label={t("Size")} words="resolution scale">
           <SizeChoice
             value={r.size}
             onChange={(size) => set({ size })}
-            inherit={{ label: "Output size", size: profile.video.output }}
+            inherit={{ label: t("Output size"), size: profile.video.output }}
           />
         </SettingField>
         <EncoderFields
@@ -212,16 +217,16 @@ export function RecordingPage() {
           onChange={(change) => set({ video: { ...r.video, ...change } })}
         />
       </Group>
-      <Group title="Sound">
-        <SettingField label="Sound format" words="audio codec aac opus flac pcm">
+      <Group title={t("Sound")}>
+        <SettingField label={t("Sound format")} words="audio codec aac opus flac pcm">
           <Select
             value={r.audio_codec}
-            options={codecs.map((value) => ({ value, label: AUDIO_CODECS[value] }))}
+            options={codecs.map((value) => ({ value, label: t(AUDIO_CODECS[value]) }))}
             onChange={(audio_codec) => set({ audio_codec })}
           />
         </SettingField>
         {hasBitrate(r.audio_codec) && (
-          <SettingField label="Bit rate per track" words="audio kbps">
+          <SettingField label={t("Bit rate per track")} words="audio kbps">
             <NumberInput
               value={r.audio_kbps}
               onChange={(audio_kbps) => set({ audio_kbps })}
@@ -233,28 +238,28 @@ export function RecordingPage() {
           </SettingField>
         )}
         <SettingField
-          label="Recorded tracks"
+          label={t("Recorded tracks")}
           words="audio multiple"
-          error={r.tracks === 0 ? "Select at least one track." : null}
-          hint="Choose in the sound settings of each source which tracks it belongs to."
+          error={r.tracks === 0 ? t("Select at least one track.") : null}
+          hint={t("Choose in the sound settings of each source which tracks it belongs to.")}
         >
           <TrackBoxes
-            label="Recorded tracks"
+            label={t("Recorded tracks")}
             names={profile.audio.track_names}
             value={r.tracks}
             onChange={(tracks) => set({ tracks })}
           />
         </SettingField>
       </Group>
-      <Group title="Replay">
+      <Group title={t("Replay")}>
         <SettingField
-          label="Keep the last"
+          label={t("Keep the last")}
           words="replay length seconds buffer instant clip memory"
           hint={
             <>
-              This much stays in memory while the replay is on, but never more than 1 GB. Nothing is
-              written to the disk before you save it.
-              {replaying && " Other changes on this page apply to the replay when you switch it on again."}
+              {t("This much stays in memory while the replay is on, but never more than 1 GB. Nothing is written to the disk before you save it.")}
+              {replaying &&
+                ` ${t("Other changes on this page apply to the replay when you switch it on again.")}`}
             </>
           }
         >
@@ -268,8 +273,8 @@ export function RecordingPage() {
           />
         </SettingField>
       </Group>
-      <Group title="Disk space">
-        <SettingField label="Warn below" words="disk space free">
+      <Group title={t("Disk space")}>
+        <SettingField label={t("Warn below")} words="disk space free">
           <NumberInput
             value={settings.disk_warning_mb}
             onChange={(disk_warning_mb) => setSettings({ disk_warning_mb })}
@@ -280,9 +285,9 @@ export function RecordingPage() {
           />
         </SettingField>
         <SettingField
-          label="Stop recording below"
+          label={t("Stop recording below")}
           words="disk space free"
-          hint="Leaves enough space to complete the file."
+          hint={t("Leaves enough space to complete the file.")}
         >
           <NumberInput
             value={settings.disk_stop_mb}
@@ -312,9 +317,9 @@ function StreamKeyField({ server }: { server: StreamServer }) {
   };
   return (
     <SettingField
-      label="Stream key"
+      label={t("Stream key")}
       words="password secret"
-      hint="Kept in the Windows Credential Manager for this profile. It never appears in logs, exports or reports."
+      hint={t("Kept in the Windows Credential Manager for this profile. It never appears in logs, exports or reports.")}
     >
       {open ? (
         <form
@@ -328,10 +333,10 @@ function StreamKeyField({ server }: { server: StreamServer }) {
             type="password"
             value={key}
             onChange={setKey}
-            placeholder={saved ? "New stream key" : "Paste your stream key"}
+            placeholder={saved ? t("New stream key") : t("Paste your stream key")}
           />
           <Button type="submit" disabled={!key.trim()}>
-            Save key
+            {t("Save key")}
           </Button>
           {saved && (
             <Button
@@ -341,25 +346,25 @@ function StreamKeyField({ server }: { server: StreamServer }) {
                 setEditing(false);
               }}
             >
-              Cancel
+              {t("Cancel")}
             </Button>
           )}
         </form>
       ) : (
         <span className="with-button">
-          <span className="saved-key">A key is saved.</span>
-          <Button onClick={() => setEditing(true)}>Replace</Button>
+          <span className="saved-key">{t("A key is saved.")}</span>
+          <Button onClick={() => setEditing(true)}>{t("Replace")}</Button>
           <Button
             onClick={() =>
               void confirm({
-                title: "Delete the stream key?",
-                message: "You need to enter it again before you can go live with this profile.",
-                action: "Delete key",
+                title: t("Delete the stream key?"),
+                message: t("You need to enter it again before you can go live with this profile."),
+                action: t("Delete key"),
                 danger: true,
               }).then((yes) => yes && attempt(commands.deleteStreamKey(server)))
             }
           >
-            Delete
+            {t("Delete")}
           </Button>
         </span>
       )}
@@ -370,12 +375,12 @@ function StreamKeyField({ server }: { server: StreamServer }) {
 function serverProblem(server: string): string | null {
   const text = server.trim();
   if (text === "") return null;
-  if (!/^rtmps?:\/\//i.test(text)) return "The address must start with rtmp:// or rtmps://.";
+  if (!/^rtmps?:\/\//i.test(text)) return t("The address must start with rtmp:// or rtmps://.");
   if (/[?#]/.test(text)) {
-    return "Leave out everything from the question mark on, and add it to the stream key instead.";
+    return t("Leave out everything from the question mark on, and add it to the stream key instead.");
   }
   if (!/^rtmps?:\/\/[^/@\s]+\/+[^/\s]\S*$/i.test(text)) {
-    return "The address needs a host and an application, such as rtmps://live.example.com/app.";
+    return t("The address needs a host and an application, such as rtmps://live.example.com/app.");
   }
   return null;
 }
@@ -385,13 +390,13 @@ function ServerField({ value, onChange }: { value: string; onChange: (server: st
   const encrypted = text.toLowerCase().startsWith("rtmps://");
   return (
     <SettingField
-      label="Server"
+      label={t("Server")}
       words="url address rtmp rtmps ingest"
       error={serverProblem(value)}
       hint={
         text && !encrypted
-          ? "This connection is not encrypted. Use rtmps:// if your service offers it."
-          : "Your streaming service shows the server address and the stream key in its settings."
+          ? t("This connection is not encrypted. Use rtmps:// if your service offers it.")
+          : t("Your streaming service shows the server address and the stream key in its settings.")
       }
     >
       <TextInput value={value} onChange={onChange} placeholder="rtmps://server/app" maxLength={500} />
@@ -410,17 +415,21 @@ export function StreamingPage() {
     set({ reconnect: { ...reconnect, ...change } });
   return (
     <>
-      <Group title="Server">
+      <Group title={t("Server")}>
         <ServerField value={s.server} onChange={(server) => set({ server })} />
         <StreamKeyField server="first" />
       </Group>
-      <Group title="Second server">
+      <Group title={t("Second server")}>
         <SettingToggle
-          label="Stream to a second service at the same time"
+          label={t("Stream to a second service at the same time")}
           words="two both multistream simulcast"
-          hint={`Each server gets a copy of its own, so your internet connection has to send twice as much${
-            copy === null ? "" : `: up to ${kbps(copy * 2)}`
-          }.`}
+          hint={
+            copy === null
+              ? t("Each server gets a copy of its own, so your internet connection has to send twice as much.")
+              : t("Each server gets a copy of its own, so your internet connection has to send twice as much: up to {rate}.", {
+                  rate: kbps(copy * 2),
+                })
+          }
           checked={second.enabled}
           onChange={(enabled) => setSecond({ enabled })}
         />
@@ -431,12 +440,12 @@ export function StreamingPage() {
           </>
         )}
       </Group>
-      <Group title="Picture">
-        <SettingField label="Size" words="resolution scale">
+      <Group title={t("Picture")}>
+        <SettingField label={t("Size")} words="resolution scale">
           <SizeChoice
             value={s.size}
             onChange={(size) => set({ size })}
-            inherit={{ label: "Output size", size: profile.video.output }}
+            inherit={{ label: t("Output size"), size: profile.video.output }}
           />
         </SettingField>
         <EncoderFields
@@ -446,8 +455,8 @@ export function StreamingPage() {
           onChange={(change) => set({ video: { ...s.video, ...change } })}
         />
       </Group>
-      <Group title="Sound">
-        <SettingField label="Bit rate" words="audio kbps">
+      <Group title={t("Sound")}>
+        <SettingField label={t("Bit rate")} words="audio kbps">
           <NumberInput
             value={s.audio_kbps}
             onChange={(audio_kbps) => set({ audio_kbps })}
@@ -457,7 +466,7 @@ export function StreamingPage() {
             unit="kbit/s"
           />
         </SettingField>
-        <SettingField label="Streamed track" words="audio">
+        <SettingField label={t("Streamed track")} words="audio">
           <Select
             value={String(s.audio_track)}
             options={profile.audio.track_names.map((name, n) => ({ value: String(n), label: name }))}
@@ -465,16 +474,16 @@ export function StreamingPage() {
           />
         </SettingField>
       </Group>
-      <Group title="After an interruption">
+      <Group title={t("After an interruption")}>
         <SettingToggle
-          label="Connect again automatically"
+          label={t("Connect again automatically")}
           words="reconnect retry"
           checked={reconnect.enabled}
           onChange={(enabled) => setReconnect({ enabled })}
         />
         {reconnect.enabled && (
           <>
-            <SettingField label="First attempt after" words="reconnect delay">
+            <SettingField label={t("First attempt after")} words="reconnect delay">
               <NumberInput
                 value={reconnect.initial_delay_s}
                 onChange={(initial_delay_s) =>
@@ -489,9 +498,9 @@ export function StreamingPage() {
               />
             </SettingField>
             <SettingField
-              label="Longest pause"
+              label={t("Longest pause")}
               words="reconnect delay backoff"
-              hint="The pause doubles after every attempt up to this time."
+              hint={t("The pause doubles after every attempt up to this time.")}
             >
               <NumberInput
                 value={reconnect.max_delay_s}
@@ -506,7 +515,7 @@ export function StreamingPage() {
                 unit="s"
               />
             </SettingField>
-            <SettingField label="Attempts" words="reconnect retries">
+            <SettingField label={t("Attempts")} words="reconnect retries">
               <NumberInput
                 value={reconnect.max_attempts}
                 onChange={(max_attempts) => setReconnect({ max_attempts })}
@@ -533,7 +542,7 @@ const RATES: FrameRate[] = [
 ];
 const rateKey = (r: FrameRate) => `${r.num}/${r.den}`;
 
-const SCALERS: Record<ScaleFilter, string> = {
+const SCALERS: Record<ScaleFilter, Plain> = {
   bilinear: "Bilinear (fast)",
   bicubic: "Bicubic (sharp)",
   lanczos: "Lanczos (sharpest)",
@@ -551,7 +560,7 @@ function BusyNote() {
   return (
     busy && (
       <div className="problem" role="status">
-        <p>Stop recording, streaming and the replay before you change these settings.</p>
+        <p>{t("Stop recording, streaming and the replay before you change these settings.")}</p>
       </div>
     )
   );
@@ -565,28 +574,28 @@ export function VideoPage() {
   return (
     <>
       <BusyNote />
-      <Group title="Size and speed">
+      <Group title={t("Size and speed")}>
         <SettingField
-          label="Canvas"
+          label={t("Canvas")}
           words="resolution base size"
-          hint="The area on which you arrange sources. The size of your display is a good choice."
+          hint={t("The area on which you arrange sources. The size of your display is a good choice.")}
         >
           <SizeChoice value={v.base} onChange={(base) => base && set({ base })} />
         </SettingField>
         <SettingField
-          label="Output size"
+          label={t("Output size")}
           words="resolution scaled"
-          hint="The size of recordings and streams, unless they have their own."
+          hint={t("The size of recordings and streams, unless they have their own.")}
         >
           <SizeChoice value={v.output} onChange={(output) => output && set({ output })} />
         </SettingField>
-        <SettingField label="Frame rate" words="fps frames per second">
+        <SettingField label={t("Frame rate")} words="fps frames per second">
           <span className="stack">
             <Select
               value={known ? rateKey(v.fps) : "custom"}
               options={[
-                ...RATES.map((r) => ({ value: rateKey(r), label: `${fps(r)} fps` })),
-                { value: "custom", label: "Another rate" },
+                ...RATES.map((r) => ({ value: rateKey(r), label: withUnit(fps(r), "fps") })),
+                { value: "custom", label: t("Another rate") },
               ]}
               onChange={(key) =>
                 set({ fps: RATES.find((r) => rateKey(r) === key) ?? { num: 48, den: 1 } })
@@ -594,7 +603,7 @@ export function VideoPage() {
             />
             {!known && (
               <NumberInput
-                label="Frames per second"
+                label={t("Frames per second")}
                 value={Math.round(v.fps.num / v.fps.den)}
                 onChange={(num) => set({ fps: { num, den: 1 } })}
                 min={1}
@@ -605,18 +614,18 @@ export function VideoPage() {
           </span>
         </SettingField>
       </Group>
-      <Group title="Quality">
-        <SettingField label="Scaling" words="downscale filter bicubic lanczos">
+      <Group title={t("Quality")}>
+        <SettingField label={t("Scaling")} words="downscale filter bicubic lanczos">
           <Select
             value={v.downscale_filter}
             options={(Object.keys(SCALERS) as ScaleFilter[]).map((value) => ({
               value,
-              label: SCALERS[value],
+              label: t(SCALERS[value]),
             }))}
             onChange={(downscale_filter) => set({ downscale_filter })}
           />
         </SettingField>
-        <SettingField label="Color space" words="bt709 bt601">
+        <SettingField label={t("Color space")} words="bt709 bt601">
           <Select
             value={v.color_space}
             options={[
@@ -627,15 +636,15 @@ export function VideoPage() {
           />
         </SettingField>
         <SettingField
-          label="Color range"
+          label={t("Color range")}
           words="limited full"
-          hint="Many players show the full range with wrong brightness."
+          hint={t("Many players show the full range with wrong brightness.")}
         >
           <Select
             value={v.color_range}
             options={[
-              { value: "limited", label: "Limited (recommended)" },
-              { value: "full", label: "Full" },
+              { value: "limited", label: t("Limited (recommended)") },
+              { value: "full", label: t("Full") },
             ]}
             onChange={(color_range) => set({ color_range })}
           />
@@ -645,7 +654,7 @@ export function VideoPage() {
   );
 }
 
-const LAYOUTS: Record<ChannelLayout, string> = {
+const LAYOUTS: Record<ChannelLayout, Plain> = {
   mono: "Mono",
   stereo: "Stereo",
   surround51: "5.1 surround",
@@ -660,33 +669,33 @@ export function AudioPage() {
   return (
     <>
       <BusyNote />
-      <Group title="Format">
-        <SettingField label="Sample rate" words="audio khz">
+      <Group title={t("Format")}>
+        <SettingField label={t("Sample rate")} words="audio khz">
           <Select
             value={String(a.sample_rate)}
             options={[
-              { value: "48000", label: "48 kHz (recommended)" },
-              { value: "44100", label: "44.1 kHz" },
+              { value: "48000", label: t("48 kHz (recommended)") },
+              { value: "44100", label: t("44.1 kHz") },
             ]}
             onChange={(rate) => set({ sample_rate: Number(rate) })}
           />
         </SettingField>
-        <SettingField label="Channels" words="audio stereo surround mono layout">
+        <SettingField label={t("Channels")} words="audio stereo surround mono layout">
           <Select
             value={a.channels}
             options={(Object.keys(LAYOUTS) as ChannelLayout[]).map((value) => ({
               value,
-              label: LAYOUTS[value],
+              label: t(LAYOUTS[value]),
             }))}
             onChange={(channels) => set({ channels })}
           />
         </SettingField>
       </Group>
-      <Group title="Monitoring">
+      <Group title={t("Monitoring")}>
         <SettingToggle
-          label="Play monitored sources"
+          label={t("Play monitored sources")}
           words="audio monitoring headphones"
-          hint="Lets you hear sources whose headphone button is on. Use headphones, or a microphone picks up the sound again."
+          hint={t("Lets you hear sources whose headphone button is on. Use headphones, or a microphone picks up the sound again.")}
           checked={monitor !== null}
           onChange={(on) => setSettings({ monitor_device_id: on ? "" : null, monitor_device_name: "" })}
         />
@@ -694,18 +703,18 @@ export function AudioPage() {
           <Found words="monitoring device playback headphones audio">
             <AudioDevicePicker
               flow="output"
-              label="Playback device"
+              label={t("Playback device")}
               value={monitor}
               savedName={settings.monitor_device_name}
-              hint="Sources that record this device are not played, because that would cause an echo."
+              hint={t("Sources that record this device are not played, because that would cause an echo.")}
               onChange={(id, name) => setSettings({ monitor_device_id: id ?? "", monitor_device_name: name })}
             />
           </Found>
         )}
       </Group>
-      <Group title="Track names">
+      <Group title={t("Track names")}>
         {a.track_names.map((name, n) => (
-          <SettingField key={n} label={`Track ${n + 1}`} words="audio name">
+          <SettingField key={n} label={t("Track {number}", { number: n + 1 })} words="audio name">
             <TextInput
               value={name}
               maxLength={60}
@@ -728,19 +737,19 @@ export function AdvancedPage() {
   const chosen = s.graphics_adapter;
   return (
     <>
-      <Group title="Graphics">
+      <Group title={t("Graphics")}>
         <SettingField
-          label="Graphics card"
+          label={t("Graphics card")}
           words="gpu adapter"
           error={list.error}
-          hint="Composes the picture. Automatic takes the card that drives your display, which leaves a second card to games."
+          hint={t("Composes the picture. Automatic takes the card that drives your display, which leaves a second card to games.")}
         >
           <Select
             value={chosen ?? ""}
             options={[
-              { value: "", label: "Automatic" },
+              { value: "", label: t("Automatic") },
               ...(chosen && !names.includes(chosen)
-                ? [{ value: chosen, label: `${chosen}${list.loading ? "" : " (not found)"}` }]
+                ? [{ value: chosen, label: list.loading ? chosen : t("{name} (not found)", { name: chosen }) }]
                 : []),
               ...[...new Set(names)].map((name) => ({ value: name, label: name })),
             ]}
@@ -752,29 +761,33 @@ export function AdvancedPage() {
         <Found words="ffmpeg version license encoder library">
           <p className="form-note">
             {info.ffmpeg
-              ? `Version ${info.ffmpeg.version} from ${info.ffmpeg.directory} is in use (${info.ffmpeg.license}).`
-              : info.ffmpeg_problem}
+              ? t("Version {version} from {directory} is in use ({license}).", {
+                  version: info.ffmpeg.version,
+                  directory: info.ffmpeg.directory,
+                  license: info.ffmpeg.license,
+                })
+              : info.ffmpeg_problem && said(info.ffmpeg_problem)}
           </p>
         </Found>
         <Found words="ffmpeg folder library dll">
           <PathPicker
-            label="Another version"
+            label={t("Another version")}
             choice="folder"
             value={s.ffmpeg_dir ?? ""}
-            empty="Use the included version"
-            hint="A folder with the DLL files of FFmpeg 9. Takes effect after a restart."
+            empty={t("Use the included version")}
+            hint={t("A folder with the DLL files of FFmpeg 9. Takes effect after a restart.")}
             onChange={(ffmpeg_dir) => set({ ffmpeg_dir })}
           />
           {s.ffmpeg_dir !== null && (
             <Button kind="quiet" onClick={() => set({ ffmpeg_dir: null })}>
-              Use the included version
+              {t("Use the included version")}
             </Button>
           )}
         </Found>
         <SettingToggle
-          label="Use an installed FFmpeg if the included one is missing"
+          label={t("Use an installed FFmpeg if the included one is missing")}
           words="path ffmpeg"
-          hint="Looks in the folders of the PATH variable. Takes effect after a restart."
+          hint={t("Looks in the folders of the PATH variable. Takes effect after a restart.")}
           checked={s.allow_path_ffmpeg}
           onChange={(allow_path_ffmpeg) => set({ allow_path_ffmpeg })}
         />

@@ -53,31 +53,37 @@ fn is_one_of(combo: &KeyCombo, list: &[&str]) -> bool {
 
 /// Explains why a combination cannot be used.
 pub fn check(combo: &KeyCombo, scope: HotkeyScope) -> Result<()> {
-    let reject = |reason: &str| Err(Error::invalid(format!("{combo} {reason}")));
+    let reject = |message: String| Err(Error::invalid(message));
     if is_one_of(combo, WINDOWS) {
-        return reject("is reserved for Windows.");
+        return reject(format!("{combo} is reserved for Windows."));
     }
     let modified = combo.ctrl || combo.alt;
     match scope {
         HotkeyScope::Global => {
             if combo.to_string() == "F12" {
-                return reject("is reserved for debuggers. Add Ctrl, Alt or Shift.");
+                return reject(format!(
+                    "{combo} is reserved for debuggers. Add Ctrl, Alt or Shift."
+                ));
             }
             if is_one_of(combo, EVERYWHERE) {
-                return reject(
-                    "is used by almost every program. Choose another combination, or let it work \
-                     only inside Recadra.",
-                );
+                return reject(format!(
+                    "{combo} is used by almost every program. Choose another combination, or let \
+                     it work only inside Recadra."
+                ));
             }
             if !modified && combo.is_typing_key() {
-                return reject("is needed for typing in other programs. Add Ctrl or Alt.");
+                return reject(format!(
+                    "{combo} is needed for typing in other programs. Add Ctrl or Alt."
+                ));
             }
         }
         HotkeyScope::Application => {
             // Tab, Enter, Escape, Space and the arrows operate the controls.
             let navigation = matches!(combo.key, 0x09 | 0x0D | 0x1B | 0x20..=0x28);
             if is_one_of(combo, IN_APP) || (!modified && navigation) {
-                return reject("already has a fixed meaning inside Recadra.");
+                return reject(format!(
+                    "{combo} already has a fixed meaning inside Recadra."
+                ));
             }
         }
     }

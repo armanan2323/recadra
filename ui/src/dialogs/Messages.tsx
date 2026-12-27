@@ -5,10 +5,11 @@ import { Button } from "../components/Button";
 import { Dialog } from "../components/Dialog";
 import { Logo } from "../components/Logo";
 import { Field, TextInput } from "../components/fields";
-import { count, duration } from "../lib/format";
+import { duration } from "../lib/format";
 import { shownCombo } from "../lib/keys";
 import { SHORTCUTS } from "../lib/shortcuts";
 import { hotkeyActions, sameAction } from "../lib/hotkeys";
+import { t } from "../lib/text";
 import { useApp } from "../state/app";
 import { errorText } from "../state/notices";
 import { useStatus } from "../state/status";
@@ -30,7 +31,7 @@ export function ConfirmDialog({
       footer={
         <>
           <Button data-autofocus={options.danger} onClick={() => onAnswer(false)}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button
             kind={options.danger ? "danger" : "primary"}
@@ -82,7 +83,7 @@ export function NameDialog({
       onClose={onClose}
       footer={
         <>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t("Cancel")}</Button>
           <Button kind="primary" disabled={!name.trim() || busy} onClick={() => void save()}>
             {action}
           </Button>
@@ -95,7 +96,7 @@ export function NameDialog({
           if (name.trim() && !busy) void save();
         }}
       >
-        <Field label="Name" stacked error={error}>
+        <Field label={t("Name")} stacked error={error}>
           <TextInput
             ref={field}
             value={name}
@@ -123,33 +124,38 @@ export function CloseDialog({ onClose }: { onClose: () => void }) {
   const time = status?.recorder.recording?.output.duration_ms;
   if (ending) {
     return (
-      <Dialog title="Closing" className="dialog-small" onClose={onClose} locked>
+      <Dialog title={t("Closing")} className="dialog-small" onClose={onClose} locked>
         <p role="status">
-          {recording ? "Completing your recording. This can take a moment." : "Saving your work."}
+          {recording ? t("Completing your recording. This can take a moment.") : t("Saving your work.")}
         </p>
       </Dialog>
     );
   }
   const work = [
-    recording && `A recording is running${time === undefined ? "" : ` (${duration(time)})`}.`,
-    streaming && "You are live.",
-    jobs > 0 && `${count(jobs, "new file is", "new files are")} being created.`,
+    recording &&
+      (time === undefined
+        ? t("A recording is running.")
+        : t("A recording is running ({time}).", { time: duration(time) })),
+    streaming && t("You are live."),
+    jobs === 1 && t("A new file is being created."),
+    jobs > 1 && t("{jobs} new files are being created.", { jobs }),
   ].filter(Boolean);
   const effects = [
-    streaming && "the stream ends",
-    recording && "the recording is completed and saved",
-    jobs > 0 && `the new ${jobs === 1 ? "file is" : "files are"} not completed`,
+    streaming && t("the stream ends"),
+    recording && t("the recording is completed and saved"),
+    jobs === 1 && t("the new file is not completed"),
+    jobs > 1 && t("the new files are not completed"),
   ].filter(Boolean);
   return (
     <Dialog
       alert
-      title="Close Recadra?"
+      title={t("Close Recadra?")}
       className="dialog-small"
       onClose={onClose}
       footer={
         <>
           <Button data-autofocus onClick={onClose}>
-            Keep it open
+            {t("Keep it open")}
           </Button>
           <Button
             kind="danger"
@@ -158,13 +164,15 @@ export function CloseDialog({ onClose }: { onClose: () => void }) {
               void commands.quit().catch(() => setEnding(false));
             }}
           >
-            {recording ? "Save and close" : "Close"}
+            {recording ? t("Save and close") : t("Close")}
           </Button>
         </>
       }
     >
       <p>{work.join(" ")}</p>
-      {effects.length > 0 && <p>If you close now, {effects.join(", and ")}.</p>}
+      {effects.length > 0 && (
+        <p>{t("If you close now, {effects}.", { effects: effects.join(t(", and ")) })}</p>
+      )}
     </Dialog>
   );
 }
@@ -175,14 +183,20 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
   const actions = hotkeyActions(collection).flatMap((g) => g.actions);
   const own = hotkeys.flatMap(({ action, keys, scope }) => {
     const label = actions.find((a) => sameAction(a.action, action))?.label;
-    return label ? [{ keys, text: scope === "global" ? `${label} (in all programs)` : label }] : [];
+    if (!label) return [];
+    return [
+      {
+        keys: shownCombo(keys),
+        text: scope === "global" ? t("{label} (in all programs)", { label }) : label,
+      },
+    ];
   });
   const table = (rows: { keys: string; text: string }[]) => (
     <dl className="shortcuts">
       {rows.map(({ keys, text }) => (
         <div key={keys + text}>
           <dt>
-            <kbd>{keys.includes(" ") ? keys : shownCombo(keys)}</kbd>
+            <kbd>{keys}</kbd>
           </dt>
           <dd>{text}</dd>
         </div>
@@ -190,16 +204,25 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
     </dl>
   );
   return (
-    <Dialog title="Keyboard shortcuts" className="dialog-shortcuts" onClose={onClose}>
+    <Dialog title={t("Keyboard shortcuts")} className="dialog-shortcuts" onClose={onClose}>
       {SHORTCUTS.map(({ title, rows }) => (
-        <section key={title} aria-label={title}>
-          <h3>{title}</h3>
-          {table(rows)}
+        <section key={title} aria-label={t(title)}>
+          <h3>{t(title)}</h3>
+          {table(
+            rows.map(({ keys, text }) => ({
+              keys: typeof keys === "string" ? shownCombo(keys) : t(keys.how),
+              text: t(text),
+            })),
+          )}
         </section>
       ))}
-      <section aria-label="Your hotkeys">
-        <h3>Your hotkeys</h3>
-        {own.length > 0 ? table(own) : <p className="form-note">Set them in Settings &gt; Hotkeys.</p>}
+      <section aria-label={t("Your hotkeys")}>
+        <h3>{t("Your hotkeys")}</h3>
+        {own.length > 0 ? (
+          table(own)
+        ) : (
+          <p className="form-note">{t("Set them in Settings > Hotkeys.")}</p>
+        )}
       </section>
     </Dialog>
   );
@@ -208,29 +231,29 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
 export function AboutDialog({ onClose }: { onClose: () => void }) {
   const { version, portable, ffmpeg } = useApp((a) => a.app);
   return (
-    <Dialog title="About Recadra" className="dialog-small" onClose={onClose}>
+    <Dialog title={t("About Recadra")} className="dialog-small" onClose={onClose}>
       <div className="about">
         <Logo size={44} />
         <div>
           <p>
             <strong>Recadra {version}</strong>
-            {portable && " (portable)"}
+            {portable && ` (${t("portable")})`}
           </p>
-          <p>Records and streams what happens on your computer.</p>
+          <p>{t("Records and streams what happens on your computer.")}</p>
         </div>
       </div>
       <p className="form-note">
-        Nothing is sent anywhere unless you start a stream. There are no accounts and no usage
-        statistics.
+        {t("Nothing is sent anywhere unless you start a stream or show a web page. There are no accounts and no usage statistics.")}
       </p>
       <p className="form-note">
-        Recadra is free software under the MIT License. New versions, help and the source
-        code are at github.com/armanan2323/recadra.
+        {t("Recadra is free software under the MIT License. New versions, help and the source code are at github.com/armanan2323/recadra.")}
       </p>
       {ffmpeg && (
         <p className="form-note">
-          Uses FFmpeg {ffmpeg.version} under the {ffmpeg.license}. The licenses of all included
-          components are in the folder “licenses” next to the program.
+          {t(
+            "Uses FFmpeg {version} under the {license}. The licenses of all included components are in the folder “licenses” next to the program.",
+            { version: ffmpeg.version, license: ffmpeg.license },
+          )}
         </p>
       )}
     </Dialog>

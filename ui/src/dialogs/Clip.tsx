@@ -34,6 +34,7 @@ import {
 } from "../lib/clip";
 import { cx } from "../lib/cx";
 import { fileName, size as sizeText } from "../lib/format";
+import { t } from "../lib/text";
 import { useApp } from "../state/app";
 import { useLoaded } from "../state/loaded";
 import { attempt } from "../state/notices";
@@ -85,7 +86,7 @@ function CropFrame({
     <div
       role="slider"
       tabIndex={0}
-      aria-label="Part of the picture"
+      aria-label={t("Part of the picture")}
       aria-orientation={along ? "horizontal" : "vertical"}
       aria-valuemin={0}
       aria-valuemax={100}
@@ -262,7 +263,7 @@ function Stage({
         {broken ? (
           <img
             src={pictureAddress(recording, still, STILL_HEIGHT, true)}
-            alt="Picture of the recording"
+            alt={t("Picture of the recording")}
             draggable={false}
             onLoad={(e) => {
               const { naturalWidth: width, naturalHeight: height } = e.currentTarget;
@@ -274,7 +275,7 @@ function Stage({
             ref={video}
             src={videoAddress(recording)}
             preload="auto"
-            aria-label="Recording"
+            aria-label={t("Recording")}
             disablePictureInPicture
             onPlay={() => player.setPlaying(true)}
             onPause={() => player.setPlaying(false)}
@@ -431,9 +432,9 @@ function Timeline({
         className="clip-part"
         style={{ left: `${share(part.start)}%`, width: `${share(part.end) - share(part.start)}%` }}
       />
-      <Grip {...grip} label="Start of the clip" className="clip-start" time={part.start} onMove={(t) => onMove("start", t)} />
-      <Grip {...grip} label="End of the clip" className="clip-end" time={part.end} onMove={(t) => onMove("end", t)} />
-      <Grip {...grip} label="Position" className="clip-now" time={now} onMove={(t) => onMove("now", t)} />
+      <Grip {...grip} label={t("Start of the clip")} className="clip-start" time={part.start} onMove={(t) => onMove("start", t)} />
+      <Grip {...grip} label={t("End of the clip")} className="clip-end" time={part.end} onMove={(t) => onMove("end", t)} />
+      <Grip {...grip} label={t("Position|time")} className="clip-now" time={now} onMove={(t) => onMove("now", t)} />
     </div>
   );
 }
@@ -458,7 +459,7 @@ function TimeInput({
       className="clip-time"
       value={text ?? preciseTime(value)}
       aria-invalid={wrong ? true : undefined}
-      data-tip={wrong ? `A time up to ${preciseTime(max)}` : undefined}
+      data-tip={wrong ? t("A time up to {max}", { max: preciseTime(max) }) : undefined}
       onChange={setText}
       onBlur={() => {
         commit();
@@ -548,17 +549,17 @@ function Editor({
   };
   return (
     <Dialog
-      title="Create a clip"
+      title={t("Create a clip")}
       className="dialog-clip"
       onClose={onClose}
       footer={
         <>
           <p className="dialog-status clip">
-            {preciseTime(lengthOf(part))} of {name}
+            {t("{length} of {name}", { length: preciseTime(lengthOf(part)), name })}
           </p>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t("Cancel")}</Button>
           <Button kind="primary" icon={Scissors} disabled={busy} onClick={() => void create()}>
-            Create clip
+            {t("Create clip")}
           </Button>
         </>
       }
@@ -571,52 +572,52 @@ function Editor({
         onPosition={setPosition}
       />
       <div className="clip-options">
-        <Field label="Shape" stacked>
+        <Field label={t("Shape")} stacked>
           <Segments<Shape>
-            label="Shape"
+            label={t("Shape")}
             value={shape}
             options={[
-              { value: "recorded", label: "As recorded" },
-              { value: "vertical", label: "Vertical" },
+              { value: "recorded", label: t("As recorded") },
+              { value: "vertical", label: t("Vertical") },
             ]}
             onChange={setShape}
           />
         </Field>
         {vertical ? (
           <Field
-            label="Picture"
+            label={t("Picture")}
             stacked
             hint={
               tall === "part"
-                ? "Drag the frame to choose what is shown."
-                : "A blurred copy fills the room above and below."
+                ? t("Drag the frame to choose what is shown.")
+                : t("A blurred copy fills the room above and below.")
             }
           >
             <Segments<Tall>
-              label="Picture"
+              label={t("Picture")}
               value={tall}
               options={[
-                { value: "part", label: "Cut out a part" },
-                { value: "whole", label: "Show all" },
+                { value: "part", label: t("Cut out a part") },
+                { value: "whole", label: t("Show all") },
               ]}
               onChange={setTall}
             />
           </Field>
         ) : (
           <Toggle
-            label="Copy without encoding again"
-            hint="Ready in a moment, with the same quality and all tracks. The clip can begin some seconds before the start that you choose."
+            label={t("Copy without encoding again")}
+            hint={t("Ready in a moment, with the same quality and all tracks. The clip can begin some seconds before the start that you choose.")}
             checked={copy}
             onChange={setCopy}
           />
         )}
         {tracks.length > 0 && (
           <Field
-            label="Sound"
+            label={t("Sound")}
             stacked
             hint={
               track !== "0" && track !== NO_SOUND && !copied && !player.broken
-                ? "This window always plays the first track."
+                ? t("This window always plays the first track.")
                 : undefined
             }
           >
@@ -625,13 +626,13 @@ function Editor({
               disabled={copied}
               options={
                 copied
-                  ? [{ value: "all", label: "All tracks" }]
+                  ? [{ value: "all", label: t("All tracks") }]
                   : [
                       ...tracks.map((track, i) => ({
                         value: String(i),
-                        label: track || `Track ${i + 1}`,
+                        label: track || t("Track {number}", { number: i + 1 }),
                       })),
-                      { value: NO_SOUND, label: "No sound" },
+                      { value: NO_SOUND, label: t("No sound") },
                     ]
               }
               onChange={setTrack}
@@ -641,14 +642,14 @@ function Editor({
         <p className="field-note">
           {vertical
             ? "MP4, 1080 × 1920"
-            : `${copied ? "The format of the recording" : "MP4"}, ${sizeText(size)}`}
+            : `${copied ? t("The format of the recording") : "MP4"}, ${sizeText(size)}`}
         </p>
         {vertical && lengthOf(part) > SHORTS_LIMIT && (
-          <p className="field-note">YouTube shows vertical videos as Shorts up to 3 minutes.</p>
+          <p className="field-note">{t("YouTube shows vertical videos as Shorts up to 3 minutes.")}</p>
         )}
         {player.broken && (
           <p className="field-note">
-            This window cannot play the format of the recording. It shows single pictures instead.
+            {t("This window cannot play the format of the recording. It shows single pictures instead.")}
           </p>
         )}
       </div>
@@ -656,7 +657,7 @@ function Editor({
         <div className="clip-bar">
           <IconButton
             icon={player.playing ? Pause : Play}
-            label={player.playing ? "Pause" : "Play"}
+            label={player.playing ? t("Pause") : t("Play")}
             disabled={player.broken}
             data-autofocus
             onClick={player.toggle}
@@ -664,18 +665,18 @@ function Editor({
           <span className="clip-clock">
             {preciseTime(player.now)} / {preciseTime(duration)}
           </span>
-          <Button onClick={() => move("start", player.now)}>Start here</Button>
-          <Button onClick={() => move("end", player.now)}>End here</Button>
+          <Button onClick={() => move("start", player.now)}>{t("Start here")}</Button>
+          <Button onClick={() => move("end", player.now)}>{t("End here")}</Button>
           <span className="spacer" />
           <IconButton
             icon={ZoomOut}
-            label="Show more of the recording"
+            label={t("Show more of the recording")}
             disabled={lengthOf(view) >= duration}
             onClick={() => zoom(2)}
           />
           <IconButton
             icon={ZoomIn}
-            label="Show less of the recording"
+            label={t("Show less of the recording")}
             disabled={lengthOf(view) <= 2000}
             onClick={() => zoom(0.5)}
           />
@@ -690,10 +691,10 @@ function Editor({
           onMove={move}
         />
         <div className="clip-times">
-          <Field label="Start">
+          <Field label={t("Start")}>
             <TimeInput value={part.start} max={duration} onChange={(t) => move("start", t)} />
           </Field>
-          <Field label="End">
+          <Field label={t("End")}>
             <TimeInput value={part.end} max={duration} onChange={(t) => move("end", t)} />
           </Field>
         </div>
@@ -710,8 +711,8 @@ export function ClipDialog({ recording, onClose }: { recording: string; onClose:
   const name = fileName(path);
   if (source) return <Editor recording={recording} name={name} source={source} onClose={onClose} />;
   return (
-    <Dialog title="Create a clip" className="dialog-small" onClose={onClose}>
-      <p>{error ?? `Opening ${name}…`}</p>
+    <Dialog title={t("Create a clip")} className="dialog-small" onClose={onClose}>
+      <p>{error ?? t("Opening {name}…", { name })}</p>
     </Dialog>
   );
 }

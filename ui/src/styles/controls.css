@@ -147,6 +147,8 @@ button:disabled,
   color: var(--text-2);
   font-size: var(--size-small);
   line-height: 1.4;
+  /* The path of a folder has no spaces. */
+  overflow-wrap: anywhere;
   user-select: text;
 }
 

@@ -5,6 +5,7 @@ import { MenuIconButton, openContextMenu } from "../components/Menu";
 import { NameInput } from "../components/NameInput";
 import { SortableList } from "../components/SortableList";
 import { sceneMenu } from "../lib/menus";
+import { t } from "../lib/text";
 import { addScene, currentScene, edit, removeScene } from "../state/actions";
 import { app, useApp } from "../state/app";
 import { attempt } from "../state/notices";
@@ -16,14 +17,14 @@ export function ScenesPanel() {
   const rename = (id: string | null) => useView.setState({ renaming: id });
   const { scenes, current_scene: current } = collection;
   return (
-    <section className="panel" aria-label="Scenes">
+    <section className="panel" aria-label={t("Scenes")}>
       <header className="panel-head">
-        <h2>Scenes</h2>
-        <IconButton icon={Plus} label="Add scene" onClick={() => void addScene()} />
+        <h2>{t("Scenes")}</h2>
+        <IconButton icon={Plus} label={t("Add scene")} onClick={() => void addScene()} />
         <MenuIconButton
           icon={Ellipsis}
-          label="More for this scene"
-          menuLabel="Scene"
+          label={t("More for this scene")}
+          menuLabel={t("Scene")}
           align="end"
           entries={() => {
             const scene = currentScene();
@@ -32,7 +33,7 @@ export function ScenesPanel() {
         />
       </header>
       <SortableList
-        label="Scenes"
+        label={t("Scenes")}
         items={scenes}
         selected={current}
         onMove={(scene, index) =>
@@ -52,7 +53,7 @@ export function ScenesPanel() {
           renaming === scene.id ? (
             <NameInput
               value={scene.name}
-              label="Name of the scene"
+              label={t("Name of the scene")}
               onDone={(name) => {
                 rename(null);
                 if (name) void edit({ type: "rename_scene", scene: scene.id, name });

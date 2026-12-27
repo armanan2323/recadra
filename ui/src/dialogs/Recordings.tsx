@@ -7,6 +7,7 @@ import { Jobs } from "../components/Jobs";
 import { MenuIconButton, openContextMenu } from "../components/Menu";
 import { cx } from "../lib/cx";
 import { bytes, count, dateTime, duration, fileName, size } from "../lib/format";
+import { said, t } from "../lib/text";
 import { recordingMenu } from "../panels/Session";
 import { useApp } from "../state/app";
 import { useLoaded } from "../state/loaded";
@@ -14,16 +15,17 @@ import { attempt } from "../state/notices";
 import { openDialog } from "../state/view";
 
 function state(entry: RecordingEntry, missing: boolean): { text: string; bad: boolean } | null {
-  if (missing) return { text: "The file was moved or deleted.", bad: true };
+  const note = entry.note && said(entry.note);
+  if (missing) return { text: t("The file was moved or deleted."), bad: true };
   switch (entry.state) {
     case "recording":
-      return { text: "Recording now", bad: false };
+      return { text: t("Recording now"), bad: false };
     case "interrupted":
-      return { text: entry.note ?? "Interrupted. Repair it if it does not play correctly.", bad: true };
+      return { text: note ?? t("Interrupted. Repair it if it does not play correctly."), bad: true };
     case "failed":
-      return { text: entry.note ?? "Incomplete", bad: true };
+      return { text: note ?? t("Incomplete"), bad: true };
     case "complete":
-      return entry.note ? { text: entry.note, bad: false } : null;
+      return note ? { text: note, bad: false } : null;
   }
 }
 
@@ -32,7 +34,7 @@ export function RecordingsDialog({ onClose }: { onClose: () => void }) {
   const missing = useLoaded(commands.missingRecordings, entries).value ?? [];
   return (
     <Dialog
-      title="Recordings"
+      title={t("Recordings")}
       className="dialog-recordings"
       onClose={onClose}
       footer={
@@ -44,18 +46,18 @@ export function RecordingsDialog({ onClose }: { onClose: () => void }) {
                 missing.forEach((id) => void attempt(commands.forgetRecording(id)))
               }
             >
-              Clear missing files from the list
+              {t("Clear missing files from the list")}
             </Button>
           )}
           <Button icon={FolderOpen} onClick={() => void attempt(commands.openRecordingsFolder())}>
-            Open folder
+            {t("Open folder")}
           </Button>
         </>
       }
     >
       {entries.length === 0 ? (
         <div className="empty">
-          <p>Your recordings appear here when you have made the first one.</p>
+          <p>{t("Your recordings appear here when you have made the first one.")}</p>
         </div>
       ) : (
         <ul className="recordings">
@@ -86,18 +88,18 @@ export function RecordingsDialog({ onClose }: { onClose: () => void }) {
                   disabled={!playable}
                   onClick={() => void attempt(commands.openRecording(entry.id))}
                 >
-                  Play
+                  {t("Play")}
                 </Button>
                 <IconButton
                   icon={Scissors}
-                  label="Create a clip"
+                  label={t("Create a clip|button")}
                   disabled={!playable}
                   onClick={() => openDialog({ type: "clip", recording: entry.id })}
                 />
                 <MenuIconButton
                   icon={Ellipsis}
-                  label={`More for ${fileName(entry.path)}`}
-                  menuLabel="Recording"
+                  label={t("More for {name}", { name: fileName(entry.path) })}
+                  menuLabel={t("Recording")}
                   align="end"
                   entries={() => recordingMenu(entry, lost)}
                 />

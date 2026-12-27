@@ -26,6 +26,7 @@ import { currentStatus } from "../state/status";
 import { inspect, select, useView } from "../state/view";
 import { centerOnCanvas, coverCanvas, normalizeAngle, turnTo } from "./geometry";
 import { hasAudio, hasVideo } from "./sources";
+import { t } from "./text";
 
 /** Size of the picture of a source. Without a picture yet, the box of its place counts. */
 export function nativeSize(source: string, transform: Transform) {
@@ -46,38 +47,38 @@ export const setTransform = (item: SceneItem, transform: Transform) =>
 export function transformMenu(item: SceneItem, source: Source): MenuItem[] {
   const canvas = app().profile.profile.video.base;
   const native = nativeSize(source.id, item.transform);
-  const t = item.transform;
+  const now = item.transform;
   const apply = (next: Transform) => () => void setTransform(item, next);
   const locked = item.locked;
   const turn = (by: number): MenuItem => ({
-    label: by > 0 ? "Rotate right" : "Rotate left",
+    label: by > 0 ? t("Rotate right") : t("Rotate left"),
     disabled: locked || !native,
-    run: () => native && void setTransform(item, turnTo(t, native, normalizeAngle(t.rotation + by))),
+    run: () => native && void setTransform(item, turnTo(now, native, normalizeAngle(now.rotation + by))),
   });
   return [
-    { label: "Fit to canvas", disabled: locked, run: apply(coverCanvas(t, canvas, "fit")) },
-    { label: "Fill canvas", disabled: locked, run: apply(coverCanvas(t, canvas, "fill")) },
-    { label: "Stretch to canvas", disabled: locked, run: apply(coverCanvas(t, canvas, "stretch")) },
+    { label: t("Fit to canvas"), disabled: locked, run: apply(coverCanvas(now, canvas, "fit")) },
+    { label: t("Fill canvas"), disabled: locked, run: apply(coverCanvas(now, canvas, "fill")) },
+    { label: t("Stretch to canvas"), disabled: locked, run: apply(coverCanvas(now, canvas, "stretch")) },
     {
-      label: "Center on canvas",
+      label: t("Center on canvas"),
       disabled: locked || !native,
-      run: () => native && void setTransform(item, centerOnCanvas(t, native, canvas)),
+      run: () => native && void setTransform(item, centerOnCanvas(now, native, canvas)),
     },
     turn(90),
     turn(-90),
     {
-      label: "Flip horizontally",
-      checked: t.flip_horizontal,
+      label: t("Flip horizontally"),
+      checked: now.flip_horizontal,
       disabled: locked,
-      run: apply({ ...t, flip_horizontal: !t.flip_horizontal }),
+      run: apply({ ...now, flip_horizontal: !now.flip_horizontal }),
     },
     {
-      label: "Flip vertically",
-      checked: t.flip_vertical,
+      label: t("Flip vertically"),
+      checked: now.flip_vertical,
       disabled: locked,
-      run: apply({ ...t, flip_vertical: !t.flip_vertical }),
+      run: apply({ ...now, flip_vertical: !now.flip_vertical }),
     },
-    { label: "Original size", disabled: locked, run: apply(structuredClone(TRANSFORM_DEFAULTS)) },
+    { label: t("Original size"), disabled: locked, run: apply(structuredClone(TRANSFORM_DEFAULTS)) },
   ];
 }
 
@@ -92,43 +93,43 @@ export function itemMenu(item: SceneItem, source: Source): MenuEntry[] {
   const first = index <= 0;
   const last = index === items.length - 1;
   return [
-    { label: "Properties", icon: Settings2, run: () => inspect(target) },
-    { label: "Filters", icon: SlidersHorizontal, run: () => inspect(target, "filters") },
+    { label: t("Properties"), icon: Settings2, run: () => inspect(target) },
+    { label: t("Filters"), icon: SlidersHorizontal, run: () => inspect(target, "filters") },
     ...(hasVideo(source)
       ? [
           {
-            label: "Position and size",
+            label: t("Position and size"),
             items: [
               ...transformMenu(item, source),
               "line" as const,
-              { label: "Exact values", run: () => inspect(target, "position") },
+              { label: t("Exact values"), run: () => inspect(target, "position") },
             ],
           },
         ]
       : []),
     {
-      label: "Order",
+      label: t("Order"),
       items: [
-        { label: "Move up", icon: ArrowUp, keys: "Alt+Up", disabled: first, run: move("up") },
-        { label: "Move down", icon: ArrowDown, keys: "Alt+Down", disabled: last, run: move("down") },
-        { label: "Move to front", icon: ArrowUpToLine, disabled: first, run: move("top") },
-        { label: "Move to back", icon: ArrowDownToLine, disabled: last, run: move("bottom") },
+        { label: t("Move up"), icon: ArrowUp, keys: "Alt+Up", disabled: first, run: move("up") },
+        { label: t("Move down"), icon: ArrowDown, keys: "Alt+Down", disabled: last, run: move("down") },
+        { label: t("Move to front"), icon: ArrowUpToLine, disabled: first, run: move("top") },
+        { label: t("Move to back"), icon: ArrowDownToLine, disabled: last, run: move("bottom") },
       ],
     },
     "line",
     {
-      label: item.visible ? "Hide" : "Show",
+      label: item.visible ? t("Hide") : t("Show"),
       icon: item.visible ? EyeOff : Eye,
       run: () => void edit({ type: "set_visible", scene, item: item.id, visible: !item.visible }),
     },
     {
-      label: item.locked ? "Unlock position" : "Lock position",
+      label: item.locked ? t("Unlock position") : t("Lock position"),
       icon: item.locked ? LockOpen : Lock,
       run: () => void edit({ type: "set_locked", scene, item: item.id, locked: !item.locked }),
     },
     "line",
     {
-      label: "Rename",
+      label: t("Rename"),
       icon: Pencil,
       keys: "F2",
       run: () => {
@@ -137,14 +138,14 @@ export function itemMenu(item: SceneItem, source: Source): MenuEntry[] {
       },
     },
     {
-      label: "Duplicate",
+      label: t("Duplicate"),
       icon: Copy,
       keys: "Ctrl+D",
       run: () => void duplicateItem(item, "copy"),
     },
-    { label: "Show a second time", run: () => void duplicateItem(item, "reference") },
+    { label: t("Show a second time"), run: () => void duplicateItem(item, "reference") },
     {
-      label: "Remove",
+      label: t("Remove"),
       icon: Trash2,
       keys: "Delete",
       danger: true,
@@ -156,12 +157,12 @@ export function itemMenu(item: SceneItem, source: Source): MenuEntry[] {
 export function globalAudioMenu(source: Source): MenuEntry[] {
   const target = { source: source.id, item: null };
   return [
-    { label: "Properties", icon: Settings2, run: () => inspect(target) },
-    { label: "Filters", icon: SlidersHorizontal, run: () => inspect(target, "filters") },
-    { label: "Sound settings", run: () => inspect(target, "sound") },
+    { label: t("Properties"), icon: Settings2, run: () => inspect(target) },
+    { label: t("Filters"), icon: SlidersHorizontal, run: () => inspect(target, "filters") },
+    { label: t("Sound settings"), run: () => inspect(target, "sound") },
     "line",
     {
-      label: "Remove from all scenes",
+      label: t("Remove from all scenes"),
       icon: Trash2,
       danger: true,
       run: () => void removeGlobalAudio(source),
@@ -176,19 +177,19 @@ export function sceneMenu(scene: Scene): MenuEntry[] {
   const duplicate = (mode: "reference" | "copy") => () =>
     void edit({ type: "duplicate_scene", scene: scene.id, mode });
   return [
-    { label: "Rename", icon: Pencil, keys: "F2", run: () => useView.setState({ renaming: scene.id }) },
+    { label: t("Rename"), icon: Pencil, keys: "F2", run: () => useView.setState({ renaming: scene.id }) },
     {
-      label: "Duplicate",
+      label: t("Duplicate"),
       icon: Copy,
       items: [
-        { label: "With the same sources", run: duplicate("reference") },
-        { label: "With copies of its sources", run: duplicate("copy") },
+        { label: t("With the same sources"), run: duplicate("reference") },
+        { label: t("With copies of its sources"), run: duplicate("copy") },
       ],
     },
     "line",
-    { label: "Move up", icon: ArrowUp, keys: "Alt+Up", disabled: index <= 0, run: move("up") },
+    { label: t("Move up"), icon: ArrowUp, keys: "Alt+Up", disabled: index <= 0, run: move("up") },
     {
-      label: "Move down",
+      label: t("Move down"),
       icon: ArrowDown,
       keys: "Alt+Down",
       disabled: index === scenes.length - 1,
@@ -196,7 +197,7 @@ export function sceneMenu(scene: Scene): MenuEntry[] {
     },
     "line",
     {
-      label: "Delete",
+      label: t("Delete"),
       icon: Trash2,
       keys: "Delete",
       danger: true,

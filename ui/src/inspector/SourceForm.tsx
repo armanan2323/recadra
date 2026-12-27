@@ -30,9 +30,10 @@ import {
 import { pageAddress } from "../lib/address";
 import { fps, size } from "../lib/format";
 import type { SettingsOf } from "../lib/sources";
+import { type Plain, said, t } from "../lib/text";
 import { useApp } from "../state/app";
 import { useLoaded } from "../state/loaded";
-import { AudioDevicePicker, DevicePicker, PathPicker, WindowPicker } from "./pickers";
+import { AudioDevicePicker, DevicePicker, PathPicker, WindowPicker, displayLabel } from "./pickers";
 
 interface FormProps<T extends SourceTypeId> {
   settings: SettingsOf<T>;
@@ -46,36 +47,33 @@ function DisplayForm({ settings, change }: FormProps<"display">) {
   return (
     <>
       <DevicePicker
-        label="Display"
+        label={t("Display")}
         list={list}
         value={settings.display_id}
         savedName={settings.display_name}
-        none="Primary display"
-        toOption={(d) => ({
-          value: d.id,
-          label: `${d.name} (${d.width} × ${d.height}${d.primary ? ", primary" : ""})`,
-        })}
+        none={t("Primary display")}
+        toOption={(d) => ({ value: d.id, label: displayLabel(d) })}
         onChange={(d) => change({ ...settings, display_id: d?.id ?? "", display_name: d?.name ?? "" })}
       />
       <Toggle
-        label="Show the mouse pointer"
+        label={t("Show the mouse pointer")}
         checked={settings.capture_cursor}
         onChange={(capture_cursor) => change({ ...settings, capture_cursor })}
       />
       <Field
-        label="Method"
+        label={t("Method")}
         hint={
           settings.method === "desktop_duplication"
-            ? "Does not work when Windows assigns the display to another graphics card."
+            ? t("Does not work when Windows assigns the display to another graphics card.")
             : undefined
         }
       >
         <Select
           value={settings.method}
           options={[
-            { value: "auto", label: "Automatic" },
-            { value: "graphics_capture", label: "Windows Graphics Capture" },
-            { value: "desktop_duplication", label: "Desktop Duplication" },
+            { value: "auto", label: t("Automatic") },
+            { value: "graphics_capture", label: t("Windows Graphics Capture") },
+            { value: "desktop_duplication", label: t("Desktop Duplication") },
           ]}
           onChange={(method) => change({ ...settings, method })}
         />
@@ -88,24 +86,24 @@ function WindowForm({ settings, change }: FormProps<"window">) {
   return (
     <>
       <WindowPicker value={settings.target} onChange={(target) => change({ ...settings, target })} />
-      <Field label="Find it again" hint="Used after the window or Recadra was closed.">
+      <Field label={t("Find it again")} hint={t("Used after the window or Recadra was closed.")}>
         <Select
           value={settings.matching}
           options={[
-            { value: "program", label: "By program" },
-            { value: "title", label: "By program and exact title" },
-            { value: "window_type", label: "By program and window type" },
+            { value: "program", label: t("By program") },
+            { value: "title", label: t("By program and exact title") },
+            { value: "window_type", label: t("By program and window type") },
           ]}
           onChange={(matching) => change({ ...settings, matching })}
         />
       </Field>
       <Toggle
-        label="Show the mouse pointer"
+        label={t("Show the mouse pointer")}
         checked={settings.capture_cursor}
         onChange={(capture_cursor) => change({ ...settings, capture_cursor })}
       />
       <Toggle
-        label="Leave out title bar and borders"
+        label={t("Leave out title bar and borders")}
         checked={settings.client_area_only}
         onChange={(client_area_only) => change({ ...settings, client_area_only })}
       />
@@ -117,14 +115,14 @@ function GameForm({ settings, change }: FormProps<"game">) {
   return (
     <>
       <Field
-        label="Capture"
-        hint="Set the game to borderless window mode if nothing appears. Recadra does not modify games."
+        label={t("Capture")}
+        hint={t("Set the game to borderless window mode if nothing appears. Recadra does not modify games.")}
       >
         <Select
           value={settings.mode}
           options={[
-            { value: "any_fullscreen", label: "Any program that fills the screen" },
-            { value: "specific_window", label: "A certain window" },
+            { value: "any_fullscreen", label: t("Any program that fills the screen") },
+            { value: "specific_window", label: t("A certain window") },
           ]}
           onChange={(mode) => change({ ...settings, mode })}
         />
@@ -133,7 +131,7 @@ function GameForm({ settings, change }: FormProps<"game">) {
         <WindowPicker value={settings.target} onChange={(target) => change({ ...settings, target })} />
       )}
       <Toggle
-        label="Show the mouse pointer"
+        label={t("Show the mouse pointer")}
         checked={settings.capture_cursor}
         onChange={(capture_cursor) => change({ ...settings, capture_cursor })}
       />
@@ -157,25 +155,25 @@ function CameraForm({ settings, change }: FormProps<"camera">) {
   return (
     <>
       <DevicePicker
-        label="Camera"
+        label={t("Camera")}
         list={list}
         value={camera}
         savedName={settings.device_name}
-        none={list.value?.length === 0 ? "No camera found" : "Choose a camera"}
-        toOption={(c) => ({ value: c.id, label: c.name })}
+        none={list.value?.length === 0 ? t("No camera found") : t("Choose a camera")}
+        toOption={(c) => ({ value: c.id, label: said(c.name) })}
         onChange={(c) =>
           change({ device_id: c?.id ?? "", device_name: c?.name ?? "", format: null })
         }
       />
       {camera && (
-        <Field label="Format" error={formats.error}>
+        <Field label={t("Format")} error={formats.error}>
           <Select
             value={current ? formatKey(current) : ""}
             options={[
-              { value: "", label: "Automatic" },
+              { value: "", label: t("Automatic") },
               ...options.map((f) => ({
                 value: formatKey(f),
-                label: `${size(f.size)}, ${fps(f.fps)} fps`,
+                label: t("{size}, {fps} fps", { size: size(f.size), fps: fps(f.fps) }),
               })),
             ]}
             onChange={(key) =>
@@ -191,10 +189,10 @@ function CameraForm({ settings, change }: FormProps<"camera">) {
 function ImageForm({ settings, change }: FormProps<"image">) {
   return (
     <PathPicker
-      label="File"
+      label={t("File")}
       choice="image"
       value={settings.path}
-      empty="No picture chosen"
+      empty={t("No picture chosen")}
       onChange={(path) => change({ path })}
     />
   );
@@ -204,19 +202,19 @@ function MediaForm({ settings, change }: FormProps<"media">) {
   return (
     <>
       <PathPicker
-        label="File"
+        label={t("File")}
         choice="media"
         value={settings.path}
-        empty="No file chosen"
+        empty={t("No file chosen")}
         onChange={(path) => change({ ...settings, path })}
       />
       <Toggle
-        label="Repeat"
+        label={t("Repeat")}
         checked={settings.looping}
         onChange={(looping) => change({ ...settings, looping })}
       />
       <Toggle
-        label="Start over when the scene is shown"
+        label={t("Start over when the scene is shown")}
         checked={settings.restart_when_shown}
         onChange={(restart_when_shown) => change({ ...settings, restart_when_shown })}
       />
@@ -224,7 +222,7 @@ function MediaForm({ settings, change }: FormProps<"media">) {
   );
 }
 
-const STYLES: { key: keyof FontStyle; label: string; icon: typeof Bold }[] = [
+const STYLES: { key: keyof FontStyle; label: Plain; icon: typeof Bold }[] = [
   { key: "bold", label: "Bold", icon: Bold },
   { key: "italic", label: "Italic", icon: Italic },
   { key: "underline", label: "Underline", icon: Underline },
@@ -237,7 +235,7 @@ function TextForm({ settings, change }: FormProps<"text">) {
   const canvas = useApp((a) => a.profile.profile.video.base);
   return (
     <>
-      <Field label="Text" stacked>
+      <Field label={t("Text")} stacked>
         <TextArea
           rows={3}
           maxLength={20_000}
@@ -245,19 +243,26 @@ function TextForm({ settings, change }: FormProps<"text">) {
           onChange={(text) => change({ ...settings, text })}
         />
       </Field>
-      <Field label="Font" error={fonts.error}>
+      <Field label={t("Font")} error={fonts.error}>
         <Select
           value={settings.font}
           options={[
             ...(names.includes(settings.font)
               ? []
-              : [{ value: settings.font, label: fonts.loading ? settings.font : `${settings.font} (not installed)` }]),
+              : [
+                  {
+                    value: settings.font,
+                    label: fonts.loading
+                      ? settings.font
+                      : t("{font} (not installed)", { font: settings.font }),
+                  },
+                ]),
             ...names.map((name) => ({ value: name, label: name })),
           ]}
           onChange={(font) => change({ ...settings, font })}
         />
       </Field>
-      <Field label="Size">
+      <Field label={t("Size")}>
         <NumberInput
           value={settings.size}
           onChange={(value) => change({ ...settings, size: value })}
@@ -266,13 +271,13 @@ function TextForm({ settings, change }: FormProps<"text">) {
           unit="px"
         />
       </Field>
-      <Field label="Style">
+      <Field label={t("Style")}>
         <span className="segments">
           {STYLES.map(({ key, label, icon: Icon }) => (
-            <label key={key} data-tip={label}>
+            <label key={key} data-tip={t(label)}>
               <input
                 type="checkbox"
-                aria-label={label}
+                aria-label={t(label)}
                 checked={settings.style[key]}
                 onChange={(e) =>
                   change({ ...settings, style: { ...settings.style, [key]: e.target.checked } })
@@ -285,30 +290,30 @@ function TextForm({ settings, change }: FormProps<"text">) {
           ))}
         </span>
       </Field>
-      <Field label="Color">
+      <Field label={t("Color")}>
         <ColorInput
-          label="Color of the text"
+          label={t("Color of the text")}
           withAlpha
           value={settings.color}
           onChange={(color) => change({ ...settings, color })}
         />
       </Field>
       <Toggle
-        label="Background"
+        label={t("Background")}
         checked={settings.background !== null}
         onChange={(on) => change({ ...settings, background: on ? "#000000a0" : null })}
       />
       {settings.background !== null && (
-        <Field label="Color">
+        <Field label={t("Color")}>
           <ColorInput
-            label="Color of the background"
+            label={t("Color of the background")}
             withAlpha
             value={settings.background}
             onChange={(background) => change({ ...settings, background })}
           />
         </Field>
       )}
-      <Field label="Outline">
+      <Field label={t("Outline")}>
         <NumberInput
           value={settings.outline_width}
           onChange={(outline_width) => change({ ...settings, outline_width })}
@@ -319,29 +324,29 @@ function TextForm({ settings, change }: FormProps<"text">) {
         />
       </Field>
       {settings.outline_width > 0 && (
-        <Field label="Color">
+        <Field label={t("Color")}>
           <ColorInput
-            label="Color of the outline"
+            label={t("Color of the outline")}
             withAlpha
             value={settings.outline_color}
             onChange={(outline_color) => change({ ...settings, outline_color })}
           />
         </Field>
       )}
-      <Field label="Alignment">
+      <Field label={t("Alignment")}>
         <Segments
-          label="Alignment"
+          label={t("Alignment")}
           value={settings.align}
           options={[
-            { value: "left", label: "Left", content: <TextAlignStart size={14} aria-hidden /> },
-            { value: "center", label: "Center", content: <TextAlignCenter size={14} aria-hidden /> },
-            { value: "right", label: "Right", content: <TextAlignEnd size={14} aria-hidden /> },
+            { value: "left", label: t("Left"), content: <TextAlignStart size={14} aria-hidden /> },
+            { value: "center", label: t("Center"), content: <TextAlignCenter size={14} aria-hidden /> },
+            { value: "right", label: t("Right"), content: <TextAlignEnd size={14} aria-hidden /> },
           ]}
           onChange={(align) => change({ ...settings, align })}
         />
       </Field>
       <Toggle
-        label="Fixed area with line breaks"
+        label={t("Fixed area with line breaks")}
         checked={settings.area !== null}
         onChange={(on) =>
           change({
@@ -355,18 +360,18 @@ function TextForm({ settings, change }: FormProps<"text">) {
       {settings.area && (
         <>
           <SizeField
-            label="Area"
+            label={t("Area")}
             value={settings.area}
             onChange={(area) => change({ ...settings, area })}
           />
-          <Field label="Position">
+          <Field label={t("Position")}>
             <Segments
-              label="Vertical position"
+              label={t("Vertical position")}
               value={settings.vertical_align}
               options={[
-                { value: "top", label: "Top", content: <AlignStartVertical size={14} aria-hidden /> },
-                { value: "middle", label: "Middle", content: <AlignCenterVertical size={14} aria-hidden /> },
-                { value: "bottom", label: "Bottom", content: <AlignEndVertical size={14} aria-hidden /> },
+                { value: "top", label: t("Top"), content: <AlignStartVertical size={14} aria-hidden /> },
+                { value: "middle", label: t("Middle"), content: <AlignCenterVertical size={14} aria-hidden /> },
+                { value: "bottom", label: t("Bottom"), content: <AlignEndVertical size={14} aria-hidden /> },
               ]}
               onChange={(vertical_align) => change({ ...settings, vertical_align })}
             />
@@ -390,7 +395,7 @@ function SizeField({
     <Field label={label}>
       <span className="pair">
         <NumberInput
-          label="Width"
+          label={t("Width")}
           value={value.width}
           onChange={(width) => onChange({ ...value, width })}
           min={1}
@@ -398,7 +403,7 @@ function SizeField({
         />
         <span aria-hidden>×</span>
         <NumberInput
-          label="Height"
+          label={t("Height")}
           value={value.height}
           onChange={(height) => onChange({ ...value, height })}
           min={1}
@@ -412,16 +417,16 @@ function SizeField({
 function ColorForm({ settings, change }: FormProps<"color">) {
   return (
     <>
-      <Field label="Color">
+      <Field label={t("Color")}>
         <ColorInput
-          label="Color"
+          label={t("Color")}
           withAlpha
           value={settings.color}
           onChange={(color) => change({ ...settings, color })}
         />
       </Field>
       <SizeField
-        label="Size"
+        label={t("Size")}
         value={settings.size}
         onChange={(value) => change({ ...settings, size: value })}
       />
@@ -446,7 +451,7 @@ function OutputForm({ settings, change }: FormProps<"audio_output">) {
       flow="output"
       value={settings.device_id}
       savedName={settings.device_name}
-      hint="Records everything that this device plays."
+      hint={t("Records everything that this device plays.")}
       onChange={(device_id, device_name) => change({ device_id, device_name })}
     />
   );
@@ -481,28 +486,28 @@ function BrowserForm({ settings, change, live }: FormProps<"browser">) {
   const css = useWhole(live, settings.css, (text) => change({ ...settings, css: text }));
   return (
     <>
-      <Field label="Address">
+      <Field label={t("Address")}>
         <TextInput {...address} inputMode="url" placeholder="https://" maxLength={8000} />
       </Field>
       <SizeField
-        label="Page size"
+        label={t("Page size")}
         value={settings.size}
         onChange={(value) => change({ ...settings, size: value })}
       />
-      <Field label="Styles (CSS)" hint="Applied to the page, for example to hide its background." stacked>
+      <Field label={t("Styles (CSS)")} hint={t("Applied to the page, for example to hide its background.")} stacked>
         <TextArea {...css} rows={3} maxLength={100_000} spellCheck={false} />
       </Field>
       <Toggle
-        label="Load again when shown"
+        label={t("Load again when shown")}
         checked={settings.reload_when_shown}
         onChange={(reload_when_shown) => change({ ...settings, reload_when_shown })}
         hint={
           settings.reload_when_shown
-            ? "The page is closed while it is hidden."
-            : "The page stays open while it is hidden."
+            ? t("The page is closed while it is hidden.")
+            : t("The page stays open while it is hidden.")
         }
       />
-      <p className="form-note">Pages have no sound here and cannot be clicked.</p>
+      <p className="form-note">{t("Pages have no sound here and cannot be clicked.")}</p>
     </>
   );
 }

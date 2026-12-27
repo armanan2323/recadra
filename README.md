@@ -64,6 +64,7 @@ Get-FileHash .\Recadra-*
 - Transitions, global hotkeys, profiles, scene collections, import and export
 - Audio plugins in a WebAssembly sandbox
 - Log, performance counters and a report without private data
+- Interface in English and Russian
 
 There are no accounts, no usage statistics and no uploads. Recadra only uses the network when
 you start a stream or add a web page to a scene.
@@ -79,7 +80,7 @@ creates a vertical video next to the recording, which itself stays as it is.
 
 This is an early version. It has many automated tests, but so far it has only been used on one
 notebook with Intel and NVIDIA graphics. AMD encoders, HDR, more than one display and public
-streaming services are not tested. The interface is in English only, and web pages have no sound.
+streaming services are not tested, and web pages have no sound.
 
 [docs/FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md) lists every feature with its tests.
 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) says what does not work. If something else
@@ -133,6 +134,8 @@ powershell -ExecutionPolicy Bypass -File scripts/package.ps1
 - [Architecture decisions](docs/ARCHITECTURE_DECISIONS.md)
 - [Capture and encoding on real devices](docs/CAPABILITIES.md)
 - [Plugins](docs/PLUGINS.md)
+- Texts are English in the code. Their Russian translation is in [ui/src/texts](ui/src/texts), and the
+  tests name what is missing there.
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md), [audit](docs/PROJECT_AUDIT.md) and
   [tools](docs/TOOLING.md)
 

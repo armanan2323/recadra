@@ -16,11 +16,13 @@ import type { Source } from "../bindings/Source";
 import type { SourceKind } from "../bindings/SourceKind";
 import type { SourceTypeId } from "../bindings/SourceTypeId";
 import { SOURCE_DEFAULTS } from "../bindings/defaults";
+import type { Plain } from "./text";
 
 export interface SourceTypeInfo {
-  /** Also the name of new sources. */
-  label: string;
-  description: string;
+  label: Plain;
+  /** Name of new sources, if the label is too long for the mixer. */
+  name?: Plain;
+  description: Plain;
   icon: LucideIcon;
   video: boolean;
   audio: boolean;
@@ -99,6 +101,7 @@ export const SOURCE_TYPES: Record<SourceTypeId, SourceTypeInfo> = {
   },
   audio_output: {
     label: "Desktop audio",
+    name: "Desktop audio|name",
     description: "What you hear through speakers or headphones.",
     icon: AudioLines,
     video: false,
@@ -137,7 +140,3 @@ export const kindOf = (source: Source): SourceKind =>
 
 export const hasAudio = (source: Source): boolean => SOURCE_TYPES[source.type].audio;
 export const hasVideo = (source: Source): boolean => SOURCE_TYPES[source.type].video;
-
-export const DEFAULT_NAMES = Object.fromEntries(
-  ADDABLE.map((type) => [type, SOURCE_TYPES[type].label]),
-);

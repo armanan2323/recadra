@@ -9,6 +9,7 @@ import { Tabs } from "../components/Tabs";
 import { Slider } from "../components/fields";
 import { duration } from "../lib/format";
 import { SOURCE_TYPES, hasAudio, hasVideo, kindOf } from "../lib/sources";
+import { said, t } from "../lib/text";
 import { useApp } from "../state/app";
 import { useLive } from "../state/live";
 import { attempt } from "../state/notices";
@@ -28,9 +29,9 @@ function Problem({ source }: { source: Source }) {
   if (!reason) return null;
   return (
     <div className="problem" role="alert">
-      <p>{reason}</p>
+      <p>{said(reason)}</p>
       <Button icon={RotateCcw} onClick={() => void attempt(commands.reopenSource(source.id))}>
-        Try again
+        {t("Try again")}
       </Button>
     </div>
   );
@@ -47,21 +48,22 @@ function MediaControls({ source }: { source: Source }) {
   return (
     <div className="media">
       <div className="button-row">
-        <IconButton icon={SkipBack} label="Start over" onClick={run({ action: "restart" })} />
+        <IconButton icon={SkipBack} label={t("Start over")} onClick={run({ action: "restart" })} />
         <IconButton
           icon={playing ? Pause : Play}
-          label={playing ? "Pause" : "Play"}
+          label={playing ? t("Pause") : t("Play")}
           onClick={run({ action: playing ? "pause" : "play" })}
         />
-        <IconButton icon={Square} label="Stop" onClick={run({ action: "stop" })} />
+        <IconButton icon={Square} label={t("Stop")} onClick={run({ action: "stop" })} />
         <span className="media-time">
-          {duration(position)}
-          {media.duration_ms > 0 && ` of ${duration(media.duration_ms)}`}
+          {media.duration_ms > 0
+            ? t("{part} of {all}", { part: duration(position), all: duration(media.duration_ms) })
+            : duration(position)}
         </span>
       </div>
       {media.duration_ms > 0 && (
         <Slider
-          label="Position in the file"
+          label={t("Position in the file")}
           valueText={duration(position)}
           value={Math.min(position, media.duration_ms)}
           onChange={seek}
@@ -81,7 +83,7 @@ function PageControls({ source }: { source: Source }) {
   return (
     <div className="button-row">
       <Button icon={RotateCcw} onClick={() => void attempt(commands.reopenSource(source.id))}>
-        Load page again
+        {t("Load page again")}
       </Button>
     </div>
   );
@@ -103,7 +105,7 @@ function Properties({ source }: { source: Source }) {
       {source.type === "media" && <MediaControls source={source} />}
       {source.type === "browser" && <PageControls source={source} />}
       {uses > 1 && (
-        <p className="form-note">Changes apply to all {uses} scenes that show this source.</p>
+        <p className="form-note">{t("Changes apply to all {count} scenes that show this source.", { count: uses })}</p>
       )}
     </>
   );
@@ -116,44 +118,45 @@ export function Inspector() {
   if (!target) {
     return (
       <div className="empty">
-        <p>Select a source in the list or in the preview to change it.</p>
+        <p>{t("Select a source in the list or in the preview to change it.")}</p>
       </div>
     );
   }
   const { source, item } = target;
   const { icon: Icon, label } = SOURCE_TYPES[source.type];
+  const type = t(label);
   const tabs: { id: InspectorTab; label: string; content: ReactNode }[] = [
-    { id: "settings", label: "Settings", content: <Properties key={source.id} source={source} /> },
+    { id: "settings", label: t("Settings"), content: <Properties key={source.id} source={source} /> },
     ...(item && hasVideo(source)
       ? [
           {
             id: "position" as const,
-            label: "Position",
+            label: t("Position"),
             content: <PositionForm key={item.id} item={item} source={source} />,
           },
         ]
       : []),
-    { id: "filters", label: "Filters", content: <FiltersForm key={source.id} source={source} /> },
+    { id: "filters", label: t("Filters"), content: <FiltersForm key={source.id} source={source} /> },
     ...(hasAudio(source)
       ? [
           {
             id: "sound" as const,
-            label: "Sound",
+            label: t("Sound"),
             content: <SoundForm key={source.id} source={source} />,
           },
         ]
       : []),
   ];
-  const tab = tabs.find((t) => t.id === wanted) ?? tabs[0];
+  const tab = tabs.find(({ id }) => id === wanted) ?? tabs[0];
   return (
     <div className="inspector">
       <header className="inspector-head">
         <Icon size={16} aria-hidden />
         <h3 className="clip">{source.name}</h3>
-        <span className="inspector-type">{label === source.name ? "" : label}</span>
+        <span className="inspector-type">{type === source.name ? "" : type}</span>
       </header>
       <Tabs
-        label="Properties of the source"
+        label={t("Properties of the source")}
         tabs={tabs}
         active={tab?.id ?? "settings"}
         onChange={(inspector) => useView.setState({ inspector })}

@@ -7,6 +7,7 @@ import * as commands from "../bindings/commands";
 import { type MenuEntry, MenuButton, closeMenu, openMenu, useMenu } from "../components/Menu";
 import { duration, kbps } from "../lib/format";
 import { itemMenu, transformMenu } from "../lib/menus";
+import { type Plain, t } from "../lib/text";
 import {
   addScene,
   duplicateItem,
@@ -40,7 +41,7 @@ function exit(): void {
 }
 
 interface TopMenu {
-  label: string;
+  label: Plain;
   entries: () => MenuEntry[];
 }
 
@@ -48,27 +49,27 @@ const MENUS: TopMenu[] = [
   {
     label: "File",
     entries: () => [
-      { label: "Add source…", run: () => openDialog({ type: "add_source" }) },
-      { label: "Add scene", run: () => void addScene() },
+      { label: t("Add source…"), run: () => openDialog({ type: "add_source" }) },
+      { label: t("Add scene"), run: () => void addScene() },
       "line",
-      { label: "Import scenes…", run: () => void importScenes() },
-      { label: "Export scenes…", run: () => void attempt(commands.exportCollection()) },
-      { label: "Import profile…", run: () => void importProfile() },
-      { label: "Export profile…", run: () => void attempt(commands.exportProfile()) },
+      { label: t("Import scenes…"), run: () => void importScenes() },
+      { label: t("Export scenes…"), run: () => void attempt(commands.exportCollection()) },
+      { label: t("Import profile…"), run: () => void importProfile() },
+      { label: t("Export profile…"), run: () => void attempt(commands.exportProfile()) },
       "line",
-      { label: "Recordings…", run: () => openDialog({ type: "recordings" }) },
+      { label: t("Recordings…"), run: () => openDialog({ type: "recordings" }) },
       {
-        label: "Open recordings folder",
+        label: t("Open recordings folder"),
         run: () => void attempt(commands.openRecordingsFolder()),
       },
       "line",
       {
-        label: "Settings…",
+        label: t("Settings…"),
         keys: "Ctrl+Comma",
         run: () => openDialog({ type: "settings", page: "general" }),
       },
       "line",
-      { label: "Exit", run: exit },
+      { label: t("Exit"), run: exit },
     ],
   },
   {
@@ -79,44 +80,44 @@ const MENUS: TopMenu[] = [
       const item = target?.item;
       return [
         {
-          label: "Undo",
+          label: t("Undo"),
           keys: "Ctrl+Z",
           disabled: !can_undo,
           run: () => void attempt(commands.undo()),
         },
         {
-          label: "Redo",
+          label: t("Redo"),
           keys: "Ctrl+Y",
           disabled: !can_redo,
           run: () => void attempt(commands.redo()),
         },
         "line",
         {
-          label: "Rename source",
+          label: t("Rename source"),
           keys: "F2",
           disabled: !item,
           run: () => useView.setState({ renaming: item?.id ?? null }),
         },
         {
-          label: "Duplicate source",
+          label: t("Duplicate source"),
           keys: "Ctrl+D",
           disabled: !item,
           run: () => item && void duplicateItem(item, "copy"),
         },
         {
-          label: "Remove source",
+          label: t("Remove source"),
           keys: "Delete",
           disabled: !target,
           run: () => void removeSelected(),
         },
         "line",
         {
-          label: "Position and size",
+          label: t("Position and size"),
           disabled: !item,
           items: item ? transformMenu(item, target.source) : [],
         },
         {
-          label: "More for this source",
+          label: t("More for this source"),
           disabled: !item,
           items: item ? itemMenu(item, target.source) : [],
         },
@@ -134,22 +135,22 @@ const MENUS: TopMenu[] = [
       });
       return [
         {
-          label: "Preview",
+          label: t("Preview"),
           checked: settings.preview_enabled,
           run: () => void updateSettings({ preview_enabled: !settings.preview_enabled }),
         },
         {
-          label: "Snap to edges",
+          label: t("Snap to edges"),
           checked: settings.snapping,
           run: () => void updateSettings({ snapping: !settings.snapping }),
         },
         "line",
-        theme("dark", "Dark"),
-        theme("light", "Light"),
-        theme("system", "Same as Windows"),
+        theme("dark", t("Dark")),
+        theme("light", t("Light")),
+        theme("system", t("Same as Windows")),
         "line",
         {
-          label: "Reset panel sizes",
+          label: t("Reset panel sizes"),
           run: () => {
             resizePanels(DEFAULT_SIZES);
             savePanelSizes();
@@ -167,30 +168,30 @@ const MENUS: TopMenu[] = [
       const replay = status?.replay.phase ?? "off";
       return [
         {
-          label: recording ? "Stop recording" : "Start recording",
+          label: recording ? t("Stop recording") : t("Start recording"),
           run: () => void toggleRecording(),
         },
-        { label: streaming ? "End stream" : "Go live", run: () => void toggleStreaming() },
-        { label: "Take a screenshot", run: () => void attempt(commands.takeScreenshot()) },
+        { label: streaming ? t("End stream") : t("Go live"), run: () => void toggleStreaming() },
+        { label: t("Take a screenshot"), run: () => void attempt(commands.takeScreenshot()) },
         "line",
         {
-          label: replay === "off" ? "Switch replay on" : "Switch replay off",
+          label: replay === "off" ? t("Switch replay on") : t("Switch replay off"),
           disabled: replay === "starting" || replay === "stopping",
           run: () => void toggleReplay(),
         },
-        { label: "Save replay", disabled: replay !== "on", run: () => void saveReplay() },
+        { label: t("Save replay"), disabled: replay !== "on", run: () => void saveReplay() },
         "line",
-        { label: "Hotkeys…", run: () => openDialog({ type: "settings", page: "hotkeys" }) },
-        { label: "Encoders…", run: () => openDialog({ type: "settings", page: "encoders" }) },
-        { label: "Plugins…", run: () => openDialog({ type: "settings", page: "plugins" }) },
+        { label: t("Hotkeys…"), run: () => openDialog({ type: "settings", page: "hotkeys" }) },
+        { label: t("Encoders…"), run: () => openDialog({ type: "settings", page: "encoders" }) },
+        { label: t("Plugins…"), run: () => openDialog({ type: "settings", page: "plugins" }) },
         "line",
         {
-          label: "Performance…",
+          label: t("Performance…"),
           run: () => openDialog({ type: "diagnostics", tab: "performance" }),
         },
-        { label: "Log…", run: () => openDialog({ type: "diagnostics", tab: "log" }) },
+        { label: t("Log…"), run: () => openDialog({ type: "diagnostics", tab: "log" }) },
         {
-          label: "Diagnostics report…",
+          label: t("Diagnostics report…"),
           run: () => openDialog({ type: "diagnostics", tab: "report" }),
         },
       ];
@@ -199,9 +200,9 @@ const MENUS: TopMenu[] = [
   {
     label: "Help",
     entries: () => [
-      { label: "Keyboard shortcuts", keys: "F1", run: () => openDialog({ type: "shortcuts" }) },
-      { label: "Setup assistant…", run: () => openDialog({ type: "welcome" }) },
-      { label: "About Recadra", run: () => openDialog({ type: "about" }) },
+      { label: t("Keyboard shortcuts"), keys: "F1", run: () => openDialog({ type: "shortcuts" }) },
+      { label: t("Setup assistant…"), run: () => openDialog({ type: "welcome" }) },
+      { label: t("About Recadra"), run: () => openDialog({ type: "about" }) },
     ],
   },
 ];
@@ -216,7 +217,7 @@ function MenuBar() {
     if (!menu || !(button instanceof HTMLElement)) return;
     button.focus();
     openMenu({
-      label: menu.label,
+      label: t(menu.label),
       entries: menu.entries(),
       anchor: button.getBoundingClientRect(),
       align: "start",
@@ -227,14 +228,14 @@ function MenuBar() {
   };
   const barIsOpen = owner !== null && owner.parentElement?.getAttribute("role") === "menubar";
   return (
-    <div ref={bar} role="menubar" aria-label="Main menu" className="menubar">
+    <div ref={bar} role="menubar" aria-label={t("Main menu")} className="menubar">
       {MENUS.map(({ label }, index) => (
         <button
           key={label}
           type="button"
           role="menuitem"
           aria-haspopup="menu"
-          aria-expanded={barIsOpen && owner.textContent === label}
+          aria-expanded={barIsOpen && owner.textContent === t(label)}
           tabIndex={index === 0 ? 0 : -1}
           className="menubar-item"
           onClick={(e) => {
@@ -256,7 +257,7 @@ function MenuBar() {
             }
           }}
         >
-          {label}
+          {t(label)}
         </button>
       ))}
     </div>
@@ -293,44 +294,44 @@ function profileMenu(): MenuEntry[] {
     ...choices(profiles, current.id, busy, (id) => commands.openProfile(id)),
     "line",
     {
-      label: "New profile…",
+      label: t("New profile…"),
       disabled: busy,
       run: () =>
-        void askName("New profile", "Create profile", "Profile", false, commands.newProfile),
+        void askName(t("New profile"), t("Create profile"), t("Profile"), false, commands.newProfile),
     },
     {
-      label: "Duplicate profile…",
+      label: t("Duplicate profile…"),
       disabled: busy,
       run: () =>
         void askName(
-          "Duplicate profile",
-          "Create copy",
+          t("Duplicate profile"),
+          t("Create copy"),
           current.name,
           false,
           commands.duplicateProfile,
         ),
     },
     {
-      label: "Rename profile…",
+      label: t("Rename profile…"),
       run: () =>
         openDialog({
           type: "name",
-          title: "Rename profile",
-          action: "Rename",
+          title: t("Rename profile"),
+          action: t("Rename"),
           value: current.name,
           submit: (name) => commands.setProfile({ ...app().profile.profile, name }),
         }),
     },
     {
-      label: "Delete profile",
+      label: t("Delete profile"),
       danger: true,
       disabled: busy || profiles.length < 2,
       run: () =>
         void confirm({
-          title: `Delete the profile "${current.name}"?`,
+          title: t("Delete the profile \"{name}\"?", { name: current.name }),
           message:
-            "Its video, audio, recording and streaming settings and its stream key are deleted. Your recordings stay.",
-          action: "Delete profile",
+            t("Its video, audio, recording and streaming settings and its stream key are deleted. Your recordings stay."),
+          action: t("Delete profile"),
           danger: true,
         }).then((yes) => yes && attempt(commands.deleteProfile(current.id))),
     },
@@ -344,47 +345,47 @@ function collectionMenu(): MenuEntry[] {
     ...choices(collections, current.id, false, (id) => commands.openCollection(id)),
     "line",
     {
-      label: "New scene collection…",
+      label: t("New scene collection…"),
       run: () =>
         void askName(
-          "New scene collection",
-          "Create collection",
-          "Scenes",
+          t("New scene collection"),
+          t("Create collection"),
+          t("Scenes"),
           true,
           commands.newCollection,
         ),
     },
     {
-      label: "Duplicate scene collection…",
+      label: t("Duplicate scene collection…"),
       run: () =>
         void askName(
-          "Duplicate scene collection",
-          "Create copy",
+          t("Duplicate scene collection"),
+          t("Create copy"),
           current.name,
           true,
           commands.duplicateCollection,
         ),
     },
     {
-      label: "Rename scene collection…",
+      label: t("Rename scene collection…"),
       run: () =>
         openDialog({
           type: "name",
-          title: "Rename scene collection",
-          action: "Rename",
+          title: t("Rename scene collection"),
+          action: t("Rename"),
           value: current.name,
           submit: commands.renameCollection,
         }),
     },
     {
-      label: "Delete scene collection",
+      label: t("Delete scene collection"),
       danger: true,
       disabled: collections.length < 2,
       run: () =>
         void confirm({
-          title: `Delete "${current.name}"?`,
-          message: "All scenes and sources of this collection are deleted. This cannot be undone.",
-          action: "Delete collection",
+          title: t("Delete \"{name}\"?", { name: current.name }),
+          message: t("All scenes and sources of this collection are deleted. This cannot be undone."),
+          action: t("Delete collection"),
           danger: true,
         }).then((yes) => yes && attempt(commands.deleteCollection(current.id))),
     },
@@ -404,16 +405,14 @@ const choices = (
     run: () => void attempt(open(entry.id)),
   }));
 
-const RECORDER_TEXT: Record<RecorderPhase, string> = {
-  idle: "",
+const RECORDER_TEXT: Record<Exclude<RecorderPhase, "idle">, Plain> = {
   starting: "Starting",
   recording: "Recording",
   paused: "Paused",
   finishing: "Saving",
 };
 
-const REPLAY_TEXT: Record<ReplayPhase, string> = {
-  off: "",
+const REPLAY_TEXT: Record<Exclude<ReplayPhase, "off">, Plain> = {
   starting: "Starting replay",
   on: "Replay on",
   stopping: "Ending replay",
@@ -429,10 +428,10 @@ function Tally() {
   const servers = stream?.servers ?? [];
   const reached = servers.filter(({ network }) => network.phase === "live");
   return (
-    <div className="tallies" role="status" aria-label="Recording, stream and replay">
+    <div className="tallies" role="status" aria-label={t("Recording, stream and replay")}>
       {recorder && recorder.phase !== "idle" && (
         <span className={recorder.phase === "recording" ? "tally" : "tally tally-hold"}>
-          {RECORDER_TEXT[recorder.phase]}{" "}
+          {t(RECORDER_TEXT[recorder.phase])}{" "}
           {recording && <time aria-hidden>{duration(recording.output.duration_ms)}</time>}
         </span>
       )}
@@ -440,13 +439,13 @@ function Tally() {
         <span className={streamer.phase === "live" ? "tally" : "tally tally-hold"}>
           {streamer.phase === "live"
             ? reached.length < servers.length
-              ? `Live on ${reached.length} of ${servers.length}`
-              : "Live"
+              ? t("Live on {reached} of {all}", { reached: reached.length, all: servers.length })
+              : t("Live|state")
             : streamer.phase === "reconnecting"
-              ? "Reconnecting"
+              ? t("Reconnecting")
               : streamer.phase === "connecting"
-                ? "Connecting"
-                : "Ending"}{" "}
+                ? t("Connecting")
+                : t("Ending")}{" "}
           {stream && <time aria-hidden>{duration(stream.output.duration_ms)}</time>}
           {stream && streamer.phase === "live" && (
             <span className="tally-rate" aria-hidden>
@@ -457,7 +456,7 @@ function Tally() {
       )}
       {replay && replay.phase !== "off" && (
         <span className="tally tally-replay">
-          {replay.saving ? "Saving replay" : REPLAY_TEXT[replay.phase]}
+          {t(replay.saving ? "Saving replay" : REPLAY_TEXT[replay.phase])}
         </span>
       )}
     </div>
@@ -476,11 +475,11 @@ export function TopBar() {
         <MenuButton
           kind="quiet"
           icon={Layers}
-          menuLabel="Scene collection"
+          menuLabel={t("Scene collection")}
           align="end"
           entries={collectionMenu}
-          tip="Scene collection"
-          aria-label={`Scene collection: ${collection}`}
+          tip={t("Scene collection")}
+          aria-label={t("Scene collection: {collection}", { collection })}
         >
           <span className="clip">{collection}</span>
           <ChevronDown size={13} aria-hidden />
@@ -488,11 +487,11 @@ export function TopBar() {
         <MenuButton
           kind="quiet"
           icon={SlidersHorizontal}
-          menuLabel="Profile"
+          menuLabel={t("Profile")}
           align="end"
           entries={profileMenu}
-          tip="Profile with video, audio, recording and streaming settings"
-          aria-label={`Profile: ${profile}`}
+          tip={t("Profile with video, audio, recording and streaming settings")}
+          aria-label={t("Profile: {profile}", { profile })}
         >
           <span className="clip">{profile}</span>
           <ChevronDown size={13} aria-hidden />

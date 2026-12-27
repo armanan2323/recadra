@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { Level } from "../bindings/Level";
 import type { LevelReport } from "../bindings/LevelReport";
+import { t } from "../lib/text";
 import { onLevels } from "../state/status";
 import { useTheme } from "../state/theme";
 
@@ -145,7 +146,7 @@ export function Meter({
         element.setAttribute("aria-valuenow", String(Math.max(FLOOR_DB, Math.round(loudest))));
         element.setAttribute(
           "aria-valuetext",
-          loudest <= FLOOR_DB ? "Silent" : `${Math.round(loudest)} decibels`,
+          loudest <= FLOOR_DB ? t("Silent") : t("{level} decibels", { level: Math.round(loudest) }),
         );
       }
     };

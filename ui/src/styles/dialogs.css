@@ -166,7 +166,8 @@
   font-size: var(--size-small);
 }
 
-.setting + .setting {
+.setting + .setting,
+.setting + .form-note {
   margin-top: 10px;
 }
 
@@ -405,7 +406,10 @@
 .dialog-welcome .form {
   --label-width: 128px;
   gap: 10px;
-  margin-top: 16px;
+}
+
+.dialog-welcome .dialog-body > p {
+  margin-block: 16px;
 }
 
 .dialog-welcome .toggle {
@@ -429,7 +433,7 @@
 
 .recordings > li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 6px;
   padding: 7px 4px 7px 8px;
@@ -592,7 +596,7 @@ progress::-webkit-progress-value {
 
 .shortcuts > div {
   display: grid;
-  grid-template-columns: 170px minmax(0, 1fr);
+  grid-template-columns: 200px minmax(0, 1fr);
   gap: 12px;
   padding: 2px 0;
 }
@@ -600,6 +604,7 @@ progress::-webkit-progress-value {
 .shortcuts dt > kbd {
   color: var(--text-2);
   font-size: inherit;
+  white-space: normal;
 }
 
 .about {

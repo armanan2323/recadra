@@ -3,7 +3,9 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use recadra_core::{CollectionId, Context, Error, ErrorKind, ProfileId, Result};
+use recadra_core::{
+    CollectionId, Context, Error, ErrorKind, ProfileId, Result, said, set_language,
+};
 use recadra_scenes::SceneCollection;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -112,7 +114,7 @@ impl ProjectStore {
     }
 
     /// Restores the last session, creating a first profile and scene collection
-    /// when there are none.
+    /// when there are none. From here on, the program speaks the language of the settings.
     pub fn restore(&self) -> Result<Restored> {
         let mut notes = Vec::new();
         let mut settings: AppSettings =
@@ -122,9 +124,14 @@ impl ProjectStore {
             settings = AppSettings {
                 active_profile: settings.active_profile,
                 active_collection: settings.active_collection,
+                language: settings.language,
                 setup_finished: settings.setup_finished,
                 ..Default::default()
             };
+        }
+        // Before anything new gets a name.
+        if let Some(language) = settings.language {
+            set_language(language);
         }
 
         let profiles = self.profiles();
@@ -135,7 +142,7 @@ impl ProjectStore {
         let profile = match profile {
             Some(p) => p,
             None => {
-                let p = Profile::new(&free_name("Default", &profiles));
+                let p = Profile::new(&free_name(&said("Default"), &profiles));
                 self.save_profile(&p)?;
                 p
             }
@@ -152,7 +159,7 @@ impl ProjectStore {
         let collection = match collection {
             Some(c) => c,
             None => {
-                let c = SceneCollection::new(&free_name("Scenes", &collections));
+                let c = SceneCollection::new(&free_name(&said("Scenes"), &collections));
                 self.save_collection(&c)?;
                 c
             }
@@ -221,11 +228,11 @@ impl ProjectStore {
         let mut profile = loaded.value;
         if let Err(e) = profile.validate() {
             notes.push(format!("The profile \"{}\" was reset: {e}", profile.name));
-            let fresh = Profile::new(if profile.name.trim().is_empty() {
-                "Profile"
+            let fresh = if profile.name.trim().is_empty() {
+                Profile::new(&said("Profile"))
             } else {
-                &profile.name
-            });
+                Profile::new(&profile.name)
+            };
             profile = Profile {
                 id: profile.id,
                 ..fresh
@@ -313,11 +320,10 @@ impl ProjectStore {
         let mut collection: SceneCollection = COLLECTION.read(source)?;
         notes.extend(collection.repair());
         collection.id = CollectionId::new();
-        let name = collection.name.trim();
-        collection.name = free_name(
-            if name.is_empty() { "Scenes" } else { name },
-            &self.collections(),
-        );
+        if collection.name.trim().is_empty() {
+            collection.name = said("Scenes");
+        }
+        collection.name = free_name(collection.name.trim(), &self.collections());
         self.save_collection(&collection)?;
         Ok(collection)
     }

@@ -265,8 +265,15 @@ describe("clips in the list of recordings", () => {
     screen.getByText("Creating a clip 25%");
     await userEvent.click(screen.getAllByRole("button", { name: "Cancel" })[1] as HTMLElement);
     expect(backend.sent("cancel_job")).toEqual([{ job: 2 }]);
-    await userEvent.click(screen.getByRole("button", { name: "Create a clip" }));
-    await screen.findByRole("dialog", { name: "Create a clip" });
+    const opener = screen.getByRole("button", { name: "Create a clip" });
+    await userEvent.click(opener);
+    // The window changes once the recording is open. Both give the focus back.
+    await screen.findByRole("button", { name: "Create clip" });
+    expect(document.activeElement).toBe(screen.getAllByRole("button", { name: "Play" }).at(-1));
+    const editor = screen.getByRole("dialog", { name: "Create a clip" });
+    await userEvent.click(within(editor).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog", { name: "Create a clip" })).toBeNull();
+    expect(document.activeElement).toBe(opener);
   });
 
   it("need a complete file", () => {

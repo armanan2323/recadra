@@ -1,6 +1,6 @@
 //! Output profiles: video, audio, recording and streaming settings.
 
-use recadra_core::{Error, FrameRate, ProfileId, Result, Size};
+use recadra_core::{Error, FrameRate, ProfileId, Result, Size, said};
 use recadra_scenes::ScaleFilter;
 use recadra_scenes::source::AUDIO_TRACKS;
 use serde::{Deserialize, Serialize};
@@ -158,7 +158,9 @@ impl Default for AudioMixSettings {
         Self {
             sample_rate: 48_000,
             channels: ChannelLayout::Stereo,
-            track_names: (1..=AUDIO_TRACKS).map(|n| format!("Track {n}")).collect(),
+            track_names: (1..=AUDIO_TRACKS)
+                .map(|n| said(&format!("Track {n}")))
+                .collect(),
         }
     }
 }

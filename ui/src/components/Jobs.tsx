@@ -3,11 +3,12 @@ import type { JobInfo } from "../bindings/JobInfo";
 import type { JobKind } from "../bindings/JobKind";
 import * as commands from "../bindings/commands";
 import { percent } from "../lib/format";
+import { type Plain, t } from "../lib/text";
 import { attempt } from "../state/notices";
 import { useStatus } from "../state/status";
 import { IconButton } from "./Button";
 
-const TEXTS: Record<JobKind, string> = {
+const TEXTS: Record<JobKind, Plain> = {
   convert: "Converting to MP4",
   repair: "Repairing",
   clip: "Creating a clip",
@@ -15,7 +16,7 @@ const TEXTS: Record<JobKind, string> = {
 
 function Job({ job }: { job: JobInfo }) {
   const progress = job.state.state === "running" ? job.state.progress : 1;
-  const text = TEXTS[job.kind];
+  const text = t(TEXTS[job.kind]);
   return (
     <div className="job">
       <span>
@@ -26,7 +27,7 @@ function Job({ job }: { job: JobInfo }) {
       <IconButton
         icon={X}
         size={14}
-        label="Cancel"
+        label={t("Cancel")}
         onClick={() => void attempt(commands.cancelJob(job.id))}
       />
     </div>

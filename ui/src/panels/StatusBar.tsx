@@ -1,6 +1,7 @@
 import { bytes, count, fps, percent } from "../lib/format";
 import { cx } from "../lib/cx";
 import { lostPictures } from "../lib/streaming";
+import { t } from "../lib/text";
 import { useApp } from "../state/app";
 import { useLateNow, useStatus } from "../state/status";
 import { openDialog } from "../state/view";
@@ -12,7 +13,7 @@ export function StatusBar() {
   const warnBelow = useApp((a) => a.settings.disk_warning_mb) * 1024 * 1024;
   const testing = useApp((a) => a.encoders.testing);
   const late = useLateNow();
-  if (!status) return <footer className="statusbar" aria-label="Status" />;
+  if (!status) return <footer className="statusbar" aria-label={t("Status")} />;
   const { graphics } = status.engine;
   const { load, free_bytes: free } = status;
   const outputs = [status.recorder.recording?.output, status.streamer.stream?.output, status.replay.output];
@@ -21,34 +22,34 @@ export function StatusBar() {
   const wanted = target.num / target.den;
   const slow = graphics.problem === null && graphics.fps > 0 && graphics.fps < wanted * 0.95;
   return (
-    <footer className="statusbar" aria-label="Status">
+    <footer className="statusbar" aria-label={t("Status")}>
       <button
         type="button"
-        data-tip="Show performance"
+        data-tip={t("Show performance")}
         onClick={() => openDialog({ type: "diagnostics", tab: "performance" })}
       >
         <span className={cx(slow && "is-bad")}>
-          {graphics.fps.toFixed(0)} of {fps(target)} fps
+          {t("{now} of {wanted} fps", { now: graphics.fps.toFixed(0), wanted: fps(target) })}
         </span>
         <span className={cx(late && "is-warn")}>
           {count(graphics.lagged, "late frame")}
         </span>
-        <span className={cx(encoder > 0 && "is-bad")}>{encoder} dropped by encoder</span>
-        <span className={cx(network > 0 && "is-bad")}>{network} dropped by network</span>
+        <span className={cx(encoder > 0 && "is-bad")}>{t("{count} dropped by encoder", { count: encoder })}</span>
+        <span className={cx(network > 0 && "is-bad")}>{t("{count} dropped by network", { count: network })}</span>
       </button>
       <span className="spacer" />
-      {testing && <span role="status">Testing encoders</span>}
+      {testing && <span role="status">{t("Testing encoders")}</span>}
       {load && (
         <>
-          <span data-tip={`All programs together: ${percent(load.cpu_total)}`}>
-            CPU {percent(load.cpu_app)}
+          <span data-tip={t("All programs together: {load}", { load: percent(load.cpu_total) })}>
+            {t("CPU {load}", { load: percent(load.cpu_app) })}
           </span>
-          {load.gpu_render !== null && <span>GPU {percent(load.gpu_render)}</span>}
-          <span>{bytes(load.memory_app_mb * 1024 * 1024)} memory</span>
+          {load.gpu_render !== null && <span>{t("GPU {load}", { load: percent(load.gpu_render) })}</span>}
+          <span>{t("{size} memory", { size: bytes(load.memory_app_mb * 1024 * 1024) })}</span>
         </>
       )}
       {free !== null && (
-        <span className={cx(free < warnBelow && "is-bad")}>{bytes(free)} free</span>
+        <span className={cx(free < warnBelow && "is-bad")}>{t("{size} free", { size: bytes(free) })}</span>
       )}
     </footer>
   );

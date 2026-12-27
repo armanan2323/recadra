@@ -2,8 +2,9 @@
 
 use std::path::Path;
 
-use recadra_core::{APP_NAME, Context, Error, Result, Rgba};
+use recadra_core::{APP_NAME, Context, Error, Language, Result, Rgba, said};
 use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, WPARAM};
+use windows::Win32::Globalization::{GetUserPreferredUILanguages, MUI_LANGUAGE_NAME};
 use windows::Win32::Graphics::Dwm::{
     DWMWA_CAPTION_COLOR, DWMWA_TEXT_COLOR, DWMWINDOWATTRIBUTE, DwmSetWindowAttribute,
 };
@@ -22,7 +23,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     MB_ICONERROR, MB_SETFOREGROUND, MessageBoxW, SW_SHOWNORMAL, SetWindowDisplayAffinity,
     WDA_EXCLUDEFROMCAPTURE, WDA_NONE, WM_ENDSESSION, WM_QUERYENDSESSION,
 };
-use windows::core::{HSTRING, PCWSTR, w};
+use windows::core::{HSTRING, PCWSTR, PWSTR, w};
 
 /// The file name for messages.
 pub(crate) fn file_name(path: &Path) -> String {
@@ -184,10 +185,9 @@ pub fn on_session_end(window: isize, finish: Box<dyn Fn()>) {
     ) -> LRESULT {
         match message {
             WM_QUERYENDSESSION => {
+                let reason = HSTRING::from(said("Recordings are being completed."));
                 // SAFETY: `window` is valid during the call and belongs to this thread.
-                let _ = unsafe {
-                    ShutdownBlockReasonCreate(window, w!("Recordings are being completed."))
-                };
+                let _ = unsafe { ShutdownBlockReasonCreate(window, &reason) };
                 return LRESULT(1);
             }
             WM_ENDSESSION if wparam.0 != 0 => {
@@ -209,11 +209,33 @@ pub fn on_session_end(window: isize, finish: Box<dyn Fn()>) {
     }
 }
 
+/// The first language in the list of Windows that the program speaks.
+pub fn windows_language() -> Language {
+    let read = |names: Option<PWSTR>, size: &mut u32| {
+        let mut count = 0;
+        // SAFETY: `size` is the length of the buffer. Without one, it receives the length.
+        unsafe { GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &mut count, names, size) }
+    };
+    let mut size = 0;
+    let _ = read(None, &mut size);
+    let mut names = vec![0; size as usize];
+    if let Err(e) = read(Some(PWSTR(names.as_mut_ptr())), &mut size) {
+        tracing::warn!(error = %e, "the language of Windows is not known");
+    }
+    let names = String::from_utf16_lossy(&names);
+    let known = |name: &str| match name.split('-').next() {
+        Some("en") => Some(Language::En),
+        Some("ru") => Some(Language::Ru),
+        _ => None,
+    };
+    names.split('\0').find_map(known).unwrap_or_default()
+}
+
 /// Shows an error in a window of its own, for problems before the main window exists.
 pub fn show_error(error: &Error) {
     let detail = error.detail.as_deref().map(recadra_diagnostics::redact);
     let detail = detail.map_or_else(String::new, |d| format!("\n\n{d}"));
-    let text = HSTRING::from(format!("{}{detail}", error.message));
+    let text = HSTRING::from(format!("{}{detail}", said(&error.message)));
     let style = MB_ICONERROR | MB_SETFOREGROUND;
     // SAFETY: both strings are terminated and outlive the call.
     unsafe { MessageBoxW(None, &text, &HSTRING::from(APP_NAME), style) };

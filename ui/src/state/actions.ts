@@ -8,6 +8,7 @@ import type { Source } from "../bindings/Source";
 import * as commands from "../bindings/commands";
 import { count } from "../lib/format";
 import { destinations } from "../lib/streaming";
+import { t } from "../lib/text";
 import { app } from "./app";
 import { attempt, showError, showNotice } from "./notices";
 import { currentStatus, refreshStatus } from "./status";
@@ -38,9 +39,9 @@ export async function toggleRecording(): Promise<void> {
     const sure =
       !app().settings.confirm_stop_recording ||
       (await confirm({
-        title: "Stop recording?",
-        message: "The file is completed and added to your recordings.",
-        action: "Stop recording",
+        title: t("Stop recording?"),
+        message: t("The file is completed and added to your recordings."),
+        action: t("Stop recording"),
       }));
     if (sure) await attempt(commands.stopRecording());
   }
@@ -61,14 +62,15 @@ export async function toggleStreaming(): Promise<void> {
   const { settings, profile } = app();
   if (phase === "idle") {
     const servers = destinations(profile);
+    const [first, second] = servers;
     const incomplete = servers.find((server) => !server.ready);
     if (incomplete) {
       showNotice({
         level: "info",
         message:
           incomplete.id === "first"
-            ? "Enter the server and the stream key first."
-            : "Enter the address and the stream key of the second server, or switch it off.",
+            ? t("Enter the server and the stream key first.")
+            : t("Enter the address and the stream key of the second server, or switch it off."),
         detail: null,
         action: null,
       });
@@ -78,9 +80,15 @@ export async function toggleStreaming(): Promise<void> {
     const sure =
       !settings.confirm_streaming ||
       (await confirm({
-        title: "Go live?",
-        message: `Your picture and sound will be sent to ${servers.map((s) => s.address).join(" and ")}.`,
-        action: "Go live",
+        title: t("Go live?"),
+        message:
+          first && second
+            ? t("Your picture and sound will be sent to {first} and {second}.", {
+                first: first.address,
+                second: second.address,
+              })
+            : t("Your picture and sound will be sent to {address}.", { address: first?.address ?? "" }),
+        action: t("Go live"),
       }));
     if (!sure) return;
     // Connecting takes a while. The status shows its progress.
@@ -92,9 +100,9 @@ export async function toggleStreaming(): Promise<void> {
       phase === "connecting" ||
       !settings.confirm_streaming ||
       (await confirm({
-        title: "End the stream?",
-        message: "Viewers will be disconnected.",
-        action: "End stream",
+        title: t("End the stream?"),
+        message: t("Viewers will be disconnected."),
+        action: t("End stream"),
         danger: true,
       }));
     if (sure) await attempt(commands.stopStreaming());
@@ -140,7 +148,7 @@ export const isBusy = (): boolean => {
 // Scenes
 
 export async function addScene(): Promise<void> {
-  const added = await edit({ type: "add_scene", name: "Scene" });
+  const added = await edit({ type: "add_scene", name: t("Scene") });
   if (!added?.scene) return;
   await attempt(commands.switchScene(added.scene));
   // The number that it got is rarely the name that it should have.
@@ -148,11 +156,15 @@ export async function addScene(): Promise<void> {
 }
 
 export async function removeScene(scene: Scene): Promise<void> {
-  const what = scene.items.length > 0 ? ` and its ${count(scene.items.length, "source")}` : "";
   const sure = await confirm({
-    title: `Delete "${scene.name}"?`,
-    message: `The scene${what} will be removed. You can undo this until you close Recadra.`,
-    action: "Delete scene",
+    title: t("Delete \"{name}\"?", { name: scene.name }),
+    message:
+      scene.items.length > 0
+        ? t("The scene and its {sources} will be removed. You can undo this until you close Recadra.", {
+            sources: count(scene.items.length, "source"),
+          })
+        : t("The scene will be removed. You can undo this until you close Recadra."),
+    action: t("Delete scene"),
     danger: true,
   });
   if (sure) await edit({ type: "remove_scene", scene: scene.id });
@@ -163,11 +175,13 @@ export async function removeScene(scene: Scene): Promise<void> {
 export async function removeItem(item: SceneItem, source: Source): Promise<void> {
   const { collection } = app().scenes;
   const uses = collection.scenes.flatMap((s) => s.items).filter((i) => i.source_id === source.id);
-  const shared = uses.length > 1 ? " It stays in the other scenes that use it." : "";
   const sure = await confirm({
-    title: `Remove "${source.name}"?`,
-    message: `The source is removed from this scene.${shared} You can undo this until you close Recadra.`,
-    action: "Remove source",
+    title: t("Remove \"{name}\"?", { name: source.name }),
+    message:
+      uses.length > 1
+        ? t("The source is removed from this scene. It stays in the other scenes that use it. You can undo this until you close Recadra.")
+        : t("The source is removed from this scene. You can undo this until you close Recadra."),
+    action: t("Remove source"),
     danger: true,
   });
   if (!sure) return;
@@ -177,10 +191,9 @@ export async function removeItem(item: SceneItem, source: Source): Promise<void>
 
 export async function removeGlobalAudio(source: Source): Promise<void> {
   const sure = await confirm({
-    title: `Remove "${source.name}"?`,
-    message:
-      "The sound is removed from all scenes. You can undo this until you close Recadra.",
-    action: "Remove source",
+    title: t("Remove \"{name}\"?", { name: source.name }),
+    message: t("The sound is removed from all scenes. You can undo this until you close Recadra."),
+    action: t("Remove source"),
     danger: true,
   });
   if (!sure) return;
@@ -214,9 +227,9 @@ export const noticeActionLabel = (action: NoticeAction): string => {
   switch (action.type) {
     case "reveal_recording":
     case "reveal_file":
-      return "Show in folder";
+      return t("Show in folder");
     case "repair_recording":
-      return "Repair";
+      return t("Repair");
   }
 };
 

@@ -5,6 +5,7 @@ import { Toggle } from "../components/fields";
 import { cx } from "../lib/cx";
 import { duration, seconds } from "../lib/format";
 import { shownCombo } from "../lib/keys";
+import { rich, said, t } from "../lib/text";
 import {
   saveReplay,
   togglePause,
@@ -26,20 +27,22 @@ function ReplayKey() {
   );
   const key = own.find((b) => b.scope === "global") ?? own[0];
   if (key) {
+    const keys = <kbd>{shownCombo(key.keys)}</kbd>;
     return (
       <p className="replay-key">
         <span>
-          <kbd>{shownCombo(key.keys)}</kbd>{" "}
-          {key.scope === "global" ? "saves it in every program." : "saves it while this window is in front."}
+          {key.scope === "global"
+            ? rich("{keys} saves it in every program.", { keys })
+            : rich("{keys} saves it while this window is in front.", { keys })}
         </span>
       </p>
     );
   }
   return (
     <p className="replay-key">
-      <span>Saving in a game needs a key.</span>
+      <span>{t("Saving in a game needs a key.")}</span>
       <Button kind="quiet" onClick={() => openDialog({ type: "settings", page: "hotkeys" })}>
-        Set a key
+        {t("Set a key")}
       </Button>
     </p>
   );
@@ -55,9 +58,13 @@ function Replay() {
   const kept = on ? Math.min(Math.floor((replay?.length_ms ?? 0) / 1000), wanted) : 0;
   return (
     <div className="replay">
-      <div data-tip={`Keeps the last ${seconds(wanted)} in memory, so that you can save them afterwards`}>
+      <div
+        data-tip={t("Keeps the last {time} in memory, so that you can save them afterwards", {
+          time: seconds(wanted),
+        })}
+      >
         <Toggle
-          label="Replay"
+          label={t("Replay")}
           checked={on || phase === "starting"}
           disabled={!on && phase !== "off"}
           onChange={() => void toggleReplay()}
@@ -68,7 +75,7 @@ function Replay() {
         disabled={kept < 1 || replay?.saving}
         onClick={() => void saveReplay()}
       >
-        {replay?.saving ? "Saving" : `Save last ${seconds(kept || wanted)}`}
+        {replay?.saving ? t("Saving") : t("Save last {time}", { time: seconds(kept || wanted) })}
       </Button>
       {on && <ReplayKey />}
     </div>
@@ -83,38 +90,44 @@ export function Transport() {
   const recording = recorder?.phase ?? "idle";
   const streaming = streamer?.phase ?? "idle";
   const recordText = {
-    idle: "Record",
-    starting: "Starting",
-    recording: "Stop",
-    paused: "Stop",
-    finishing: "Saving",
+    idle: t("Record"),
+    starting: t("Starting"),
+    recording: t("Stop"),
+    paused: t("Stop"),
+    finishing: t("Saving"),
   }[recording];
   const streamText = {
-    idle: "Go live",
-    connecting: "Cancel",
-    live: "End stream",
-    reconnecting: "End stream",
-    stopping: "Ending",
+    idle: t("Go live|plate"),
+    connecting: t("Cancel"),
+    live: t("End stream|plate"),
+    reconnecting: t("End stream|plate"),
+    stopping: t("Ending"),
   }[streaming];
   const recordingNow = recording === "recording" || recording === "paused";
   const recordTime = recorder?.recording && recordingNow && duration(recorder.recording.output.duration_ms);
   const streamTime =
     streaming === "connecting"
-      ? "Connecting"
+      ? t("Connecting")
       : streaming === "reconnecting"
-        ? "Reconnecting"
+        ? t("Reconnecting")
         : streaming === "live" && streamer?.stream
           ? duration(streamer.stream.output.duration_ms)
           : null;
   return (
-    <section className="transport" aria-label="Recording and streaming">
+    <section className="transport" aria-label={t("Recording and streaming")}>
       <div className="plates">
         <button
           type="button"
           className={cx("plate plate-record", recordingNow && "plate-on", recording === "paused" && "plate-hold")}
           disabled={!!problem || recording === "starting" || recording === "finishing"}
           aria-label={
-            recordingNow ? `Stop recording, ${recordTime || "just started"}` : `${recordText} video`
+            recordTime
+              ? t("Stop recording, {time}", { time: recordTime })
+              : recordingNow
+                ? t("Stop recording")
+                : recording === "idle"
+                  ? t("Record video")
+                  : recordText
           }
           onClick={() => void toggleRecording()}
         >
@@ -142,9 +155,9 @@ export function Transport() {
       </div>
       {problem ? (
         <div className="problem" role="alert">
-          <p>{problem}</p>
+          <p>{said(problem)}</p>
           <Button onClick={() => openDialog({ type: "settings", page: "advanced" })}>
-            Open settings
+            {t("Open settings")}
           </Button>
         </div>
       ) : (
@@ -155,22 +168,22 @@ export function Transport() {
               disabled={!recordingNow}
               onClick={() => void togglePause()}
             >
-              {recording === "paused" ? "Resume" : "Pause"}
+              {recording === "paused" ? t("Resume") : t("Pause")}
             </Button>
             <span className="spacer" />
             <IconButton
               icon={Camera}
-              label="Take a screenshot"
+              label={t("Take a screenshot")}
               onClick={() => void attempt(commands.takeScreenshot())}
             />
             <IconButton
               icon={FolderOpen}
-              label="Open recordings folder"
+              label={t("Open recordings folder")}
               onClick={() => void attempt(commands.openRecordingsFolder())}
             />
             <IconButton
               icon={Settings}
-              label="Settings"
+              label={t("Settings")}
               keys="Ctrl+Comma"
               onClick={() => openDialog({ type: "settings", page: "general" })}
             />

@@ -1,6 +1,7 @@
 import type { HotkeyAction } from "../bindings/HotkeyAction";
 import type { SceneCollection } from "../bindings/SceneCollection";
 import { hasAudio } from "./sources";
+import { t } from "./text";
 
 export interface ActionInfo {
   action: HotkeyAction;
@@ -19,50 +20,50 @@ export const sameAction = (a: HotkeyAction, b: HotkeyAction): boolean =>
 export function hotkeyActions(collection: SceneCollection): ActionGroup[] {
   const groups: ActionGroup[] = [
     {
-      title: "Recording",
+      title: t("Recording"),
       actions: [
-        { action: { type: "toggle_recording" }, label: "Start or stop recording" },
-        { action: { type: "toggle_pause" }, label: "Pause or resume recording" },
-        { action: { type: "start_recording" }, label: "Start recording" },
-        { action: { type: "stop_recording" }, label: "Stop recording" },
-        { action: { type: "screenshot" }, label: "Take a screenshot" },
+        { action: { type: "toggle_recording" }, label: t("Start or stop recording") },
+        { action: { type: "toggle_pause" }, label: t("Pause or resume recording") },
+        { action: { type: "start_recording" }, label: t("Start recording") },
+        { action: { type: "stop_recording" }, label: t("Stop recording") },
+        { action: { type: "screenshot" }, label: t("Take a screenshot") },
       ],
     },
     {
-      title: "Replay",
+      title: t("Replay"),
       actions: [
-        { action: { type: "save_replay" }, label: "Save the replay" },
-        { action: { type: "toggle_replay" }, label: "Switch the replay on or off" },
+        { action: { type: "save_replay" }, label: t("Save the replay") },
+        { action: { type: "toggle_replay" }, label: t("Switch the replay on or off") },
       ],
     },
     {
-      title: "Streaming",
+      title: t("Streaming"),
       actions: [
-        { action: { type: "toggle_streaming" }, label: "Go live or end the stream" },
-        { action: { type: "start_streaming" }, label: "Go live" },
-        { action: { type: "stop_streaming" }, label: "End the stream" },
+        { action: { type: "toggle_streaming" }, label: t("Go live or end the stream") },
+        { action: { type: "start_streaming" }, label: t("Go live") },
+        { action: { type: "stop_streaming" }, label: t("End the stream") },
       ],
     },
     {
-      title: "Scenes",
+      title: t("Scenes"),
       actions: [
-        { action: { type: "next_scene" }, label: "Next scene" },
-        { action: { type: "previous_scene" }, label: "Previous scene" },
+        { action: { type: "next_scene" }, label: t("Next scene") },
+        { action: { type: "previous_scene" }, label: t("Previous scene") },
         ...collection.scenes.map((scene): ActionInfo => ({
           action: { type: "switch_scene", scene: scene.id },
-          label: `Show ${scene.name}`,
+          label: t("Show {name}", { name: scene.name }),
         })),
       ],
     },
     {
-      title: "Sound",
+      title: t("Sound"),
       actions: collection.sources.filter(hasAudio).flatMap((source): ActionInfo[] => [
         {
           action: { type: "toggle_mute", source: source.id },
-          label: `Mute or unmute ${source.name}`,
+          label: t("Mute or unmute {name}", { name: source.name }),
         },
-        { action: { type: "mute", source: source.id }, label: `Mute ${source.name}` },
-        { action: { type: "unmute", source: source.id }, label: `Unmute ${source.name}` },
+        { action: { type: "mute", source: source.id }, label: t("Mute {name}", { name: source.name }) },
+        { action: { type: "unmute", source: source.id }, label: t("Unmute {name}", { name: source.name }) },
       ]),
     },
   ];

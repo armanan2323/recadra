@@ -4,12 +4,13 @@ import type { Source } from "../bindings/Source";
 import * as commands from "../bindings/commands";
 import { Field, Select, SliderField, Toggle } from "../components/fields";
 import { MAX_DB } from "../lib/fader";
+import { type Plain, t } from "../lib/text";
 import { requireMonitorDevice } from "../panels/Mixer";
 import { useApp } from "../state/app";
 import { useLive } from "../state/live";
 import { useStatus } from "../state/status";
 
-const MONITOR: Record<MonitorMode, string> = {
+const MONITOR: Record<MonitorMode, Plain> = {
   off: "Off",
   monitor_only: "Only hear it, do not record",
   monitor_and_output: "Hear and record it",
@@ -55,7 +56,7 @@ export function SoundForm({ source }: { source: Source }) {
   return (
     <>
       <SliderField
-        label="Volume"
+        label={t("Volume")}
         unit="dB"
         value={Math.max(-60, audio.volume_db)}
         onChange={(volume_db) => change({ ...audio, volume_db: volume_db <= -60 ? -100 : volume_db })}
@@ -64,9 +65,9 @@ export function SoundForm({ source }: { source: Source }) {
         step={0.5}
         resetTo={0}
       />
-      <Toggle label="Mute" checked={audio.muted} onChange={(muted) => change({ ...audio, muted })} />
+      <Toggle label={t("Mute")} checked={audio.muted} onChange={(muted) => change({ ...audio, muted })} />
       <SliderField
-        label="Balance"
+        label={t("Balance")}
         unit="%"
         factor={100}
         value={audio.balance}
@@ -75,16 +76,16 @@ export function SoundForm({ source }: { source: Source }) {
         max={1}
         step={0.01}
         resetTo={0}
-        hint="Negative values are further left."
+        hint={t("Negative values are further left.")}
       />
       <Toggle
-        label="Mix to mono"
-        hint="Puts a voice from one side into the middle."
+        label={t("Mix to mono")}
+        hint={t("Puts a voice from one side into the middle.")}
         checked={audio.mono}
         onChange={(mono) => change({ ...audio, mono })}
       />
       <SliderField
-        label="Delay"
+        label={t("Delay")}
         unit="ms"
         value={audio.sync_offset_ms}
         onChange={(sync_offset_ms) => change({ ...audio, sync_offset_ms: Math.round(sync_offset_ms) })}
@@ -92,21 +93,21 @@ export function SoundForm({ source }: { source: Source }) {
         max={2000}
         step={1}
         resetTo={0}
-        hint="Moves the sound to match the picture. Negative values play it earlier."
+        hint={t("Moves the sound to match the picture. Negative values play it earlier.")}
       />
       <Field
-        label="Monitoring"
+        label={t("Monitoring")}
         hint={
           blocked
-            ? "Paused, because this source records the device that plays the sound. That would cause an echo."
-            : "Lets you hear this source. Use headphones when a microphone is on."
+            ? t("Paused, because this source records the device that plays the sound. That would cause an echo.")
+            : t("Lets you hear this source. Use headphones when a microphone is on.")
         }
       >
         <Select
           value={audio.monitor}
           options={(Object.keys(MONITOR) as MonitorMode[]).map((value) => ({
             value,
-            label: MONITOR[value],
+            label: t(MONITOR[value]),
           }))}
           onChange={(monitor) => {
             if (monitor === "off") change({ ...audio, monitor });
@@ -115,15 +116,15 @@ export function SoundForm({ source }: { source: Source }) {
         />
       </Field>
       <Field
-        label="Tracks"
+        label={t("Tracks")}
         hint={
           audio.tracks === 0
-            ? "Without a track, this source is not recorded or streamed."
-            : "Tracks of a recording can be edited separately. A stream uses one of them."
+            ? t("Without a track, this source is not recorded or streamed.")
+            : t("Tracks of a recording can be edited separately. A stream uses one of them.")
         }
       >
         <TrackBoxes
-          label="Tracks"
+          label={t("Tracks")}
           names={names}
           value={audio.tracks}
           onChange={(tracks) => change({ ...audio, tracks })}

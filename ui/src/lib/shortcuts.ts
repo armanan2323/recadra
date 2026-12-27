@@ -5,6 +5,7 @@ import { app } from "../state/app";
 import { attempt } from "../state/notices";
 import { openDialog, selected, useView } from "../state/view";
 import { comboOf, isTyping } from "./keys";
+import type { Plain } from "./text";
 
 /** Shortcuts with a fixed meaning. `crates/recadra-hotkeys/src/rules.rs` keeps hotkeys off them. */
 const FIXED: Partial<Record<string, () => void>> = {
@@ -25,8 +26,14 @@ const FIXED: Partial<Record<string, () => void>> = {
   Delete: () => void removeSelected(),
 };
 
+export interface Shortcut {
+  /** A combination, or how the pointer is used. */
+  keys: string | { how: Plain };
+  text: Plain;
+}
+
 /** What the help window lists. */
-export const SHORTCUTS: { title: string; rows: { keys: string; text: string }[] }[] = [
+export const SHORTCUTS: { title: Plain; rows: Shortcut[] }[] = [
   {
     title: "Everywhere",
     rows: [
@@ -51,11 +58,11 @@ export const SHORTCUTS: { title: string; rows: { keys: string; text: string }[] 
   {
     title: "Preview",
     rows: [
-      { keys: "Arrow keys", text: "Move the source by 1 pixel, with Shift by 10" },
-      { keys: "Drag with Shift", text: "Move in one direction, or resize without fixed proportions" },
-      { keys: "Drag with Ctrl", text: "Ignore edges that attract the source" },
-      { keys: "Pull a handle with Alt", text: "Crop" },
-      { keys: "Click with Alt", text: "Select the source below" },
+      { keys: { how: "Arrow keys" }, text: "Move the source by 1 pixel, with Shift by 10" },
+      { keys: { how: "Drag with Shift" }, text: "Move in one direction, or resize without fixed proportions" },
+      { keys: { how: "Drag with Ctrl" }, text: "Ignore edges that attract the source" },
+      { keys: { how: "Pull a handle with Alt" }, text: "Crop" },
+      { keys: { how: "Click with Alt" }, text: "Select the source below" },
       { keys: "Escape", text: "Undo the current movement, or select nothing" },
     ],
   },

@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
-import { type ReactNode, useEffect, useId, useRef } from "react";
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef } from "react";
 import { cx } from "../lib/cx";
+import { t } from "../lib/text";
 import { IconButton } from "./Button";
 
 const FOCUSABLE =
@@ -20,6 +21,9 @@ export interface DialogProps {
   locked?: boolean;
 }
 
+/** The focus before a window that disappears, for the window that takes its place. */
+let handover: Element | null = null;
+
 /**
  * A window above the others. Everything below it is made inert by the parent, so the
  * focus stays inside. Mark the control for the first focus with `data-autofocus`.
@@ -35,17 +39,31 @@ export function Dialog({
 }: DialogProps) {
   const box = useRef<HTMLDivElement>(null);
   const id = useId();
-  useEffect(() => {
-    const before = document.activeElement;
+  const before = useRef<Element | null>(null);
+  // Before the window can be seen, or it would take the focus from someone who is typing.
+  useLayoutEffect(() => {
+    const now = handover ?? document.activeElement;
+    if (!box.current?.contains(now)) before.current = now;
     const first =
       box.current?.querySelector<HTMLElement>("[data-autofocus]") ??
       box.current?.querySelector<HTMLElement>(`.dialog-body :is(${FOCUSABLE})`) ??
       box.current;
     first?.focus();
     return () => {
-      if (before instanceof HTMLElement && before.isConnected) before.focus();
+      handover = before.current;
     };
   }, []);
+  // After the page below can be used again, unless another window has the focus by now.
+  useEffect(
+    () => () => {
+      handover = null;
+      const nowhere = document.activeElement === null || document.activeElement === document.body;
+      if (nowhere && before.current instanceof HTMLElement && before.current.isConnected) {
+        before.current.focus();
+      }
+    },
+    [],
+  );
   // For the whole page, because the focus is nowhere after the pressed button was disabled.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -71,7 +89,7 @@ export function Dialog({
       >
         <header className="dialog-head">
           <h2 id={id}>{title}</h2>
-          {!alert && !locked && <IconButton icon={X} label="Close" onClick={onClose} />}
+          {!alert && !locked && <IconButton icon={X} label={t("Close")} onClick={onClose} />}
         </header>
         <div id={`${id}-text`} className="dialog-body">
           {children}

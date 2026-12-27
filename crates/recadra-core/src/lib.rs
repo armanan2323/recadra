@@ -10,6 +10,7 @@ pub mod error;
 pub mod fps;
 pub mod geometry;
 pub mod ids;
+pub mod language;
 pub mod status;
 pub mod sync;
 pub mod thread;
@@ -20,6 +21,7 @@ pub use error::{Context, Error, ErrorKind, Result};
 pub use fps::FrameRate;
 pub use geometry::{Affine2, Rect, Size, Vec2};
 pub use ids::{CollectionId, FilterId, ItemId, ProfileId, RecordingId, SceneId, SourceId};
+pub use language::{Language, said, set_language};
 pub use status::InputStatus;
 pub use sync::CancelToken;
 

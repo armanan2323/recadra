@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 
 use recadra_core::{
-    CollectionId, Error, ErrorKind, FilterId, ItemId, Result, Rgba, SceneId, SourceId,
+    CollectionId, Error, ErrorKind, FilterId, ItemId, Result, Rgba, SceneId, SourceId, said,
 };
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -175,7 +175,7 @@ impl SceneCollection {
     pub fn new(name: &str) -> Self {
         let scene = Scene {
             id: SceneId::new(),
-            name: "Scene".into(),
+            name: said("Scene"),
             items: Vec::new(),
         };
         Self {
@@ -587,7 +587,7 @@ impl SceneCollection {
             return Err(Error::invalid("A source can have at most 32 filters."));
         }
         let name = unique_name(
-            kind.default_name(),
+            &said(kind.default_name()),
             source.filters.iter().map(|f| f.name.as_str()),
         );
         let filter = Filter {
@@ -721,7 +721,7 @@ impl SceneCollection {
             notes.push("Added a scene because the collection had none.".into());
             self.scenes.push(Scene {
                 id: SceneId::new(),
-                name: "Scene".into(),
+                name: said("Scene"),
                 items: Vec::new(),
             });
         }

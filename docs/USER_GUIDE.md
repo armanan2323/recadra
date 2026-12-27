@@ -34,6 +34,10 @@ For the portable version, copy the folder `portable-data` next to `recadra.exe`.
 
 ## The first start
 
+Recadra starts in Russian if Windows lists Russian before English, and in English otherwise. You can
+choose the other one at the top of the setup assistant, and later in Settings > General. This guide
+uses the English names.
+
 The setup assistant asks which display, sound and microphone to use and where recordings go.
 Nothing is captured before you finish it. "Start with an empty scene" skips all of this. You
 can open the assistant again with Help > Setup assistant.

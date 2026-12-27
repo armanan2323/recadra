@@ -352,3 +352,23 @@ matters, and several parts in one clip, because that is a video editor.
 
 Rejected: sending one copy to a service that distributes it. It would save bandwidth, but it needs
 an account there, and the keys would leave the computer.
+
+## ADR-023: Two languages, and English in the code
+
+- **The English text is the key.** `t("Stop recording")` looks it up in `ui/src/texts/russian.ts`. The
+  code stays readable, English needs no file of its own, and a text without a translation is an error
+  of the compiler. Where one English word has two meanings, `"Live|state"` tells them apart.
+- **Rust speaks English.** Messages of the application are finished English sentences. They are
+  translated where they are shown, with the patterns in `ui/src/texts/messages.json`. Logs and the
+  diagnostics report therefore stay in English, and others can help with them. A message that is
+  still on the screen changes with the language.
+- **Rust uses the same list** for the little that Windows shows by itself: the title of the window,
+  file dialogs, and the first names of scenes, profiles and tracks. These names exist before anybody
+  can choose a language, so they follow it until the setup is finished. Afterwards they belong to the
+  user and are never translated.
+- **Nobody has to notice what is missing.** One test reads the Rust sources and compares every
+  sentence with the list, in both directions. Another one opens all windows, tabs and menus in Russian
+  and looks for English words. The tests of the program check that the longer words fit.
+
+Rejected: a library for translations. Texts with values, plural forms and units need about a hundred
+lines here, and a library would not check the messages from Rust.

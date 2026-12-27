@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { errorText } from "./notices";
+import { said } from "../lib/text";
+import { messageOf } from "./notices";
 
 export interface Loaded<T> {
   /** The last result. It stays visible while a newer one is loading. */
@@ -25,7 +26,7 @@ export function useLoaded<T>(load: () => Promise<T>, trigger: unknown = null): L
     let current = true;
     load().then(
       (value) => current && setState({ value, error: null, round }),
-      (error: unknown) => current && setState({ value: null, error: errorText(error), round }),
+      (error: unknown) => current && setState({ value: null, error: messageOf(error), round }),
     );
     return () => {
       current = false;
@@ -35,5 +36,6 @@ export function useLoaded<T>(load: () => Promise<T>, trigger: unknown = null): L
     window.addEventListener("focus", reload);
     return () => window.removeEventListener("focus", reload);
   }, [reload]);
-  return { value: state.value, error: state.error, loading: state.round !== round, reload };
+  const error = state.error && said(state.error);
+  return { value: state.value, error, loading: state.round !== round, reload };
 }

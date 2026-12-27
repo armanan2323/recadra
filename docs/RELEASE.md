@@ -52,6 +52,7 @@ Also try these by hand before a release, because they need the desktop or the in
 - It installs to `%LOCALAPPDATA%\Recadra` without administrator rights. `/S` installs
   without questions, `/D=C:\folder` (last, without quotes) chooses the folder, `/NS` creates no
   shortcuts.
+- It speaks Russian if Windows does, and English otherwise. The uninstaller uses the same language.
 - If Recadra is running, it is closed first. A recording is completed before that.
 - WebView2 is only downloaded if it is missing, which should not happen on Windows 11.
 - "Delete the application data" in the uninstaller removes settings, scenes, logs and stream

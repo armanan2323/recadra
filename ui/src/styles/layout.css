@@ -822,6 +822,11 @@
   padding: 10px 6px 16px 12px;
 }
 
+/* Longer words */
+:root[lang="ru"] .inspector > .form {
+  --label-width: 114px;
+}
+
 .plain-fieldset {
   display: grid;
   gap: 8px;
@@ -837,6 +842,7 @@
 
 .inspector .plain-fieldset > .button-row > .button {
   flex: 1;
+  min-width: max-content;
   padding: 0 6px;
 }
 

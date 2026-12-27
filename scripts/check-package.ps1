@@ -20,6 +20,8 @@ $Root = Split-Path -Parent $PSScriptRoot
 $Packages = Join-Path $Root 'target\package'
 $Temp = Join-Path $env:TEMP "recadra-package-$PID"
 $Entry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Recadra'
+# What the installer remembers: its language and the folder.
+$Memory = 'HKCU:\Software\Recadra\Recadra'
 Set-Location $Root
 
 function Start-Silent([string]$Program, [string]$Arguments) {
@@ -61,6 +63,8 @@ try {
     'Installing'
     Start-Silent $setup "/S /NS /D=$installed"
     if (-not (Test-Path $Entry)) { throw 'The program is missing in the list of installed programs.' }
+    # Without it, the uninstaller first asks for a language in a window of its own.
+    if (-not (Get-ItemProperty $Memory).'Installer Language') { throw 'The installer did not store its language.' }
 
     $portable = Join-Path $Temp 'Recadra'
     $a = Get-Listing $portable '\portable.txt', '\recadra.exe'
@@ -81,10 +85,17 @@ try {
     if (Test-Path "$installed\uninstall.exe") {
         'Uninstalling'
         Start-Silent "$installed\uninstall.exe" '/S'
-        # The uninstaller continues with a copy of itself, which can delete the original.
-        for ($i = 0; $i -lt 60 -and (Test-Path $installed); $i++) { Start-Sleep -Milliseconds 500 }
+        # The uninstaller continues with a copy of itself, which can delete the original. The
+        # entry goes last.
+        for ($i = 0; $i -lt 60 -and ((Test-Path $installed) -or (Test-Path $Entry)); $i++) {
+            Start-Sleep -Milliseconds 500
+        }
     }
     $left = (Test-Path $installed), (Test-Path $Entry) -contains $true
+    # Otherwise the next installation would suggest this folder.
+    if ((Get-ItemProperty $Memory -ErrorAction SilentlyContinue).'(default)' -eq $installed) {
+        Remove-Item $Memory -Recurse
+    }
     Remove-Item $Temp -Recurse -Force
 }
 if ($left) { throw 'The uninstaller left files or its entry in the list of programs behind.' }

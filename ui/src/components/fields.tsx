@@ -9,6 +9,8 @@ import {
   useState,
 } from "react";
 import { cx } from "../lib/cx";
+import { withUnit, written } from "../lib/format";
+import { t, unitText } from "../lib/text";
 
 interface FieldInfo {
   id: string;
@@ -137,24 +139,25 @@ export function NumberInput({
   const field = useField(label);
   // The text while it is being edited.
   const [text, setText] = useState<string | null>(null);
-  const shown = String(Number(value.toFixed(digits)));
+  const kept = Number(value.toFixed(digits));
+  const shown = written(kept);
   const typed = text === null ? value : parseNumber(text, digits === 0);
   const wrong = typed === null || typed < min || typed > max;
   const limit = (v: number) => Number(Math.min(max, Math.max(min, v)).toFixed(digits));
 
   const commit = () => {
-    if (text !== null && typed !== null && limit(typed) !== Number(shown)) onChange(limit(typed));
+    if (text !== null && typed !== null && limit(typed) !== kept) onChange(limit(typed));
   };
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     const steps = { ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[event.key];
     if (steps !== undefined) {
       event.preventDefault();
       const next = limit((typed ?? value) + steps * step * (event.shiftKey ? 10 : 1));
-      setText(String(next));
+      setText(written(next));
       if (next !== value) onChange(next);
     } else if (event.key === "Enter") {
       commit();
-      if (typed !== null) setText(String(limit(typed)));
+      if (typed !== null) setText(written(limit(typed)));
     } else if (event.key === "Escape" && text !== null && text !== shown) {
       // The first press takes back the change, the next one closes the window.
       event.preventDefault();
@@ -173,7 +176,7 @@ export function NumberInput({
         {...field}
         aria-label={label}
         aria-invalid={wrong || field["aria-invalid"]}
-        data-tip={wrong ? `Between ${min} and ${max}` : undefined}
+        data-tip={wrong ? t("Between {min} and {max}", { min: written(min), max: written(max) }) : undefined}
         disabled={disabled}
         value={text ?? shown}
         onFocus={(e) => {
@@ -187,7 +190,7 @@ export function NumberInput({
           setText(null);
         }}
       />
-      {unit && <span className="unit">{unit}</span>}
+      {unit && <span className="unit">{unitText(unit)}</span>}
     </span>
   );
 }
@@ -256,7 +259,7 @@ export function SliderField({
   return (
     <Field label={label} hint={hint}>
       <span className="slider-field">
-        <Slider {...slider} valueText={`${shown(value)}${unit ? ` ${unit}` : ""}`} />
+        <Slider {...slider} valueText={unit ? withUnit(written(shown(value)), unit) : written(shown(value))} />
         <NumberInput
           label={label}
           value={shown(value)}
@@ -415,7 +418,7 @@ export function ColorInput({
         type="text"
         className="input"
         spellCheck={false}
-        aria-label={`${label} as a hexadecimal number`}
+        aria-label={t("{label} as a hexadecimal number", { label })}
         aria-invalid={typed === undefined}
         value={text ?? rgb}
         onFocus={() => setText(rgb)}
@@ -428,7 +431,7 @@ export function ColorInput({
       />
       {withAlpha && (
         <NumberInput
-          label={`${label}: opacity`}
+          label={t("{label}: opacity", { label })}
           value={Math.round(alpha * 100)}
           onChange={(v) => onChange(joinColor(rgb, v / 100))}
           min={0}

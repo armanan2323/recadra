@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use parking_lot::Mutex;
 use recadra_app::{Activity, AppEvent, Change, FileFilter, Host, Signal, Studio, on_session_end};
-use recadra_core::APP_NAME;
+use recadra_core::{APP_NAME, said};
 use recadra_project::settings::{Theme, WindowPlacement};
 use tauri::image::Image;
 use tauri::ipc::Channel;
@@ -32,6 +32,7 @@ const SHOW_ANYWAY: Duration = Duration::from_secs(8);
 pub struct MainWindow {
     app: OnceLock<AppHandle>,
     events: Mutex<Option<Channel<AppEvent>>>,
+    activity: Mutex<Activity>,
     quitting: AtomicBool,
     webview_dir: PathBuf,
 }
@@ -73,6 +74,7 @@ impl MainWindow {
         Self {
             app: OnceLock::new(),
             events: Mutex::new(None),
+            activity: Mutex::default(),
             quitting: AtomicBool::new(false),
             webview_dir,
         }
@@ -233,8 +235,23 @@ impl MainWindow {
         }
     }
 
+    fn show_title(&self, window: &WebviewWindow) {
+        let activity = *self.activity.lock();
+        let what = match (activity.recording, activity.streaming) {
+            (true, true) => "Live and recording",
+            (true, false) => "Recording",
+            (false, true) => "Live",
+            (false, false) if activity.replay => "Replay on",
+            (false, false) => {
+                let _ = window.set_title(APP_NAME);
+                return;
+            }
+        };
+        let _ = window.set_title(&format!("{} - {APP_NAME}", said(what)));
+    }
+
     fn dialog(&self, title: &str) -> rfd::FileDialog {
-        let dialog = rfd::FileDialog::new().set_title(title);
+        let dialog = rfd::FileDialog::new().set_title(said(title));
         match self.window() {
             Some(window) => dialog.set_parent(&window),
             None => dialog,
@@ -246,6 +263,8 @@ impl Host for MainWindow {
     fn event(&self, event: AppEvent) {
         if let (Change::Settings(settings), Some(window)) = (&event.change, self.window()) {
             let _ = window.set_theme(native(settings.theme));
+            // It depends on the language.
+            self.show_title(&window);
         }
         if let Some(events) = &*self.events.lock()
             && let Err(e) = events.send(event)
@@ -255,15 +274,9 @@ impl Host for MainWindow {
     }
 
     fn activity(&self, activity: Activity) {
+        *self.activity.lock() = activity;
         let Some(window) = self.window() else { return };
-        let title = match (activity.recording, activity.streaming) {
-            (true, true) => format!("Live and recording - {APP_NAME}"),
-            (true, false) => format!("Recording - {APP_NAME}"),
-            (false, true) => format!("Live - {APP_NAME}"),
-            (false, false) if activity.replay => format!("Replay on - {APP_NAME}"),
-            (false, false) => APP_NAME.to_owned(),
-        };
-        let _ = window.set_title(&title);
+        self.show_title(&window);
         let color = match activity {
             Activity {
                 recording: false,
@@ -281,14 +294,14 @@ impl Host for MainWindow {
 
     fn open_file(&self, title: &str, filter: FileFilter) -> Option<PathBuf> {
         self.dialog(title)
-            .add_filter(filter.name, filter.extensions)
+            .add_filter(said(filter.name), filter.extensions)
             .pick_file()
     }
 
     fn save_file(&self, title: &str, name: &str, filter: FileFilter) -> Option<PathBuf> {
         let dialog = self
             .dialog(title)
-            .add_filter(filter.name, filter.extensions);
+            .add_filter(said(filter.name), filter.extensions);
         let mut path = dialog.set_file_name(name).save_file()?.into_os_string();
         let extension = std::path::Path::new(&path).extension();
         let known = |e: &&str| extension.is_some_and(|x| x.eq_ignore_ascii_case(e));
