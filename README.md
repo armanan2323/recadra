@@ -60,7 +60,7 @@ Get-FileHash .\Recadra-*
 - Clips from recordings, also vertical ones for TikTok and YouTube Shorts
 - Encoding on NVIDIA and Intel graphics cards, and in software without them
 - Streaming over RTMP and RTMPS to one or two services at the same time, with automatic
-  reconnection
+  reconnection. The addresses of YouTube and Twitch are built in
 - Transitions, global hotkeys, profiles, scene collections, import and export
 - Audio plugins in a WebAssembly sandbox
 - Log, performance counters and a report without private data

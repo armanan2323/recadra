@@ -1,6 +1,6 @@
 # Feature matrix
 
-Version 0.5.1, 2026-12-27. **Tested** means that an automated test uses the real implementation
+Version 0.6.0, 2026-12-28. **Tested** means that an automated test uses the real implementation
 and checks its result. **Implemented** means that it works but at least one important part was
 only checked by hand or could not be checked here.
 
@@ -108,6 +108,7 @@ and other names are crates without `recadra-`. *Devices* are tests with real har
 | RTMP | Tested | streaming | `Session` | streaming, program: received file is decoded | | Local server |
 | RTMPS with checked certificates | Tested | streaming | | streaming | | Local server |
 | Stream key in the Credential Manager | Tested | streaming | Settings > Streaming | streaming, program searches all files for it | Yes | |
+| Choice of the service, page with its key | Tested | streaming, app | Settings > Streaming | streaming, app: no other page can be opened; ui; program `settings` | The settings, but not the page in the browser | YouTube and Twitch only |
 | Status, bit rate, dropped frames, attempts, duration | Tested | streaming | `Session` | streaming, program | Yes | |
 | Reconnection with growing pauses, "Connect now" | Tested | streaming | `Session` | streaming, program | Yes | |
 | Two servers at the same time | Tested | streaming, app | Settings > Streaming, `Session` | streaming: the same data for both, one interrupted, refused or given up; app; ui; program `streaming` | | Local servers |

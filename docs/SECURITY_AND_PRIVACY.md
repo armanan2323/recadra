@@ -25,6 +25,7 @@ No picture and no sound leaves the computer unless you stream.
 |---|---|---|
 | The streaming server that you entered, RTMP or RTMPS, and the second one if you have switched it on | While you stream | Picture, sound and the stream key for this server |
 | The addresses of your browser sources, and everything that these pages load | While the page is open | The same as from every browser: your network address and cookies of earlier visits |
+| The page of YouTube or Twitch with your stream key, in your own browser | When you press "Get key" | Nothing from Recadra. Your browser opens `www.youtube.com/live_dashboard` or `dashboard.twitch.tv/settings/stream` |
 | Microsoft, `go.microsoft.com` | Only the installer, and only if the WebView2 runtime is missing | A download request |
 
 Recadra has no telemetry, no crash upload, no accounts and no update check. The user
@@ -94,6 +95,8 @@ scenes and files, so read it before you share it.
   a command line.
 - Files are chosen in the file windows of Windows, which belong to the program and not to the
   web page. "Open" works only for recordings in the list, and only for video files.
+- "Get key" can open two web pages, and both addresses are part of the program. The interface only
+  says which service it is.
 - Web pages in scenes are apart from everything else, see [above](#web-pages-in-scenes).
 - Names from imported files cannot point outside of the data folder.
 - Media files are decoded by FFmpeg inside of the program. Playlists that point to the network

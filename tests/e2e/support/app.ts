@@ -387,6 +387,15 @@ export function probe(path: string): Probe {
   return JSON.parse(execFileSync(join(TOOLS, "ffprobe.exe"), args, { encoding: "utf8" })) as Probe;
 }
 
+/** Time of the last keyframe at or before a moment, in seconds. */
+export function keyframeBefore(path: string, seconds: number): number {
+  const shown = ["-select_streams", "v:0", "-show_entries", "packet=pts_time,flags", "-of", "json"];
+  const output = execFileSync(join(TOOLS, "ffprobe.exe"), ["-v", "error", ...shown, path], { encoding: "utf8" });
+  const { packets } = JSON.parse(output) as { packets: { pts_time: string; flags: string }[] };
+  const times = packets.filter((p) => p.flags.startsWith("K")).map((p) => Number(p.pts_time));
+  return Math.max(...times.filter((time) => time <= seconds));
+}
+
 /** Plays a whole file and returns what is wrong with it. */
 export function playbackErrors(path: string): string {
   const args = ["-hide_banner", "-v", "error", "-i", path, "-f", "null", "-"];

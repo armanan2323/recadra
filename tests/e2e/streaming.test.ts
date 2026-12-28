@@ -74,6 +74,7 @@ describe("streaming", () => {
   it("keeps the stream key out of all files", async () => {
     await app.button("Set up streaming").click();
     const settings = app.dialog("Settings");
+    await settings.getByRole("combobox", { name: "Service" }).selectOption({ label: "Other" });
     await settings.getByRole("textbox", { name: "Server" }).fill(server);
     await settings.getByPlaceholder("Paste your stream key").fill(KEY);
     await settings.getByRole("button", { name: "Save key" }).click();
@@ -183,6 +184,7 @@ describe("streaming", () => {
       await settings.getByRole("button", { name: "Streaming" }).click();
       const group = settings.getByRole("region", { name: "Second server" });
       await group.getByText("Stream to a second service at the same time").click();
+      await group.getByRole("combobox", { name: "Service" }).selectOption({ label: "Other" });
       await group.getByRole("textbox", { name: "Server" }).fill(second);
       await group.scrollIntoViewIfNeeded();
       await app.shot("second-server");
@@ -190,10 +192,10 @@ describe("streaming", () => {
       await settings.waitFor({ state: "detached" });
       await app.button("Go live").click();
       await app.page.getByText("Enter the address and the stream key of the second server, or").waitFor();
+      // The first key was saved with a button of its own, and this one is saved with the window.
       await group.getByPlaceholder("Paste your stream key").fill(SECOND_KEY);
-      await group.getByRole("button", { name: "Save key" }).click();
-      await group.getByText("A key is saved.").waitFor();
-      await settings.getByRole("button", { name: "Close" }).last().click();
+      await settings.getByRole("button", { name: "Save and close" }).click();
+      await settings.waitFor({ state: "detached" });
       await app.page.getByText("Ready to stream to").getByText(second).waitFor();
     });
 

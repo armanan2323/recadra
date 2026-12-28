@@ -1,5 +1,16 @@
 # Changes
 
+## 0.6.0 (2026-12-28)
+
+- **Choose your streaming service.** Settings > Streaming knows the addresses of YouTube and Twitch, so
+  you no longer have to look them up. "Get key" opens the page with your stream key in the browser, and
+  a hint says what the service wants before the first stream. If you change the service later, Recadra
+  reminds you that it needs a key of its own. For other services you enter the address as before.
+- **Fixed:** Twitch lists its servers with `/{stream_key}` at the end. Recadra accepted such an address,
+  but no stream could work with it. This part is now left out.
+- **Fixed:** A new stream key got lost without a word if you pressed "Save and close" instead of
+  "Save key". Now both save it, and Recadra asks before a new key is thrown away.
+
 ## 0.5.1 (2026-12-27)
 
 - **Fixed:** When the computer was too slow for the chosen frame rate, parts of the sound were missing

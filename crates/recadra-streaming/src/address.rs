@@ -4,10 +4,34 @@ use std::fmt;
 
 use recadra_core::{Error, Result};
 use recadra_diagnostics::register_secret;
+use serde::Deserialize;
+use ts_rs::TS;
 use url::Url;
 
 /// Longest accepted address or key. Keys of large services have less than 200 characters.
 const MAX_LEN: usize = 1024;
+
+/// Twitch lists its servers with this at the end, where the stream key would go.
+const PLACEHOLDER: &str = "/{stream_key}";
+
+/// A service whose page with the stream key Recadra can open.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum StreamService {
+    Youtube,
+    Twitch,
+}
+
+impl StreamService {
+    /// Where the user finds the stream key after signing in.
+    pub fn key_page(self) -> &'static str {
+        match self {
+            Self::Youtube => "https://www.youtube.com/live_dashboard",
+            Self::Twitch => "https://dashboard.twitch.tv/settings/stream",
+        }
+    }
+}
 
 /// A checked address without any secret, so it can be shown and logged.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -21,6 +45,7 @@ pub struct ServerAddress {
 impl ServerAddress {
     pub fn parse(text: &str) -> Result<Self> {
         let text = text.trim();
+        let text = text.strip_suffix(PLACEHOLDER).unwrap_or(text);
         if text.is_empty() {
             return Err(Error::invalid(
                 "Enter the server address of your streaming service, such as \
@@ -166,6 +191,20 @@ mod tests {
     }
 
     #[test]
+    fn the_place_of_the_key_is_left_out_of_an_address() {
+        let address = ServerAddress::parse("rtmps://live.example.com/app/{stream_key}").unwrap();
+        assert_eq!(address.url(), "rtmps://live.example.com:443/app");
+        assert_eq!(address.app(), "app");
+        // It does not count as the application, which is still missing here.
+        let error = ServerAddress::parse("rtmps://live.example.com/{stream_key}").unwrap_err();
+        assert!(
+            error.message.contains("name of an application"),
+            "{}",
+            error.message
+        );
+    }
+
+    #[test]
     fn unusable_addresses_are_explained_without_repeating_them() {
         for (input, hint) in [
             ("", "Enter the server address"),
@@ -187,6 +226,18 @@ mod tests {
                 error.log_line()
             );
         }
+    }
+
+    #[test]
+    fn services_show_the_key_on_pages_of_their_own() {
+        let pages = [StreamService::Youtube, StreamService::Twitch].map(StreamService::key_page);
+        assert_eq!(
+            pages,
+            [
+                "https://www.youtube.com/live_dashboard",
+                "https://dashboard.twitch.tv/settings/stream",
+            ]
+        );
     }
 
     #[test]

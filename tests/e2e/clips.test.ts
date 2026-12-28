@@ -7,7 +7,7 @@ import { basename, join } from "node:path";
 import { after, before, describe, it } from "node:test";
 import type { RecordingEntry } from "../../ui/src/bindings/RecordingEntry.ts";
 import { TRANSFORM_DEFAULTS } from "../../ui/src/bindings/defaults.ts";
-import { App, FFMPEG, assertColor, pixel, playbackErrors, probe, sleep, until } from "./support/app.ts";
+import { App, FFMPEG, assertColor, keyframeBefore, pixel, playbackErrors, probe, sleep, until } from "./support/app.ts";
 
 const RED: [number, number, number] = [0xc0, 0x20, 0x20];
 const GREEN: [number, number, number] = [0x20, 0xa0, 0x40];
@@ -65,14 +65,14 @@ describe("clips", () => {
     assert.deepEqual([entry.state, playbackErrors(entry.path)], ["complete", ""]);
     return entry;
   };
-  const check = (entry: RecordingEntry, width: number, height: number, seconds: number) => {
+  const check = (entry: RecordingEntry, width: number, height: number, seconds: number, extra = 0.05) => {
     const { streams, format } = probe(entry.path);
     const video = streams.find((s) => s.codec_type === "video");
     assert.deepEqual([video?.codec_name, video?.width, video?.height], ["h264", width, height]);
     assert.equal(video?.avg_frame_rate, "60/1");
     assert.deepEqual(entry.video.size, { width, height });
     assert.ok(streams.some((s) => s.codec_type === "audio"));
-    assert.ok(Math.abs(Number(format.duration) - seconds) < 0.05, `${format.duration} s`);
+    assert.ok(Math.abs(Number(format.duration) - seconds) < extra, `${format.duration} s instead of ${seconds} s`);
   };
 
   it("play the recording in the window", async () => {
@@ -171,8 +171,9 @@ describe("clips", () => {
     await dialog().getByRole("switch", { name: "Copy without encoding again" }).click();
     const entry = await create("2.5", "4");
     assert.ok(entry.path.endsWith(" (clip).mkv"));
-    // It begins with the last keyframe before the start, and there is one every two seconds.
-    check(entry, 1920, 1080, 2);
+    // It begins with the last keyframe before the start. That is the one after two seconds, or a
+    // little later if the computer was too slow for some pictures. Whole packets make it longer.
+    check(entry, 1920, 1080, 4 - keyframeBefore(recording.path, 2.5), 0.1);
     assertColor(pixel(entry.path, 100, 500, 1), RED);
     assertColor(pixel(entry.path, 1500, 500, 1), GREEN);
     await app.page.keyboard.press("Escape");

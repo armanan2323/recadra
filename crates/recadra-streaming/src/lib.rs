@@ -13,7 +13,7 @@ mod streamer;
 #[cfg(test)]
 mod tests;
 
-pub use address::{ServerAddress, StreamKey};
+pub use address::{ServerAddress, StreamKey, StreamService};
 pub use connection::{Backoff, NetworkPhase, NetworkStatus};
 pub use secrets::{CredentialManager, SecretStore, former_key_name, key_name};
 pub use sink::StreamSink;

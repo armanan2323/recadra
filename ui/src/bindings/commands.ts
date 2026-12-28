@@ -32,6 +32,7 @@ import type { Size } from "./Size";
 import type { Snapshot } from "./Snapshot";
 import type { SourceId } from "./SourceId";
 import type { StreamServer } from "./StreamServer";
+import type { StreamService } from "./StreamService";
 import type { WindowInfo } from "./WindowInfo";
 
 /**
@@ -120,6 +121,12 @@ export const setStreamKey = (server: StreamServer, key: string): Promise<null> =
 
 export const deleteStreamKey = (server: StreamServer): Promise<null> =>
   call("delete_stream_key", { server });
+
+/**
+ * Opens the page of a service that shows the stream key in the browser of the user.
+ */
+export const openKeyPage = (service: StreamService): Promise<null> =>
+  call("open_key_page", { service });
 
 /**
  * Tests all encoders again.

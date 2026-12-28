@@ -1,7 +1,7 @@
 {
   "name": "recadra",
   "private": true,
-  "version": "0.5.1",
+  "version": "0.6.0",
   "type": "module",
   "description": "Desktop recording and live streaming for Windows",
   "license": "MIT",

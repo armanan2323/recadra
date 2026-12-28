@@ -14,7 +14,7 @@ use recadra_project::profile::VideoCodec;
 use recadra_project::{
     AppSettings, Container, Profile, RecordingEntry, RecordingState, StreamServer,
 };
-use recadra_streaming::{StreamEvent, StreamKey, StreamRequest, key_name};
+use recadra_streaming::{StreamEvent, StreamKey, StreamRequest, StreamService, key_name};
 
 use crate::clips;
 use crate::event::*;
@@ -559,6 +559,11 @@ impl Studio {
         self.secrets.delete(&key_name(profile.as_str(), server))?;
         self.key_changed(&profile, server, false);
         Ok(())
+    }
+
+    /// Opens the page that shows the stream key. The interface only names the service.
+    pub fn open_key_page(&self, service: StreamService) -> Result<()> {
+        shell::open_page(service.key_page())
     }
 
     fn key_changed(&self, profile: &ProfileId, server: StreamServer, saved: bool) {

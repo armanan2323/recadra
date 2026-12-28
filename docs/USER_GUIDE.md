@@ -189,10 +189,26 @@ Shorts.
 
 ## Streaming
 
-1. Open Settings > Streaming and enter the server and the stream key from your service.
-   The address looks like `rtmps://live.example.com/app`. Prefer `rtmps`, which is encrypted.
-2. Press Save.
-3. Press Go live.
+1. Open Settings > Streaming and choose your service. Recadra knows the addresses of YouTube and
+   Twitch.
+2. Press "Get key". Your browser opens the page of the service that shows your stream key. Sign in
+   there if necessary, and copy the key. If Recadra already has a key, press "Replace" first.
+3. Paste the key into Recadra. Keep it to yourself: whoever has it can stream on your channel.
+4. Press "Save and close", which also saves the key, and then "Go live".
+
+Services want something from you before the first stream:
+
+- **YouTube** wants a [verified channel](https://support.google.com/youtube/answer/2474026), and it
+  can take up to 24 hours before it allows the first stream. Do this the day before.
+- **Twitch** wants
+  [two-factor authentication](https://safety.twitch.tv/s/article/Two-Factor-Authentication) for your
+  account.
+
+For every other service, choose "Other" and enter the address that it shows in its settings. It looks
+like `rtmps://live.example.com/app`. Prefer `rtmps`, which is encrypted. You can also enter another
+server of Twitch from its [list](https://help.twitch.tv/s/twitch-ingest-recommendation) there. The
+addresses in this list end with `/{stream_key}`. Recadra leaves that out, because the key has a field
+of its own.
 
 The Session tab shows the connection, bit rate and dropped frames. If the connection breaks,
 Recadra connects again after 2, 4, 8 and more seconds. "Connect now" does not wait.
@@ -205,7 +221,7 @@ You can record and stream at the same time, with separate sizes, encoders and bi
 ### Two services at the same time
 
 Settings > Streaming > "Second server" sends the stream to another service as well, for example to
-Twitch and YouTube. It needs an address and a stream key of its own.
+Twitch and YouTube. You choose the service and save a stream key there in the same way.
 
 - **Upload**: each service gets a copy of its own, so your connection has to send twice as much.
   With 6000 kbit/s for the picture, that is 12.3 Mbit/s all the time. The settings show the number

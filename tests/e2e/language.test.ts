@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import type { Language } from "../../ui/src/bindings/Language.ts";
+import { SERVICES } from "../../ui/src/lib/streaming.ts";
 import { SAME, englishTexts } from "../../ui/src/test/english.ts";
 import { App, until } from "./support/app.ts";
 import { SIZES, everywhere, sticksOut } from "./support/everywhere.ts";
@@ -12,6 +13,11 @@ describe("the program in Russian", () => {
     app = await App.start("language", { language: "ru" });
     await app.addSource("Фон", "color", { color: "#2040c0", size: { width: 1920, height: 1080 } });
     await app.addSource("Источник, название которого не помещается в список", "text", { text: "Текст" });
+    // The settings for streaming show the most when both services are known.
+    const { profile } = (await app.snapshot()).profile;
+    const second = { enabled: true, server: SERVICES.twitch.address };
+    const streaming = { ...profile.streaming, server: SERVICES.youtube.address, second };
+    await app.call("set_profile", { profile: { ...profile, streaming } });
     await until("the encoder tests", async () => !(await app.snapshot()).encoders.testing, 90_000);
   });
   after(() => app.quit());

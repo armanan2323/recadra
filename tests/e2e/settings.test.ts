@@ -61,6 +61,7 @@ describe("settings", () => {
     await settings.getByRole("button", { name: "Discard" }).click();
 
     await open("Streaming");
+    await settings.getByRole("combobox", { name: "Service" }).selectOption({ label: "Other" });
     const server = settings.getByRole("textbox", { name: "Server" });
     await server.fill("https://example.com/live");
     await settings.getByText(/rtmp/).first().waitFor();
@@ -68,6 +69,20 @@ describe("settings", () => {
     await settings.locator(".dialog-foot").getByRole("alert").waitFor();
     assert.equal((await app.snapshot()).profile.profile.streaming.server, "");
     await settings.getByRole("button", { name: "Discard" }).click();
+  });
+
+  it("know the address of a streaming service", async () => {
+    const settings = await open("Streaming");
+    const service = settings.getByRole("combobox", { name: "Service" });
+    await service.selectOption({ label: "YouTube" });
+    // It would open the browser of whoever runs this test, so nobody presses it here.
+    await settings.getByRole("button", { name: "Get key" }).waitFor();
+    await settings.getByRole("button", { name: "Save and close" }).click();
+    await settings.waitFor({ state: "detached" });
+    const { server } = (await app.snapshot()).profile.profile.streaming;
+    assert.equal(server, "rtmps://a.rtmps.youtube.com/live2");
+    await open("Streaming");
+    assert.equal(await service.locator("option:checked").innerText(), "YouTube");
   });
 
   it("are found by their words", async () => {

@@ -979,6 +979,22 @@ fn a_server_address_is_checked_when_it_is_saved() {
 }
 
 #[test]
+fn the_interface_cannot_choose_which_page_is_opened() {
+    let app = app();
+    for wrong in [
+        "https://example.com",
+        r"C:\Windows\System32\calc.exe",
+        "YouTube",
+        "",
+    ] {
+        let error = app
+            .call("open_key_page", json!({"service": wrong}))
+            .unwrap_err();
+        assert_eq!(error.kind, ErrorKind::InvalidInput, "{wrong}");
+    }
+}
+
+#[test]
 fn hotkeys_do_what_they_promise() {
     let app = app();
     app.add_color();

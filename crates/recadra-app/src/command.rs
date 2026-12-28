@@ -17,6 +17,7 @@ use recadra_project::{
     AppSettings, HotkeyAction, HotkeyBinding, NamedEntry, Profile, StreamServer,
 };
 use recadra_scenes::CameraFormat;
+use recadra_streaming::StreamService;
 use recadra_video::AdapterInfo;
 use serde_json::Value;
 
@@ -123,6 +124,8 @@ commands! {
     retry_streaming() -> ();
     set_stream_key(server: StreamServer, key: String) -> ();
     delete_stream_key(server: StreamServer) -> ();
+    /// Opens the page of a service that shows the stream key in the browser of the user.
+    open_key_page(service: StreamService) -> ();
     /// Tests all encoders again.
     retest_encoders() -> ();
 

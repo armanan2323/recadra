@@ -1,8 +1,10 @@
+import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 import type { ChannelLayout } from "../bindings/ChannelLayout";
 import type { FrameRate } from "../bindings/FrameRate";
 import type { ScaleFilter } from "../bindings/ScaleFilter";
 import type { StreamServer } from "../bindings/StreamServer";
+import type { StreamService } from "../bindings/StreamService";
 import type { Theme } from "../bindings/Theme";
 import * as commands from "../bindings/commands";
 import { Button } from "../components/Button";
@@ -19,7 +21,14 @@ import {
 } from "../lib/encoding";
 import { exampleName } from "../lib/filename";
 import { bytes, fps, kbps, withUnit } from "../lib/format";
-import { streamKbps } from "../lib/streaming";
+import {
+  SERVICES,
+  SERVICE_IDS,
+  sameService,
+  serviceOf,
+  streamKbps,
+  withoutPlaceholder,
+} from "../lib/streaming";
 import { type Plain, said, t } from "../lib/text";
 import { useApp } from "../state/app";
 import { useLoaded } from "../state/loaded";
@@ -304,48 +313,51 @@ export function RecordingPage() {
 }
 
 /** The stream key goes straight to Windows and is never shown again. */
-function StreamKeyField({ server }: { server: StreamServer }) {
+function StreamKeyField({ server, address }: { server: StreamServer; address: string }) {
+  const { keys, setKey, saveKey, keysFor } = useSettingsDraft();
   const saved = useApp((a) => a.profile.stream_keys_saved.includes(server));
-  const [key, setKey] = useState("");
-  const [editing, setEditing] = useState(false);
-  const open = editing || !saved;
-  const store = async () => {
-    if (await attempt(commands.setStreamKey(server, key.trim()))) {
-      setKey("");
-      setEditing(false);
-    }
-  };
+  const key = keys[server] ?? "";
+  const open = !saved || keys[server] !== undefined;
+  const service = serviceOf(address);
+  const doubtful = saved && keysFor[server].trim() !== "" && !sameService(keysFor[server], address);
   return (
     <SettingField
       label={t("Stream key")}
       words="password secret"
-      hint={t("Kept in the Windows Credential Manager for this profile. It never appears in logs, exports or reports.")}
+      hint={
+        doubtful
+          ? t("Each service has a key of its own. Replace this one if it belongs to another service.")
+          : t("Kept in the Windows Credential Manager for this profile. It never appears in logs, exports or reports.")
+      }
     >
       {open ? (
         <form
           className="with-button"
           onSubmit={(e) => {
             e.preventDefault();
-            if (key.trim()) void store();
+            if (key.trim()) void attempt(saveKey(server));
           }}
         >
           <TextInput
             type="password"
             value={key}
-            onChange={setKey}
+            onChange={(text) => setKey(server, text)}
             placeholder={saved ? t("New stream key") : t("Paste your stream key")}
           />
           <Button type="submit" disabled={!key.trim()}>
             {t("Save key")}
           </Button>
-          {saved && (
+          {service && (
             <Button
-              kind="quiet"
-              onClick={() => {
-                setKey("");
-                setEditing(false);
-              }}
+              icon={ExternalLink}
+              tip={t("Opens the page with your key in the browser")}
+              onClick={() => void attempt(commands.openKeyPage(service))}
             >
+              {t("Get key")}
+            </Button>
+          )}
+          {saved && (
+            <Button kind="quiet" onClick={() => setKey(server)}>
               {t("Cancel")}
             </Button>
           )}
@@ -353,7 +365,7 @@ function StreamKeyField({ server }: { server: StreamServer }) {
       ) : (
         <span className="with-button">
           <span className="saved-key">{t("A key is saved.")}</span>
-          <Button onClick={() => setEditing(true)}>{t("Replace")}</Button>
+          <Button onClick={() => setKey(server, "")}>{t("Replace")}</Button>
           <Button
             onClick={() =>
               void confirm({
@@ -399,8 +411,58 @@ function ServerField({ value, onChange }: { value: string; onChange: (server: st
           : t("Your streaming service shows the server address and the stream key in its settings.")
       }
     >
-      <TextInput value={value} onChange={onChange} placeholder="rtmps://server/app" maxLength={500} />
+      <TextInput
+        value={value}
+        onChange={(server) => onChange(withoutPlaceholder(server))}
+        placeholder="rtmps://server/app"
+        maxLength={500}
+      />
     </SettingField>
+  );
+}
+
+type ServiceChoice = StreamService | "other" | "none";
+
+/** Where a stream goes. The profile only knows the address, which says which service it is. */
+function ServerFields({
+  server,
+  address,
+  onChange,
+}: {
+  server: StreamServer;
+  address: string;
+  onChange: (address: string) => void;
+}) {
+  // What was entered for another service, for the way back to it.
+  const [own, setOwn] = useState<string | null>(null);
+  const service = serviceOf(address);
+  const chosen: ServiceChoice = service ?? (address.trim() || own !== null ? "other" : "none");
+  const choose = (next: ServiceChoice) => {
+    if (next === "none") return;
+    const kept = chosen === "other" ? address : (own ?? "");
+    if (chosen === "other" || next === "other") setOwn(kept);
+    onChange(next === "other" ? kept : SERVICES[next].address);
+  };
+  return (
+    <>
+      <SettingField
+        label={t("Service")}
+        words="server url address rtmp rtmps ingest youtube twitch"
+        hint={service ? t(SERVICES[service].needs) : undefined}
+      >
+        <Select<ServiceChoice>
+          value={chosen}
+          options={[
+            ...(chosen === "none" ? [{ value: chosen, label: t("Choose a service") }] : []),
+            ...SERVICE_IDS.map((id) => ({ value: id, label: SERVICES[id].name })),
+            { value: "other", label: t("Other|service") },
+          ]}
+          onChange={choose}
+        />
+      </SettingField>
+      {chosen === "other" && <ServerField value={address} onChange={onChange} />}
+      <StreamKeyField server={server} address={address} />
+    </>
   );
 }
 
@@ -416,8 +478,7 @@ export function StreamingPage() {
   return (
     <>
       <Group title={t("Server")}>
-        <ServerField value={s.server} onChange={(server) => set({ server })} />
-        <StreamKeyField server="first" />
+        <ServerFields server="first" address={s.server} onChange={(server) => set({ server })} />
       </Group>
       <Group title={t("Second server")}>
         <SettingToggle
@@ -434,10 +495,7 @@ export function StreamingPage() {
           onChange={(enabled) => setSecond({ enabled })}
         />
         {second.enabled && (
-          <>
-            <ServerField value={second.server} onChange={(server) => setSecond({ server })} />
-            <StreamKeyField server="second" />
-          </>
+          <ServerFields server="second" address={second.server} onChange={(server) => setSecond({ server })} />
         )}
       </Group>
       <Group title={t("Picture")}>

@@ -1,6 +1,6 @@
 # Known limitations
 
-Status of version 0.5.1. Everything here is known and explained in the program where it
+Status of version 0.6.0. Everything here is known and explained in the program where it
 matters.
 
 ## Not included
@@ -94,6 +94,7 @@ matters.
 ## Streaming
 
 - Only RTMP and RTMPS. No SRT, WebRTC or HLS.
+- Recadra knows the addresses of YouTube and Twitch. For other services you enter the address.
 - HEVC and AV1 use the newer "enhanced RTMP". AV1 was tested with a local server, HEVC was not.
   Not every service accepts them. H.264 always works.
 - On Windows, a server that refuses the connection is noticed after about two seconds.

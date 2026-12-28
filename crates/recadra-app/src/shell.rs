@@ -1,5 +1,6 @@
-//! Explorer and the own window.
+//! Explorer, the browser and the own window.
 
+use std::ffi::OsStr;
 use std::path::Path;
 
 use recadra_core::{APP_NAME, Context, Error, Language, Result, Rgba, said};
@@ -24,6 +25,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WDA_EXCLUDEFROMCAPTURE, WDA_NONE, WM_ENDSESSION, WM_QUERYENDSESSION,
 };
 use windows::core::{HSTRING, PCWSTR, PWSTR, w};
+
+const CANNOT_OPEN: &str = "Windows could not open the file.";
 
 /// The file name for messages.
 pub(crate) fn file_name(path: &Path) -> String {
@@ -52,15 +55,16 @@ fn on_shell_thread<T: Send>(work: impl FnOnce() -> Result<T> + Send) -> Result<T
     })
 }
 
-fn execute(path: &Path) -> Result<()> {
-    let file = HSTRING::from(path.as_os_str());
+/// Opens something with the program that Windows has for it. Says what went wrong otherwise.
+fn execute(target: impl AsRef<OsStr>, problem: &str) -> Result<()> {
+    let target = HSTRING::from(target.as_ref());
     on_shell_thread(move || {
         // SAFETY: all strings are terminated and outlive the call.
         let result = unsafe {
             ShellExecuteW(
                 None,
                 w!("open"),
-                &file,
+                &target,
                 PCWSTR::null(),
                 PCWSTR::null(),
                 SW_SHOWNORMAL,
@@ -70,11 +74,8 @@ fn execute(path: &Path) -> Result<()> {
         if result.0 as isize > 32 {
             Ok(())
         } else {
-            Err(Error::new(
-                recadra_core::ErrorKind::Backend,
-                "Windows could not open the file.",
-            )
-            .with_detail(format!("ShellExecute returned {}", result.0 as isize)))
+            Err(Error::new(recadra_core::ErrorKind::Backend, problem)
+                .with_detail(format!("ShellExecute returned {}", result.0 as isize)))
         }
     })
 }
@@ -97,7 +98,13 @@ pub(crate) fn open(path: &Path) -> Result<()> {
         return Err(Error::invalid("This is not a recording."));
     }
     require(path)?;
-    execute(path)
+    execute(path, CANNOT_OPEN)
+}
+
+/// Opens a page in the browser of the user. Only for addresses that are part of the program,
+/// so nothing that comes from a file or the interface can start anything here.
+pub(crate) fn open_page(address: &'static str) -> Result<()> {
+    execute(address, "Windows could not open the page in the browser.")
 }
 
 /// Opens a folder in Explorer and creates it if necessary.
@@ -106,7 +113,7 @@ pub(crate) fn open_folder(path: &Path) -> Result<()> {
     if !path.is_dir() {
         return Err(Error::invalid("This is not a folder."));
     }
-    execute(path)
+    execute(path, CANNOT_OPEN)
 }
 
 /// Shows a file in Explorer.

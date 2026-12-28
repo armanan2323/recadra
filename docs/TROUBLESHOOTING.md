@@ -82,12 +82,14 @@ incomplete. Install Recadra again, or unpack the portable package completely.
 
 ## Streaming
 
-**The server refuses the stream.** Enter the key again. Many services accept only one stream
-per key, so end the stream in other programs first.
+**The server refuses the stream.** Enter the key again. Each service has a key of its own. Many
+services accept only one stream per key, so end the stream in other programs first. YouTube can take up
+to 24 hours before it allows the first stream, and Twitch wants two-factor authentication.
 
-**The server cannot be reached.** Compare the address with the one of your service. Company
-and school networks often block RTMP (port 1935). Try the address of your service that starts
-with `rtmps`, which usually uses port 443.
+**The server cannot be reached.** Compare the address with the one of your service. If YouTube or
+Twitch has a new one, choose "Other" in Settings > Streaming and enter it. Company and school
+networks often block RTMP (port 1935). Try the address of your service that starts with `rtmps`,
+which usually uses port 443.
 
 **The certificate is not valid.** Check the date of your computer. Recadra does not
 connect to servers with an invalid certificate.

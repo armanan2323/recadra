@@ -840,11 +840,22 @@ export const RUSSIAN = {
   "Leaves enough space to complete the file.": "Чтобы хватило места завершить файл.",
 
   // Settings > Streaming
+  Service: "Сервис",
+  "Choose a service": "Выберите сервис",
+  "Other|service": "Другой",
+  "Verify your channel with a phone number first. YouTube can take up to 24 hours before it allows the first stream.":
+    "Сначала подтвердите канал по номеру телефона. Включение первой трансляции на YouTube может занять до 24 часов.",
+  "Switch on two-factor authentication in your Twitch account first. Without it, Twitch accepts no stream.":
+    "Сначала включите двухфакторную аутентификацию в аккаунте Twitch. Без неё Twitch не принимает трансляции.",
+  "Get key": "Получить ключ",
+  "Opens the page with your key in the browser": "Открывает в браузере страницу с вашим ключом",
+  "Each service has a key of its own. Replace this one if it belongs to another service.":
+    "У каждого сервиса свой ключ. Если этот от другого сервиса, замените его.",
   "Stream key": "Ключ трансляции",
   "Kept in the Windows Credential Manager for this profile. It never appears in logs, exports or reports.":
     "Хранится для этого профиля в диспетчере учётных данных Windows. Никогда не попадает в журналы, экспорт и отчёты.",
   "Paste your stream key": "Вставьте ключ трансляции",
-  "New stream key": "Новый ключ трансляции",
+  "New stream key": "Новый ключ",
   "Save key": "Сохранить ключ",
   "A key is saved.": "Ключ сохранён.",
   Replace: "Заменить",
@@ -1123,6 +1134,7 @@ export const SEARCHED: Partial<Record<string, string>> = {
   secret: "секрет",
   second: "секунда",
   seconds: "секунды",
+  server: "сервер",
   shortcut: "сочетание",
   signal: "сигнал",
   software: "программный",
@@ -1133,7 +1145,9 @@ export const SEARCHED: Partial<Record<string, string>> = {
   template: "шаблон",
   test: "проверка тест",
   translation: "перевод",
+  twitch: "твич",
   two: "два",
   version: "версия",
   video: "видео",
+  youtube: "ютуб",
 };
