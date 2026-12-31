@@ -29,7 +29,15 @@ Real games were not measured yet. [docs/CAPABILITIES.md](docs/CAPABILITIES.md) h
 
 ## Download
 
-Get it from the [latest release](https://github.com/armanan2323/recadra/releases/latest):
+Install it with [winget](https://learn.microsoft.com/en-us/windows/package-manager/winget/), which is
+part of Windows 11. Open the terminal and run:
+
+```powershell
+winget install Recadra.Recadra
+```
+
+Or get a file from the [latest release](https://github.com/armanan2323/recadra/releases/latest). New
+versions appear there first.
 
 | File | |
 |---|---|

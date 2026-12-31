@@ -30,7 +30,16 @@ Recadra записывает экран и ведёт прямые трансл�
 
 ## Скачать
 
-Файлы лежат в [последнем выпуске](https://github.com/armanan2323/recadra/releases/latest):
+Проще всего установить программу через
+[winget](https://learn.microsoft.com/ru-ru/windows/package-manager/winget/), он уже есть в Windows 11.
+Откройте терминал и выполните команду:
+
+```powershell
+winget install Recadra.Recadra
+```
+
+Или возьмите файл из [последнего выпуска](https://github.com/armanan2323/recadra/releases/latest).
+Новые версии сначала появляются там.
 
 | Файл | |
 |---|---|
